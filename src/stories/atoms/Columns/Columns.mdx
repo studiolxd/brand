@@ -38,6 +38,16 @@ Con 3 o 4 columnas, por defecto (`intermediate` a `true`) la rejilla pasa por un
 <Canvas of={ColumnsStories.TarjetasDelMismoAlto} />
 <Canvas of={ColumnsStories.ApiladoInverso} />
 
+## Celdas ocultas en móvil
+
+`mobileHidden` es la lista de celdas (por índice, desde 0) que no se muestran por debajo de `md`; desde `md` hacia arriba se ven todas. El caso: una página de contacto con los datos en el tercio izquierdo y el formulario en los dos tercios derechos (`ratio="1:2"`), donde en móvil se ocultan los datos porque ya salen en el pie de la página.
+
+El índice es siempre el del JSX, también con `stackOrder="reverse"`, no el del orden visual.
+
+La celda se oculta con `display: none`, así que tampoco la leen los lectores de pantalla en móvil. Por eso lo oculto no puede ser información que solo esté ahí: ha de existir también en otro sitio de la página.
+
+<Canvas of={ColumnsStories.CeldaOcultaEnMovil} />
+
 ## Lo que no hace
 
 Ni fondo, ni borde, ni padding: eso es del `Container` de fuera o de las tarjetas de dentro. Ni semántica: no pinta `aside`, `main` ni `section`.

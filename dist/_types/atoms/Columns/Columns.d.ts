@@ -21,6 +21,15 @@ export interface ColumnsProps extends React.ComponentPropsWithoutRef<'div'> {
     intermediate?: boolean;
     /** En móvil, orden de apilado: el del JSX o el inverso (la última celda arriba). */
     stackOrder?: 'normal' | 'reverse';
+    /**
+     * En móvil (por debajo de `md`), celdas que no se muestran, por índice
+     * (desde 0). El índice es siempre el del JSX, también con
+     * `stackOrder="reverse"`, no el del orden visual. Desde `md` hacia arriba
+     * se ven todas. Se ocultan con `display: none`, así que tampoco las leen los
+     * lectores de pantalla en móvil: lo oculto no puede ser información que
+     * solo esté ahí.
+     */
+    mobileHidden?: number[];
     /** Las celdas, en orden. Cada hija es una columna; la semántica (`header`, `aside`…) la pone la hija. */
     children: ReactNode;
     /** Se añade DESPUÉS de las clases propias. */
@@ -36,4 +45,4 @@ export interface ColumnsProps extends React.ComponentPropsWithoutRef<'div'> {
  * `{...rest}` (`role`, `aria-*`, `id`, `data-*`…) se reenvía al `<div>` de la
  * rejilla, no a las celdas.
  */
-export declare function Columns({ columns, ratio, align, gap, intermediate, stackOrder, children, className, ...rest }: ColumnsProps): import("react/jsx-runtime").JSX.Element;
+export declare function Columns({ columns, ratio, align, gap, intermediate, stackOrder, mobileHidden, children, className, ...rest }: ColumnsProps): import("react/jsx-runtime").JSX.Element;

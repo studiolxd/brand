@@ -23,6 +23,15 @@ export interface ColumnsProps extends React.ComponentPropsWithoutRef<'div'> {
   intermediate?: boolean;
   /** En móvil, orden de apilado: el del JSX o el inverso (la última celda arriba). */
   stackOrder?: 'normal' | 'reverse';
+  /**
+   * En móvil (por debajo de `md`), celdas que no se muestran, por índice
+   * (desde 0). El índice es siempre el del JSX, también con
+   * `stackOrder="reverse"`, no el del orden visual. Desde `md` hacia arriba
+   * se ven todas. Se ocultan con `display: none`, así que tampoco las leen los
+   * lectores de pantalla en móvil: lo oculto no puede ser información que
+   * solo esté ahí.
+   */
+  mobileHidden?: number[];
   /** Las celdas, en orden. Cada hija es una columna; la semántica (`header`, `aside`…) la pone la hija. */
   children: ReactNode;
   /** Se añade DESPUÉS de las clases propias. */
@@ -46,6 +55,7 @@ export function Columns({
   gap = 'md',
   intermediate = true,
   stackOrder = 'normal',
+  mobileHidden,
   children,
   className,
   ...rest
@@ -69,7 +79,7 @@ export function Columns({
   return (
     <div className={classes} {...rest}>
       {cells.map((cell, i) => (
-        <div key={i} className="columns__col">{cell}</div>
+        <div key={i} className={mobileHidden?.includes(i) ? 'columns__col columns__col--mobile-hidden' : 'columns__col'}>{cell}</div>
       ))}
     </div>
   );

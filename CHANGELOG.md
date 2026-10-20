@@ -7,6 +7,14 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.1.0] — 2026-10-20
+
+### Añadido
+
+- **`Columns` — prop `mobileHidden`.** Lista de celdas (por índice del JSX, desde 0) que no se muestran por debajo de
+  `md`; desde `md` se ven todas. Modificador de celda `.columns__col--mobile-hidden` con `display: none` (tampoco las
+  leen los lectores de pantalla en móvil), sin tokens nuevos. Convive con `stackOrder="reverse"`.
+
 ## [56.0.0] — 2026-10-11
 
 > **Major** (lo rompe el tipo de dos tokens nativos). En la web no cambia ninguna API: cambia cómo se ve el enlace en

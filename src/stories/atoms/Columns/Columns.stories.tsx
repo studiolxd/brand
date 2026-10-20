@@ -29,6 +29,7 @@ const meta: Meta<typeof Columns> = {
     gap: { control: { type: 'radio' }, options: ['md', 'lg'] },
     intermediate: { control: { type: 'boolean' } },
     stackOrder: { control: { type: 'radio' }, options: ['normal', 'reverse'] },
+    mobileHidden: { control: { type: 'object' } },
     children: { table: { disable: true } },
     className: { table: { disable: true } },
   },
@@ -82,6 +83,22 @@ export const CuatroColumnas: Story = {
 /** En móvil, la última celda arriba. */
 export const ApiladoInverso: Story = {
   args: { stackOrder: 'reverse' },
+  globals: { viewport: { value: 'mobile1' } },
+};
+
+/** Los datos de contacto a la izquierda y el formulario a la derecha (`ratio="1:2"`); en móvil se oculta la celda 0, porque esos datos ya salen en el pie de la página. */
+export const CeldaOcultaEnMovil: Story = {
+  name: 'Celda oculta en móvil',
+  args: {
+    ratio: '1:2',
+    mobileHidden: [0],
+    children: (
+      <>
+        <Celda>Datos de contacto</Celda>
+        <Celda>Aquí iría el formulario</Celda>
+      </>
+    ),
+  },
   globals: { viewport: { value: 'mobile1' } },
 };
 
@@ -212,5 +229,53 @@ export const ContratoPassthrough: Story = {
     await expect(rejilla).toHaveAttribute('data-zona', 'planes');
     // y no se filtran a las celdas
     await expect(canvasElement.querySelector('.columns__col')).not.toHaveAttribute('data-zona');
+  },
+};
+
+export const ContratoMobileHidden: Story = {
+  name: 'Test — mobileHidden marca solo las celdas indicadas y las oculta por debajo de md',
+  tags: ['!dev'],
+  globals: { viewport: { value: 'mobile1' } },
+  args: {
+    columns: 3,
+    mobileHidden: [0, 2],
+    stackOrder: 'reverse',
+    children: <><Celda>Uno</Celda><Celda>Dos</Celda><Celda>Tres</Celda></>,
+  },
+  play: async ({ canvasElement }) => {
+    const celdas = Array.from(canvasElement.querySelectorAll('.columns__col'));
+    await expect(celdas).toHaveLength(3);
+    // El índice es el del JSX, aunque stackOrder="reverse" cambie el orden visual.
+    await expect(celdas[0]).toHaveClass('columns__col--mobile-hidden');
+    await expect(celdas[1]).not.toHaveClass('columns__col--mobile-hidden');
+    await expect(celdas[2]).toHaveClass('columns__col--mobile-hidden');
+    await expect(getComputedStyle(celdas[0]).display).toBe('none');
+    await expect(getComputedStyle(celdas[1]).display).not.toBe('none');
+    await expect(getComputedStyle(celdas[2]).display).toBe('none');
+  },
+};
+
+export const ContratoMobileHiddenEscritorio: Story = {
+  name: 'Test — mobileHidden: desde md se ven todas; sin la prop no hay modificador',
+  tags: ['!dev'],
+  globals: { viewport: { value: { width: '1280px', height: '800px' } } },
+  args: {
+    mobileHidden: [0],
+    children: <><Celda>Uno</Celda><Celda>Dos</Celda></>,
+  },
+  play: async ({ canvasElement }) => {
+    const celdas = Array.from(canvasElement.querySelectorAll('.columns__col'));
+    await expect(celdas[0]).toHaveClass('columns__col--mobile-hidden');
+    for (const celda of celdas) {
+      await expect(getComputedStyle(celda).display).not.toBe('none');
+    }
+  },
+};
+
+export const ContratoSinMobileHidden: Story = {
+  name: 'Test — sin mobileHidden ninguna celda lleva el modificador',
+  tags: ['!dev'],
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.columns__col--mobile-hidden')).toBeNull();
   },
 };

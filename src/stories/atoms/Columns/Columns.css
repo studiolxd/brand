@@ -19,6 +19,12 @@
   min-inline-size: 0;
 }
 
+/* Celdas ocultas en móvil: el complemento exacto de `md` (min-width: 768px), para no
+   tener que devolver el `display` a las celdas de `align="stretch"`. */
+@media (max-width: 767.98px) /* por debajo de --breakpoint-md */ {
+  .columns__col.columns__col--mobile-hidden { display: none; }
+}
+
 /* Con align="stretch", el hijo directo ocupa toda la altura de la celda —
    sin saber qué es: si es flex column con contenido a `flex: 1` (como
    `Card`), su pie queda abajo solo. */
