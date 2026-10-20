@@ -11,7 +11,7 @@ Iconos de **trazo**, dibujados en una retícula de 24 y con una sola regla que l
 
 El color es `currentColor`: el icono hereda el del texto que lo rodea y cambia con él, en cualquier superficie y en cualquier estado.
 
-La única forma rellena son **los puntos** —`dot`, `dots`, `grid`—, porque un punto no tiene trazo. Su radio es de 1,5 unidades en la retícula; el punto de estado, `dot`, es mayor porque se usa solo, a la talla más pequeña.
+Las formas rellenas son **los puntos** —`dot`, `dots`, `grid`—, porque un punto no tiene trazo, y `square`, el cuadrado macizo (la silueta de `stop` rellena, para viñetas de lista). Su radio es de 1,5 unidades en la retícula; el punto de estado, `dot`, es mayor porque se usa solo, a la talla más pequeña.
 
 ## Tallas
 
@@ -60,7 +60,7 @@ Se sale del área a propósito **la flecha** (`arrow`, `arrow-left`), que es gli
 
 ### Criterio de trazo para glifos nuevos
 
-Un glifo nuevo no se copia de una librería ajena (lucide, heroicons…): se dibuja en la retícula de 24 con el mismo trazo que el resto del catálogo — `vector-effect: non-scaling-stroke`, `stroke-width: 1`, `stroke-linecap` y `stroke-linejoin` en `round`, marcos con radio 2 y el glifo dentro del área útil de 18 (nunca curvas decorativas añadidas), y `fill="none"` salvo en los puntos (`dot`, `dots`, `grid`, y el centro de `target`, que es un anillo, no un relleno). Un punto suelto —el de `info`, el de `alert-triangle`— se dibuja como una línea de longitud cero con `stroke-linecap="round"`, igual que el punto de `briefcase`, no como un `<circle>` relleno.
+Un glifo nuevo no se copia de una librería ajena (lucide, heroicons…): se dibuja en la retícula de 24 con el mismo trazo que el resto del catálogo — `vector-effect: non-scaling-stroke`, `stroke-width: 1`, `stroke-linecap` y `stroke-linejoin` en `round`, marcos con radio 2 y el glifo dentro del área útil de 18 (nunca curvas decorativas añadidas), y `fill="none"` salvo en los puntos (`dot`, `dots`, `grid`) y `square` (el centro de `target` es un anillo, no un relleno). Un punto suelto —el de `info`, el de `alert-triangle`— se dibuja como una línea de longitud cero con `stroke-linecap="round"`, igual que el punto de `briefcase`, no como un `<circle>` relleno.
 
 Dos ejemplos del criterio en esta fase:
 
@@ -79,7 +79,7 @@ Cada glifo del catálogo se publica además como un **fichero SVG suelto**, gene
 
 Es para quien **no puede cargar el componente** pero quiere el mismo dibujo, no uno parecido de otra librería: un reproductor que se exporta fuera de la app (un paquete SCORM no lleva la hoja de brand), un tema que guarda sus iconos como ficheros, una herramienta que solo acepta una URL. En una aplicación React la respuesta sigue siendo `Icon`.
 
-Cada fichero es el `<svg>` que pinta `Icon` y nada más: retícula `0 0 24 24`, `fill="none"`, `stroke="currentColor"` y las formas con sus atributos de presentación (trazo de 1 que no escala y, donde el glifo los lleva, uniones y remates redondos), sin clases ni hoja. Los puntos (`dot`, `dots`, `grid`) van rellenos de `currentColor`, como en el componente. Lo que **no** viaja en el fichero es lo que pone la hoja de `Icon`: la talla (el fichero mide 24 y se escala con quien lo pinta) y el color, que depende de cómo se cargue:
+Cada fichero es el `<svg>` que pinta `Icon` y nada más: retícula `0 0 24 24`, `fill="none"`, `stroke="currentColor"` y las formas con sus atributos de presentación (trazo de 1 que no escala y, donde el glifo los lleva, uniones y remates redondos), sin clases ni hoja. Los puntos (`dot`, `dots`, `grid`) y `square` van rellenos de `currentColor`, como en el componente. Lo que **no** viaja en el fichero es lo que pone la hoja de `Icon`: la talla (el fichero mide 24 y se escala con quien lo pinta) y el color, que depende de cómo se cargue:
 
 - **En línea** (el SVG dentro del HTML) o como **máscara** (`mask-image` con un fondo de `currentColor`), el glifo toma el color del texto y cambia con él, también en la superficie oscura.
 - Como **`<img>`** o `background-image`, `currentColor` no hereda nada: el navegador lo pinta en negro. Sirve solo sobre fondo claro y sin estados.

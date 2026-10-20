@@ -627,6 +627,14 @@ var r = (() => {
 			d: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z"
 		})
 	},
+	square: {
+		viewBox: "0 0 24 24",
+		render: () => /* @__PURE__ */ t("path", {
+			fill: "currentColor",
+			stroke: "none",
+			d: "M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z"
+		})
+	},
 	sun: {
 		viewBox: "0 0 24 24",
 		render: () => /* @__PURE__ */ n(e, { children: [

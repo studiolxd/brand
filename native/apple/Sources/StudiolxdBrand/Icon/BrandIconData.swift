@@ -31,6 +31,7 @@ public enum BrandIconName: String, CaseIterable, Sendable {
     case play
     case pause
     case stop
+    case square
     case sun
     case moon
     case bell
@@ -277,6 +278,10 @@ extension BrandIconName {
         case .stop:
             [
                 .path("M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z", round: true, roundJoin: true),
+            ]
+        case .square:
+            [
+                .path("M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z", filled: true, stroked: false),
             ]
         case .sun:
             [

@@ -7,6 +7,15 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.2.0] — 2026-10-20
+
+### Añadido
+
+- **`Icon` — glifo `square`.** Cuadrado macizo: la silueta de `stop` (mismo margen y esquinas) rellena de
+  `currentColor` y sin trazo, pensado como viñeta de lista. Sale también como SVG suelto
+  (`@studiolxd/brand/assets/icons/glyphs/square.svg`) y en las tablas de iconos de Swift y Kotlin. Iconografía lo
+  cuenta junto a los puntos como forma rellena.
+
 ## [56.1.0] — 2026-10-20
 
 ### Añadido

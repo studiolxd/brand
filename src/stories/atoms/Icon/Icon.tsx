@@ -289,6 +289,13 @@ const ICONS = {
       <path vectorEffect="non-scaling-stroke" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z" />
     ),
   },
+  // Cuadrado macizo: la silueta de `stop` rellena, sin trazo. La viñeta de una lista.
+  square: {
+    viewBox: '0 0 24 24',
+    render: () => (
+      <path fill="currentColor" stroke="none" d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z" />
+    ),
+  },
   sun: {
     viewBox: '0 0 24 24',
     render: () => (

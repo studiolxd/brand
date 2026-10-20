@@ -33,6 +33,7 @@ enum class BrandIconName(val value: String) {
     Play("play"),
     Pause("pause"),
     Stop("stop"),
+    Square("square"),
     Sun("sun"),
     Moon("moon"),
     Bell("bell"),
@@ -249,6 +250,9 @@ internal val BrandIconName.shapes: List<BrandIconShape>
         )
         BrandIconName.Stop -> listOf(
             BrandIconShape.Path("M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z", round = true, roundJoin = true),
+        )
+        BrandIconName.Square -> listOf(
+            BrandIconShape.Path("M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1z", filled = true, stroked = false),
         )
         BrandIconName.Sun -> listOf(
             BrandIconShape.Path("M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"),
