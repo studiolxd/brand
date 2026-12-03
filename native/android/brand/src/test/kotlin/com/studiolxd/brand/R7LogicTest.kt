@@ -4,7 +4,12 @@ import com.studiolxd.brand.components.clockwidget.ClockDuration
 import com.studiolxd.brand.components.clockwidget.ClockEntry
 import com.studiolxd.brand.components.clockwidget.ClockWidgetDayState
 import com.studiolxd.brand.components.clockwidget.ClockWidgetMessages
+import androidx.compose.ui.unit.dp
+import com.studiolxd.brand.components.link.LinkIconPosition
+import com.studiolxd.brand.components.link.LinkTone
+import com.studiolxd.brand.components.link.linkColors
 import com.studiolxd.brand.components.logo.BrandLogoData
+import com.studiolxd.brand.tokens.BrandLinkTokens
 import com.studiolxd.brand.components.logo.LogoSize
 import java.time.Instant
 import java.time.ZoneOffset
@@ -15,7 +20,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** La lógica de R7: la aritmética y los textos del fichaje (los casos de `ClockWidget.test.tsx`) y el logotipo. */
+/** La lógica de R7: la aritmética y los textos del fichaje (los casos de `ClockWidget.test.tsx`) y el logotipo, y el enlace. */
 class R7LogicTest {
     private fun at(h: Int, m: Int, s: Int = 0): Instant = Instant.parse("2026-03-15T00:00:00Z").plusSeconds(h * 3600L + m * 60L + s)
     private val now = at(10, 0)
@@ -70,5 +75,23 @@ class R7LogicTest {
         assertEquals(9, BrandLogoData.paths.size)
         assertEquals(925.5f, BrandLogoData.WIDTH)
         assertEquals(265.5f, BrandLogoData.HEIGHT)
+    }
+
+    @Test
+    fun linkEnumsMatchReact() {
+        assertEquals(listOf("accent", "ink", "accent-1"), LinkTone.entries.map { it.value })
+        assertEquals(listOf("start", "end"), LinkIconPosition.entries.map { it.value })
+    }
+
+    /** Línea en reposo y ninguna bajo el puntero o el dedo, en los tres tonos; accent-1 es la lavanda solo en oscuro. */
+    @Test
+    fun linkStatesFollowTheTokens() {
+        LinkTone.entries.forEach { tone ->
+            assertTrue(linkColors(tone, active = false, dark = false).second > 0.dp)
+            assertEquals(0.dp, linkColors(tone, active = true, dark = false).second)
+        }
+        assertEquals(BrandLinkTokens.color.light, linkColors(LinkTone.Accent1, active = false, dark = false).first)
+        assertEquals(BrandLinkTokens.accent1Color.dark, linkColors(LinkTone.Accent1, active = false, dark = true).first)
+        assertEquals(BrandLinkTokens.inkColor.dark, linkColors(LinkTone.Ink, active = true, dark = true).first)
     }
 }

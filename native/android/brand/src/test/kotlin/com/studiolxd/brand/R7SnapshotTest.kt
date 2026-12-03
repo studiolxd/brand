@@ -16,9 +16,14 @@ import com.studiolxd.brand.components.clockwidget.PreviewClockFooter
 import com.studiolxd.brand.components.clockwidget.PreviewClockFullDay
 import com.studiolxd.brand.components.clockwidget.PreviewClockOpen
 import com.studiolxd.brand.components.clockwidget.PreviewClockWidget
+import com.studiolxd.brand.components.link.BrandLink
+import com.studiolxd.brand.components.link.LinkIconPosition
+import com.studiolxd.brand.components.link.LinkPreviewContent
+import com.studiolxd.brand.components.link.LinkTone
 import com.studiolxd.brand.components.logo.BrandLogo
 import com.studiolxd.brand.components.logo.LogoPreviewContent
 import com.studiolxd.brand.components.logo.LogoSize
+import com.studiolxd.brand.icon.BrandIconName
 import com.studiolxd.brand.tokens.BrandSpacing
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +33,7 @@ import org.junit.Test
 private fun Story(content: @Composable () -> Unit) = Box(Modifier.width(448.dp)) { content() }
 
 /**
- * Capturas de R7 (ClockWidget y Logo), en claro y oscuro. Las `…LikeStory` son además las parejas con Storybook
+ * Capturas de R7 (ClockWidget, Logo y Link), en claro y oscuro. Las `…LikeStory` son además las parejas con Storybook
  * (`native/android/Comparisons/`): el mismo lienzo que la captura de React (480 de ancho, 16 dp de margen).
  */
 class R7SnapshotTest {
@@ -81,6 +86,30 @@ class R7SnapshotTest {
                 BrandLogo(size = LogoSize.Lg); BrandLogo(size = LogoSize.Xl)
             }
             BrandLogo(size = LogoSize.Xl2)
+        }
+    }
+
+    @Test
+    fun linkVariants() = paparazzi.brandComparison("link", 420, 300) { LinkPreviewContent() }
+
+    @Test
+    fun linkDefaultLikeStory() = paparazzi.brandComparison("link-por-defecto", 480, 56) { BrandLink("Ver proyectos", onClick = {}) }
+
+    @Test
+    fun linkWithIconLikeStory() = paparazzi.brandComparison("link-con-icono", 480, 60) {
+        Row(horizontalArrangement = Arrangement.spacedBy(BrandSpacing.s5)) {
+            BrandLink("Volver a iniciar sesión", onClick = {}, icon = BrandIconName.ArrowLeft)
+            BrandLink("Siguiente", onClick = {}, icon = BrandIconName.Arrow, iconPosition = LinkIconPosition.End)
+        }
+    }
+
+    /** Los tres tonos; cada enlace se encoge y parte en líneas como los `flex` de la story. */
+    @Test
+    fun linkTonesLikeStory() = paparazzi.brandComparison("link-tonos", 480, 84) {
+        Row(horizontalArrangement = Arrangement.spacedBy(BrandSpacing.s5)) {
+            BrandLink("¿Olvidaste tu contraseña?", onClick = {}, modifier = Modifier.weight(1f, fill = false))
+            BrandLink("Aviso legal", onClick = {}, tone = LinkTone.Ink, modifier = Modifier.weight(1f, fill = false))
+            BrandLink("Descubre las novedades", onClick = {}, tone = LinkTone.Accent1, modifier = Modifier.weight(1f, fill = false))
         }
     }
 }

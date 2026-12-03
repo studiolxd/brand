@@ -1,0 +1,45 @@
+{
+  "$schema": "../schema.json",
+  "component": "Link",
+  "react": {
+    "path": "src/stories/atoms/Link/Link.tsx",
+    "props": "LinkProps"
+  },
+  "native": {
+    "swift": "BrandLink",
+    "kotlin": "BrandLink"
+  },
+  "props": {
+    "tone": {
+      "type": "union",
+      "values": ["accent", "ink", "accent-1"],
+      "default": "accent"
+    },
+    "iconPosition": {
+      "type": "union",
+      "values": ["start", "end"],
+      "default": "start"
+    },
+    "external": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "excluded": [
+    { "prop": "href", "reason": "Es la dirección del `<a>`. En nativo es `destination: URL` (Swift) / `href: String` (Kotlin) en el inicializador que abre una dirección; el otro inicializador lleva la acción (`action` / `onClick`) para la navegación de la app, que no tiene URL." },
+    { "prop": "children", "reason": "Es el texto del enlace: el primer argumento (`title` en Swift, `text` en Kotlin), no una prop." },
+    { "prop": "icon", "reason": "Es un `IconName`; en nativo, un `BrandIconName`, cuyo catálogo ya vigilan la ficha y las pruebas de `Icon`." },
+    { "prop": "render", "reason": "Sustituye el `<a>` por el `Link` del router de React. En nativo la navegación de la app va por el inicializador con acción (`action` / `onClick`), y `.buttonStyle(.brandLink())` viste cualquier `Button` propio." },
+    { "prop": "className", "reason": "Las clases CSS no existen en nativo; la personalización va por los tokens." }
+  ],
+  "differences": [
+    "Es un control suelto, no un trozo de texto corrido: lleva la tipografía del cuerpo (`text.font-size`, `text.font-weight`, `text.line-height`), que en la web hereda del párrafo que lo rodea. Un enlace dentro de un párrafo no tiene equivalente nativo: se escribe la frase y el enlace al lado, o se usa el enlace del propio texto (`Text` con Markdown en SwiftUI, `LinkAnnotation` en Compose).",
+    "Siempre reserva el hueco del subrayado (`link.underline-offset`) bajo el texto, como el enlace con icono de la web (`inline-flex`); el enlace sin icono de la web es una caja en línea y ese hueco no suma al alto de su línea.",
+    "Bajo el dedo se comporta como bajo el puntero (color de `hover` y sin línea): en táctil no hay `hover` y es la única respuesta al toque. El `cursor: pointer` no tiene equivalente.",
+    "`link.decoration-line` y sus hermanos (`underline`/`none`) son palabras clave de CSS y no salen a nativo: la línea se pinta cuando su grosor es mayor que cero, que con los tokens de hoy da lo mismo (línea en reposo, ninguna en hover).",
+    "Sin `destination`/`href`, el enlace lleva una acción: es el caso de la navegación dentro de la app, que en la web es el `render` sobre el `Link` del router.",
+    "Con dirección, abre con el `openURL` del entorno (Swift) o el `LocalUriHandler` (Kotlin), que la app puede sustituir para resolverla con su navegación; `external` se salta ese manejador y la abre siempre con el sistema, el equivalente nativo de `target=\"_blank\"`.",
+    "VoiceOver lo anuncia como enlace (rasgo `isLink`, sin el de botón). Compose no tiene un rol de enlace: el elemento no lleva rol, para que TalkBack no lo anuncie como botón.",
+    "El texto crece con el tipo dinámico y la escala de fuente, y el icono con él (mide `1em`, como `Icon size=\"text\"`); el hueco del subrayado y el aire del icono no crecen, como en la web."
+  ]
+}

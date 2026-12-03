@@ -90,18 +90,21 @@ private enum ReadmeExamples {
             .brandControlSize(.lg)
         }
 
-        /// Fichaje y logotipo.
+        /// Fichaje, enlace y logotipo.
         @ViewBuilder func clocking(today: [ClockEntry], canClockIn: Bool, canClockOut: Bool, saving: Bool,
                                    failure: String?, catalan: ClockWidgetMessages) -> some View {
             BrandClockWidget(entries: today, date: "jueves, 19 de septiembre",
                              onClockIn: canClockIn ? { save() } : nil,
                              onClockOut: canClockOut ? { save() } : nil,
                              pending: saving, error: failure) {
-                BrandButton("Ver mis fichajes", variant: .text, tone: .ink) { save() }
+                BrandLink("Ver historial", icon: .arrow, iconPosition: .end) { save() }
             }
             BrandClockWidget(entries: [], dayState: .vacation)
             BrandClockWidget(entries: today, messages: catalan)
             BrandLogo(size: .xl2, accessibilityLabel: "Studio LXD")
+            BrandLink("Aviso legal", destination: URL(string: "https://studiolxd.com/legal")!, tone: .ink)
+            BrandLink("studiolxd.com", destination: URL(string: "https://studiolxd.com")!, external: true)
+            Button("Deshacer") { save() }.buttonStyle(.brandLink())
         }
 
         func toasts() async throws {

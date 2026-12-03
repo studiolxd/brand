@@ -23,6 +23,13 @@ para breaking changes.
   mismos trazados que React: `pnpm build:native-icons` genera ahora también `BrandLogoData` desde `logoAssets.ts`.
   Decorativo por defecto; `accessibilityLabel`/`contentDescription` lo nombra cuando es lo único que identifica la
   pantalla. Ficha de paridad, capturas y parejas.
+- **`Link` nativo (SwiftUI y Compose).** `BrandLink` con `tone` (`LinkTone`: `accent`, `ink`, `accent-1`), `icon`,
+  `iconPosition` (`LinkIconPosition`) y `external`. Dos inicializadores: con acción, para la navegación de la app (el
+  «Ver historial» de la pantalla de fichaje), y con dirección (`destination:` / `href`), que abre con el `openURL` del
+  entorno o el `LocalUriHandler` —sustituibles por la app— y, con `external`, siempre con el sistema. En SwiftUI,
+  `.buttonStyle(.brandLink())` viste cualquier `Button`. El subrayado es el de la web (D64), bajo cada línea del texto y
+  no bajo el icono, y desaparece bajo el puntero o el dedo. VoiceOver lo anuncia como enlace. Ficha de paridad, pruebas,
+  capturas y parejas con Storybook.
 - Tokens nativos de los grupos `clock-widget`, `table` y `logo` (`BrandClockWidgetTokens`, `BrandTableTokens`,
   `BrandLogoTokens`).
 

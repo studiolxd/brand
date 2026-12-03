@@ -1,10 +1,12 @@
 package com.studiolxd.brand
 
 import com.studiolxd.brand.components.clockwidget.ClockWidgetDayState
+import com.studiolxd.brand.components.link.LinkIconPosition
+import com.studiolxd.brand.components.link.LinkTone
 import com.studiolxd.brand.components.logo.LogoSize
 import com.studiolxd.brand.components.text.HeadingLevel
 
-/** Paridad de R7 (la app de fichaje): ClockWidget y Logo. */
+/** Paridad de R7 (la app de fichaje): ClockWidget, Logo y Link. */
 internal val parityR7: Map<String, Map<String, List<String>>> = mapOf(
     "ClockWidget" to mapOf(
         "dayState" to ClockWidgetDayState.entries.map { it.value },
@@ -12,5 +14,9 @@ internal val parityR7: Map<String, Map<String, List<String>>> = mapOf(
     ),
     "Logo" to mapOf(
         "size" to LogoSize.entries.map { it.value },
+    ),
+    "Link" to mapOf(
+        "tone" to LinkTone.entries.map { it.value },
+        "iconPosition" to LinkIconPosition.entries.map { it.value },
     ),
 )

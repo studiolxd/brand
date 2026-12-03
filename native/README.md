@@ -223,6 +223,7 @@ tokens, funciona en claro y oscuro con colores dinámicos y cumple, por construc
 | `PageIntro` | `BrandPageIntro` |
 | `ClockWidget` | `BrandClockWidget` |
 | `Logo` | `BrandLogo` |
+| `Link` | `BrandLink` |
 
 `#Preview` de cada componente enseña todas sus variantes: ábrelos en Xcode. Las diferencias que se quedan a propósito
 respecto a React están en el campo `differences` de cada ficha (`parity/components/<Componente>.json`).
@@ -365,23 +366,27 @@ BrandPageIntro("Despensa", description: "Lo que hay en casa.", actions: { BrandB
 `BrandMenu` usa el `Menu` del sistema (disparador de brand, panel del sistema). `BrandTabs` no sustituye al `TabView` de la app
 ni `BrandPageIntro` a la barra de navegación (`navigationTitle`/`toolbar`): son del sistema.
 
-### Fichaje y logotipo
+### Fichaje, enlace y logotipo
 
 ```swift
 BrandClockWidget(entries: today, date: "jueves, 19 de septiembre",          // `ClockEntry(id:start:end:)`; sin `end`, el turno abierto
                  onClockIn: canClockIn ? { clockIn() } : nil,                // sin el cierre, el botón no se pinta
                  onClockOut: canClockOut ? { clockOut() } : nil,
                  pending: saving, error: failure) {
-    BrandButton("Ver mis fichajes", variant: .text, tone: .ink) { openHistory() }   // el pie
+    BrandLink("Ver historial", icon: .arrow, iconPosition: .end) { openHistory() }  // el pie
 }
 BrandClockWidget(entries: [], dayState: .vacation)                            // días en los que no se ficha
 BrandClockWidget(entries: today, messages: catalan)                           // `ClockWidgetMessages`: el catálogo (`.es` por defecto)
 BrandLogo(size: .xl2, accessibilityLabel: "Studio LXD")                       // decorativo sin la etiqueta
+BrandLink("Aviso legal", destination: legalURL, tone: .ink)                   // abre con el `openURL` del entorno
+BrandLink("studiolxd.com", destination: site, external: true)                 // siempre fuera de la app
+Button("Deshacer") { undo() }.buttonStyle(.brandLink())                       // la cara de enlace sobre un `Button` propio
 ```
 
 `BrandClockWidget` cuenta solo (`TimelineView`, un tic por segundo) mientras haya un tramo abierto; `now:` lo congela. La
 tabla de tramos y el aviso de error son parte del widget. `BrandLogo` dibuja los trazados de `logoAssets.ts`
-(`pnpm build:native-icons` genera `BrandLogoData`).
+(`pnpm build:native-icons` genera `BrandLogoData`). `BrandLink` recibe el texto ya traducido (`String`): subraya cada
+línea del texto, y no el icono, como `text-decoration` en la web.
 
 ## Componentes de Compose
 
@@ -420,6 +425,7 @@ de `BrandTheme { … }` (que además garantiza la zona táctil de 48 dp). Siguen
 | `PageIntro` | `BrandPageIntro` |
 | `ClockWidget` | `BrandClockWidget` |
 | `Logo` | `BrandLogo` |
+| `Link` | `BrandLink` |
 
 Cada componente lleva `@Preview` con todas sus variantes (en claro y oscuro). Las diferencias que se quedan a propósito
 respecto a React y a SwiftUI están en el campo `differences` de cada ficha (líneas «Android: …»).
@@ -528,7 +534,7 @@ BrandPageIntro("Despensa", description = "Lo que hay en casa.", actions = { Bran
 
 `BrandMenu` es un `Popup` propio con los tokens `menu.*` (sin Material). Las fechas son `java.time.LocalDate`, sin hora.
 
-### Fichaje y logotipo
+### Fichaje, enlace y logotipo
 
 ```kotlin
 BrandClockWidget(
@@ -536,9 +542,11 @@ BrandClockWidget(
     onClockIn = if (canClockIn) ({ clockIn() }) else null,                    // sin la lambda, el botón no se pinta
     onClockOut = if (canClockOut) ({ clockOut() }) else null,
     pending = saving, error = failure,
-    footer = { BrandButton("Ver mis fichajes", onClick = { openHistory() }, variant = ButtonVariant.Text, tone = ButtonTone.Ink) },
+    footer = { BrandLink("Ver historial", onClick = { openHistory() }, icon = BrandIconName.Arrow, iconPosition = LinkIconPosition.End) },
 )
 BrandLogo(size = LogoSize.Xl2, contentDescription = "Studio LXD")             // decorativo sin la descripción
+BrandLink("Aviso legal", href = legalUrl, tone = LinkTone.Ink)                // abre con el `LocalUriHandler`
+BrandLink("studiolxd.com", href = "https://studiolxd.com", external = true)  // siempre fuera de la app
 ```
 
 `BrandClockWidget` cuenta solo (`LaunchedEffect`, un tic por segundo) mientras haya un tramo abierto; `now` lo congela.
