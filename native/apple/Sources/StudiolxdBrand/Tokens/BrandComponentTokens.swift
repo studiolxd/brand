@@ -2033,3 +2033,141 @@ public enum BrandDatePickerFieldTokens {
     /// Token `date-picker-field.helper.color` — Color del texto de ayuda
     public static let helperColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
 }
+
+/// Tokens del componente `clock-widget` (`tokens/**/clock-widget.json`). Un token con par `surface-dark-*` (o que lo hereda) es un `Color` dinámico.
+public enum BrandClockWidgetTokens {
+    /// Token `clock-widget.font-family` — Familia tipográfica del fichaje
+    public static let fontFamily: String = "Google Sans Flex"
+    /// Token `clock-widget.gap` — Separación entre los bloques del fichaje
+    public static let gap: CGFloat = 16
+    /// Token `clock-widget.header-gap` — Separación entre el título y el día
+    public static let headerGap: CGFloat = 4
+    /// Token `clock-widget.date-font-size` — Tamaño del día — letra menor
+    public static let dateFontSize: CGFloat = 14
+    /// Token `clock-widget.date-color` — Color del día
+    public static let dateColor: Color = Color(brandLight: Color(brandHex: 0x4A4A4A), dark: Color(brandHex: 0xD0D0D0))
+    /// Token `clock-widget.status-gap` — Separación entre el punto de estado y su texto
+    public static let statusGap: CGFloat = 8
+    /// Token `clock-widget.status-font-size` — Tamaño del texto de estado
+    public static let statusFontSize: CGFloat = 14
+    /// Token `clock-widget.status-color` — Color del texto de estado
+    public static let statusColor: Color = Color(brandLight: Color(brandHex: 0x4A4A4A), dark: Color(brandHex: 0xD0D0D0))
+    /// Token `clock-widget.status-dot-size` — Lado del punto de estado
+    public static let statusDotSize: CGFloat = 8
+    /// Token `clock-widget.status-dot-radius` — Radio del punto de estado — redondo, es una luz, no una ficha
+    public static let statusDotRadius: CGFloat = 9999
+    /// Token `clock-widget.status-dot-open-bg` — Punto de estado con el turno abierto — relleno universal de acierto
+    public static let statusDotOpenBg: Color = Color(brandHex: 0x006616)
+    /// Token `clock-widget.status-dot-closed-bg` — Punto de estado con el turno cerrado — la línea del sistema, sin color de feedback
+    public static let statusDotClosedBg: Color = Color(brandLight: Color(brandHex: 0xD0D0D0), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `clock-widget.elapsed-font-size` — Tamaño del tiempo transcurrido — la cifra grande del fichaje
+    public static let elapsedFontSize: CGFloat = 32
+    /// Token `clock-widget.elapsed-font-weight` — Peso del tiempo transcurrido
+    public static let elapsedFontWeight: Int = 500
+    /// Token `clock-widget.elapsed-line-height` — Interlineado del tiempo transcurrido
+    public static let elapsedLineHeight: CGFloat = 1.1
+    /// Token `clock-widget.elapsed-color` — Color del tiempo transcurrido
+    public static let elapsedColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `clock-widget.elapsed-label-font-size` — Tamaño de la etiqueta del tiempo transcurrido
+    public static let elapsedLabelFontSize: CGFloat = 14
+    /// Token `clock-widget.elapsed-label-color` — Color de la etiqueta del tiempo transcurrido
+    public static let elapsedLabelColor: Color = Color(brandLight: Color(brandHex: 0x4A4A4A), dark: Color(brandHex: 0xD0D0D0))
+    /// Token `clock-widget.footer-margin-block-start` — Aire sobre el pie del fichaje
+    public static let footerMarginBlockStart: CGFloat = 8
+}
+
+/// Tokens del componente `table` (`tokens/**/table.json`). Un token con par `surface-dark-*` (o que lo hereda) es un `Color` dinámico.
+public enum BrandTableTokens {
+    /// Token `table.font-family` — Font family
+    public static let fontFamily: String = "Google Sans Flex"
+    /// Token `table.font-size` — Las celdas heredan el cuerpo de la superficie (16px en aplicación, 20px en la pública)
+    public static let fontSize: CGFloat = 16
+    /// Token `table.font-weight` — Font weight base
+    public static let fontWeight: Int = 300
+    /// Token `table.line-height` — Interlineado heredado del cuerpo de la superficie, para celdas multilínea
+    public static let lineHeight: CGFloat = 1.5
+    /// Token `table.color` — Color de texto base
+    public static let color: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `table.bg` — Fondo de la tabla
+    public static let bg: Color = Color(brandHex: 0x000000, opacity: 0)
+    /// Token `table.border-width` — Grosor de separadores de fila
+    public static let borderWidth: CGFloat = 1
+    /// Token `table.header-padding-block` — Padding block del encabezado
+    public static let headerPaddingBlock: CGFloat = 12
+    /// Token `table.header-padding-inline` — Padding inline del encabezado
+    public static let headerPaddingInline: CGFloat = 12
+    /// Token `table.header-font-weight` — Peso tipográfico del encabezado
+    public static let headerFontWeight: Int = 500
+    /// Token `table.header-border-width` — Borde inferior del thead — 1px, como todo borde del sistema; la cabecera se lee por peso, no por grosor
+    public static let headerBorderWidth: CGFloat = 1
+    /// Token `table.actions-width` — Ancho de la cabecera de la columna de acciones. No fija un ancho: con `table-layout: auto` el sobrante se reparte entre las demás columnas y esta se encoge a su contenido
+    public static let actionsWidth: CGFloat = 1
+    /// Token `table.header-content-gap` — Separación entre el rótulo de la columna y el icono de ordenación
+    public static let headerContentGap: CGFloat = 8
+    /// Token `table.header-border-color` — Color del borde inferior del thead
+    public static let headerBorderColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `table.sort-icon-color` — Icono de ordenación en reposo, tinta plana; el hover lo lleva al color activo
+    public static let sortIconColor: Color = Color(brandLight: Color(brandHex: 0x4A4A4A), dark: Color(brandHex: 0xD0D0D0))
+    /// Token `table.sort-icon-active-color` — Color del icono de sort activo
+    public static let sortIconActiveColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `table.cell-padding-block` — Padding block de celda
+    public static let cellPaddingBlock: CGFloat = 12
+    /// Token `table.cell-padding-inline` — Padding inline de celda
+    public static let cellPaddingInline: CGFloat = 12
+    /// Token `table.row-border-color` — Color del separador entre filas
+    public static let rowBorderColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `table.row-selected-color` — Tinta de la fila seleccionada: la selección se dice con tinta y peso, no con un fondo gris
+    public static let rowSelectedColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xBAABFF))
+    /// Token `table.row-hover-marker-width` — Grosor de la barra que marca la fila bajo el puntero. El hover no pinta relleno (regla de Colores): la fila se señala con una barra de tinta en su borde de inicio, el mismo grafismo que la sección activa del SidebarNav en rail
+    public static let rowHoverMarkerWidth: CGFloat = 2
+    /// Token `table.row-hover-marker-color` — Color de la barra de hover — tinta de la superficie
+    public static let rowHoverMarkerColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `table.row-selected-font-weight` — Peso de la fila seleccionada
+    public static let rowSelectedFontWeight: Int = 500
+    /// Token `table.sticky-bg` — Fondo de la columna de acciones pegajosa (cabecera y celda): opaco, para tapar el resto de columnas que se deslizan debajo al hacer scroll horizontal
+    public static let stickyBg: Color = Color(brandLight: Color(brandHex: 0xFFFFFF), dark: Color(brandHex: 0x111E30))
+    /// Token `table.footer-bg` — Fondo del tfoot: superficie clara secundaria, no un fondo de estado
+    public static let footerBg: Color = Color(brandLight: Color(brandHex: 0xF2F2F2), dark: Color(brandHex: 0x4A4A4A))
+    /// Token `table.footer-border-width` — Borde superior del tfoot — 1px, como el del thead
+    public static let footerBorderWidth: CGFloat = 1
+    /// Token `table.footer-border-color` — Color del borde superior del tfoot
+    public static let footerBorderColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `table.footer-font-weight` — Peso tipográfico de las celdas del footer
+    public static let footerFontWeight: Int = 500
+    /// Token `table.focus-ring-color` — Color del focus ring
+    public static let focusRingColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `table.focus-ring-width` — Grosor del focus ring
+    public static let focusRingWidth: CGFloat = 2
+    /// Token `table.focus-ring-offset` — Separación del focus ring
+    public static let focusRingOffset: CGFloat = 1
+    /// Token `table.transition-duration` — Duración de transiciones de hover
+    public static let transitionDuration: TimeInterval = 0.15
+    /// Token `table.transition-easing` — Easing de transiciones
+    public static let transitionEasing: BrandCubicBezier = BrandCubicBezier(0.25, 0.1, 0.25, 1)
+    /// Token `table.sm-font-size` — 14px — UI label size — variante sm
+    public static let smFontSize: CGFloat = 14
+    /// Token `table.sm-header-padding-block` — Padding block del encabezado — variante sm
+    public static let smHeaderPaddingBlock: CGFloat = 8
+    /// Token `table.sm-header-padding-inline` — Padding inline del encabezado — variante sm
+    public static let smHeaderPaddingInline: CGFloat = 8
+    /// Token `table.sm-cell-padding-block` — Padding block de celda — variante sm
+    public static let smCellPaddingBlock: CGFloat = 8
+    /// Token `table.sm-cell-padding-inline` — Padding inline de celda — variante sm
+    public static let smCellPaddingInline: CGFloat = 8
+}
+
+/// Tokens del componente `logo` (`tokens/**/logo.json`). Un token con par `surface-dark-*` (o que lo hereda) es un `Color` dinámico.
+public enum BrandLogoTokens {
+    /// Token `logo.height-sm` — Alto del logotipo en barras compactas (Sidebar). El ancho sale de la proporción del trazado
+    public static let heightSm: CGFloat = 32
+    /// Token `logo.height-md` — Alto por defecto: cabeceras y formularios de acceso
+    public static let heightMd: CGFloat = 40
+    /// Token `logo.height-lg` — Alto destacado: pie de página
+    public static let heightLg: CGFloat = 48
+    /// Token `logo.height-xl` — Alto de marca: la cabecera del sitio. Es la talla ilustrativa de la escala de iconos (64px), no una talla de control
+    public static let heightXl: CGFloat = 64
+    /// Token `logo.height-2xl` — Alto de marca mayor: la cabecera del sitio por defecto. Sigue la progresión de la escala —el mismo salto que hay de lg a xl (4/3)— sobre la talla xl: 85,33px
+    public static let height2xl: CGFloat = 85.3333
+    /// Token `logo.color` — Color del trazado sobre superficie clara
+    public static let color: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+}

@@ -2042,3 +2042,141 @@ object BrandDatePickerFieldTokens {
     /** Token `date-picker-field.helper.color` — Color del texto de ayuda */
     val helperColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
 }
+
+/** Tokens del componente `clock-widget` (`tokens/**/clock-widget.json`). Todo color es un [BrandSchemeValue]: se resuelve con `.current` (los que no tienen par oscuro valen lo mismo en los dos esquemas). */
+object BrandClockWidgetTokens {
+    /** Token `clock-widget.font-family` — Familia tipográfica del fichaje */
+    val fontFamily: String = "Google Sans Flex"
+    /** Token `clock-widget.gap` — Separación entre los bloques del fichaje */
+    val gap: Dp = 16.dp
+    /** Token `clock-widget.header-gap` — Separación entre el título y el día */
+    val headerGap: Dp = 4.dp
+    /** Token `clock-widget.date-font-size` — Tamaño del día — letra menor */
+    val dateFontSize: TextUnit = 14.sp
+    /** Token `clock-widget.date-color` — Color del día */
+    val dateColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF4A4A4A), Color(0xFFD0D0D0))
+    /** Token `clock-widget.status-gap` — Separación entre el punto de estado y su texto */
+    val statusGap: Dp = 8.dp
+    /** Token `clock-widget.status-font-size` — Tamaño del texto de estado */
+    val statusFontSize: TextUnit = 14.sp
+    /** Token `clock-widget.status-color` — Color del texto de estado */
+    val statusColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF4A4A4A), Color(0xFFD0D0D0))
+    /** Token `clock-widget.status-dot-size` — Lado del punto de estado */
+    val statusDotSize: Dp = 8.dp
+    /** Token `clock-widget.status-dot-radius` — Radio del punto de estado — redondo, es una luz, no una ficha */
+    val statusDotRadius: Dp = 9999.dp
+    /** Token `clock-widget.status-dot-open-bg` — Punto de estado con el turno abierto — relleno universal de acierto */
+    val statusDotOpenBg: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF006616), Color(0xFF006616))
+    /** Token `clock-widget.status-dot-closed-bg` — Punto de estado con el turno cerrado — la línea del sistema, sin color de feedback */
+    val statusDotClosedBg: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFFD0D0D0), Color(0xFFFFFFFF))
+    /** Token `clock-widget.elapsed-font-size` — Tamaño del tiempo transcurrido — la cifra grande del fichaje */
+    val elapsedFontSize: TextUnit = 32.sp
+    /** Token `clock-widget.elapsed-font-weight` — Peso del tiempo transcurrido */
+    val elapsedFontWeight: FontWeight = FontWeight(500)
+    /** Token `clock-widget.elapsed-line-height` — Interlineado del tiempo transcurrido Factor sin unidad. */
+    val elapsedLineHeight: Float = 1.1f
+    /** Token `clock-widget.elapsed-color` — Color del tiempo transcurrido */
+    val elapsedColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `clock-widget.elapsed-label-font-size` — Tamaño de la etiqueta del tiempo transcurrido */
+    val elapsedLabelFontSize: TextUnit = 14.sp
+    /** Token `clock-widget.elapsed-label-color` — Color de la etiqueta del tiempo transcurrido */
+    val elapsedLabelColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF4A4A4A), Color(0xFFD0D0D0))
+    /** Token `clock-widget.footer-margin-block-start` — Aire sobre el pie del fichaje */
+    val footerMarginBlockStart: Dp = 8.dp
+}
+
+/** Tokens del componente `table` (`tokens/**/table.json`). Todo color es un [BrandSchemeValue]: se resuelve con `.current` (los que no tienen par oscuro valen lo mismo en los dos esquemas). */
+object BrandTableTokens {
+    /** Token `table.font-family` — Font family */
+    val fontFamily: String = "Google Sans Flex"
+    /** Token `table.font-size` — Las celdas heredan el cuerpo de la superficie (16px en aplicación, 20px en la pública) */
+    val fontSize: TextUnit = 16.sp
+    /** Token `table.font-weight` — Font weight base */
+    val fontWeight: FontWeight = FontWeight(300)
+    /** Token `table.line-height` — Interlineado heredado del cuerpo de la superficie, para celdas multilínea Factor sin unidad. */
+    val lineHeight: Float = 1.5f
+    /** Token `table.color` — Color de texto base */
+    val color: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `table.bg` — Fondo de la tabla */
+    val bg: BrandSchemeValue<Color> = BrandSchemeValue(Color(0x00000000), Color(0x00000000))
+    /** Token `table.border-width` — Grosor de separadores de fila */
+    val borderWidth: Dp = 1.dp
+    /** Token `table.header-padding-block` — Padding block del encabezado */
+    val headerPaddingBlock: Dp = 12.dp
+    /** Token `table.header-padding-inline` — Padding inline del encabezado */
+    val headerPaddingInline: Dp = 12.dp
+    /** Token `table.header-font-weight` — Peso tipográfico del encabezado */
+    val headerFontWeight: FontWeight = FontWeight(500)
+    /** Token `table.header-border-width` — Borde inferior del thead — 1px, como todo borde del sistema; la cabecera se lee por peso, no por grosor */
+    val headerBorderWidth: Dp = 1.dp
+    /** Token `table.actions-width` — Ancho de la cabecera de la columna de acciones. No fija un ancho: con `table-layout: auto` el sobrante se reparte entre las demás columnas y esta se encoge a su contenido */
+    val actionsWidth: Dp = 1.dp
+    /** Token `table.header-content-gap` — Separación entre el rótulo de la columna y el icono de ordenación */
+    val headerContentGap: Dp = 8.dp
+    /** Token `table.header-border-color` — Color del borde inferior del thead */
+    val headerBorderColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `table.sort-icon-color` — Icono de ordenación en reposo, tinta plana; el hover lo lleva al color activo */
+    val sortIconColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF4A4A4A), Color(0xFFD0D0D0))
+    /** Token `table.sort-icon-active-color` — Color del icono de sort activo */
+    val sortIconActiveColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `table.cell-padding-block` — Padding block de celda */
+    val cellPaddingBlock: Dp = 12.dp
+    /** Token `table.cell-padding-inline` — Padding inline de celda */
+    val cellPaddingInline: Dp = 12.dp
+    /** Token `table.row-border-color` — Color del separador entre filas */
+    val rowBorderColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `table.row-selected-color` — Tinta de la fila seleccionada: la selección se dice con tinta y peso, no con un fondo gris */
+    val rowSelectedColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFBAABFF))
+    /** Token `table.row-hover-marker-width` — Grosor de la barra que marca la fila bajo el puntero. El hover no pinta relleno (regla de Colores): la fila se señala con una barra de tinta en su borde de inicio, el mismo grafismo que la sección activa del SidebarNav en rail */
+    val rowHoverMarkerWidth: Dp = 2.dp
+    /** Token `table.row-hover-marker-color` — Color de la barra de hover — tinta de la superficie */
+    val rowHoverMarkerColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `table.row-selected-font-weight` — Peso de la fila seleccionada */
+    val rowSelectedFontWeight: FontWeight = FontWeight(500)
+    /** Token `table.sticky-bg` — Fondo de la columna de acciones pegajosa (cabecera y celda): opaco, para tapar el resto de columnas que se deslizan debajo al hacer scroll horizontal */
+    val stickyBg: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFFFFFFFF), Color(0xFF111E30))
+    /** Token `table.footer-bg` — Fondo del tfoot: superficie clara secundaria, no un fondo de estado */
+    val footerBg: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFFF2F2F2), Color(0xFF4A4A4A))
+    /** Token `table.footer-border-width` — Borde superior del tfoot — 1px, como el del thead */
+    val footerBorderWidth: Dp = 1.dp
+    /** Token `table.footer-border-color` — Color del borde superior del tfoot */
+    val footerBorderColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `table.footer-font-weight` — Peso tipográfico de las celdas del footer */
+    val footerFontWeight: FontWeight = FontWeight(500)
+    /** Token `table.focus-ring-color` — Color del focus ring */
+    val focusRingColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `table.focus-ring-width` — Grosor del focus ring */
+    val focusRingWidth: Dp = 2.dp
+    /** Token `table.focus-ring-offset` — Separación del focus ring */
+    val focusRingOffset: Dp = 1.dp
+    /** Token `table.transition-duration` — Duración de transiciones de hover En milisegundos. */
+    val transitionDuration: Int = 150
+    /** Token `table.transition-easing` — Easing de transiciones */
+    val transitionEasing: Easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
+    /** Token `table.sm-font-size` — 14px — UI label size — variante sm */
+    val smFontSize: TextUnit = 14.sp
+    /** Token `table.sm-header-padding-block` — Padding block del encabezado — variante sm */
+    val smHeaderPaddingBlock: Dp = 8.dp
+    /** Token `table.sm-header-padding-inline` — Padding inline del encabezado — variante sm */
+    val smHeaderPaddingInline: Dp = 8.dp
+    /** Token `table.sm-cell-padding-block` — Padding block de celda — variante sm */
+    val smCellPaddingBlock: Dp = 8.dp
+    /** Token `table.sm-cell-padding-inline` — Padding inline de celda — variante sm */
+    val smCellPaddingInline: Dp = 8.dp
+}
+
+/** Tokens del componente `logo` (`tokens/**/logo.json`). Todo color es un [BrandSchemeValue]: se resuelve con `.current` (los que no tienen par oscuro valen lo mismo en los dos esquemas). */
+object BrandLogoTokens {
+    /** Token `logo.height-sm` — Alto del logotipo en barras compactas (Sidebar). El ancho sale de la proporción del trazado */
+    val heightSm: Dp = 32.dp
+    /** Token `logo.height-md` — Alto por defecto: cabeceras y formularios de acceso */
+    val heightMd: Dp = 40.dp
+    /** Token `logo.height-lg` — Alto destacado: pie de página */
+    val heightLg: Dp = 48.dp
+    /** Token `logo.height-xl` — Alto de marca: la cabecera del sitio. Es la talla ilustrativa de la escala de iconos (64px), no una talla de control */
+    val heightXl: Dp = 64.dp
+    /** Token `logo.height-2xl` — Alto de marca mayor: la cabecera del sitio por defecto. Sigue la progresión de la escala —el mismo salto que hay de lg a xl (4/3)— sobre la talla xl: 85,33px */
+    val height2xl: Dp = 85.3333.dp
+    /** Token `logo.color` — Color del trazado sobre superficie clara */
+    val color: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+}

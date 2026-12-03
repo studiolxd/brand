@@ -1,0 +1,129 @@
+{
+  "$schema": "../schema.json",
+  "component": "ClockWidget",
+  "react": {
+    "path": "src/stories/molecules/ClockWidget/ClockWidget.tsx",
+    "props": "ClockWidgetProps"
+  },
+  "native": {
+    "swift": "BrandClockWidget",
+    "kotlin": "BrandClockWidget"
+  },
+  "props": {
+    "dayState": {
+      "type": "union",
+      "values": [
+        "working",
+        "non-working",
+        "vacation",
+        "absence"
+      ],
+      "default": "working"
+    },
+    "headingLevel": {
+      "type": "union",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "default": "2"
+    },
+    "pending": {
+      "type": "boolean",
+      "default": false
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "showEntries": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "excluded": [
+    {
+      "prop": "entries",
+      "reason": "Son datos, no un caso: el primer argumento, una lista de `ClockEntry` (`id`, `start` y `end` opcional) con `Date` en Swift e `Instant` en Kotlin."
+    },
+    {
+      "prop": "date",
+      "reason": "Es texto ya escrito por la app (`String?`): el widget no formatea fechas, igual que en React."
+    },
+    {
+      "prop": "onClockIn",
+      "reason": "Es un cierre opcional (`(() -> Void)?` / `(() -> Unit)?`): sin él, el botón de entrada no se pinta, como en React."
+    },
+    {
+      "prop": "onClockOut",
+      "reason": "Es un cierre opcional (`(() -> Void)?` / `(() -> Unit)?`): sin él, el botón de salida no se pinta, como en React."
+    },
+    {
+      "prop": "error",
+      "reason": "Es texto (`String?`), no un nodo: se pinta como el aviso de error del `Alert` de React y se anuncia."
+    },
+    {
+      "prop": "now",
+      "reason": "Es un instante (`Date?` / `Instant?`), no un caso: sin él el reloj corre solo (`TimelineView` / `LaunchedEffect`); pasarlo lo congela."
+    },
+    {
+      "prop": "locale",
+      "reason": "Es un `Locale` del sistema (por defecto `es-ES`), no un literal: la hora de cada tramo sale de él."
+    },
+    {
+      "prop": "timeZone",
+      "reason": "Es un `TimeZone?` (Swift) o un `ZoneId?` (Kotlin); sin él, el huso del dispositivo, como el del navegador en React."
+    },
+    {
+      "prop": "footer",
+      "reason": "Es un nodo de React: en nativo, el `@ViewBuilder footer` (SwiftUI) o la lambda `footer` (Compose)."
+    },
+    {
+      "prop": "titleLabel",
+      "reason": "Es texto: `titleLabel: String?` anula `messages.title`, que hace de catálogo (`ClockWidgetMessages.es` por defecto)."
+    },
+    {
+      "prop": "clockInLabel",
+      "reason": "Es texto: `clockInLabel: String?` anula `messages.clockIn`."
+    },
+    {
+      "prop": "clockOutLabel",
+      "reason": "Es texto: `clockOutLabel: String?` anula `messages.clockOut`."
+    },
+    {
+      "prop": "pendingLabel",
+      "reason": "Es texto: `pendingLabel: String?` anula `messages.pending`."
+    },
+    {
+      "prop": "elapsedLabel",
+      "reason": "Es texto: `elapsedLabel: String?` anula `messages.elapsed`."
+    },
+    {
+      "prop": "dayStateLabel",
+      "reason": "Es texto (`String?`): anula el rótulo que sale de `messages` según `dayState`."
+    },
+    {
+      "prop": "formatDuration",
+      "reason": "Es una función (`(Int, Int) -> String`): anula `messages.durationValue`, que escribe «2 h 14 min»."
+    },
+    {
+      "prop": "className",
+      "reason": "Las clases CSS no existen en nativo; la personalización va por los tokens."
+    }
+  ],
+  "differences": [
+    "La tabla de tramos y el aviso de error son vistas privadas del widget pintadas con los tokens `table.*` (talla `sm`) y `alert.*` (tono `error`): `Table` y `Alert` no tienen versión nativa y no se exponen. El `caption` de la tabla es el nombre accesible del grupo (`messages.entries`).",
+    "Las tres columnas de la tabla se reparten el ancho a partes iguales; en la web `table-layout: auto` reparte según el contenido y la primera columna sale algo más estrecha.",
+    "El reloj en vivo es un `TimelineView(.periodic(by: 1))` en SwiftUI y un `LaunchedEffect` con `delay(1_000)` en Compose: un tic por segundo, solo con el turno abierto y sin `now`, como el `setInterval` de React. La cifra cambia sin animación, así que «Reducir movimiento» / «Quitar animaciones» no tienen nada que quitar.",
+    "La cifra grande se lee junto a su etiqueta («Trabajado hoy, 1 h 43 min») y no se anuncia a cada tic: el `role=\"timer\"` de la web es en iOS el rasgo `updatesFrequently` y en Android una lectura sin región viva. Cada tramo se lee como una frase («Entrada 08:02, Salida 09:30, Duración 1 h 28 min»). El error se anuncia al aparecer (anuncio de VoiceOver de prioridad alta; región viva asertiva en TalkBack), como el `role=\"alert\"`.",
+    "Los textos que en React salen del catálogo (`clockWidget.*`) salen de `messages: ClockWidgetMessages` (`.es` por defecto); en Kotlin las claves `in`/`out` se llaman `entryIn`/`entryOut` porque `in` es palabra reservada. Las props `*Label` de React existen igual y anulan su clave.",
+    "`date`, `error` y `dayStateLabel` son `String` y no nodos; `footer` es un `@ViewBuilder` / una lambda composable.",
+    "La hora de cada tramo sale de `DateFormatter` (plantilla `jjmm`) y de `DateTimeFormatter` (`FormatStyle.SHORT`) con la hora forzada a dos cifras, el `hour: '2-digit'` de `Intl`.",
+    "Con tipo dinámico y con la escala de fuente de Android crecen el título (con su aire de 0,5 em), la fecha, la cifra, la tabla y el punto de estado; en la web son fijos.",
+    "El texto se ve algo más ligero que en la web: el eje `opsz` de Google Sans Flex se queda en su valor por defecto en nativo (Fuentes, en native/README.md)."
+  ]
+}
