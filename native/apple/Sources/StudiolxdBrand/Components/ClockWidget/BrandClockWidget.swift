@@ -1,0 +1,482 @@
+import SwiftUI
+
+/// Los textos del fichaje (el espacio `clockWidget` del catálogo de React). Todo es cromo: el título, los dos botones,
+/// los encabezados de la tabla de tramos y cómo se nombran los días en los que no se ficha. La **duración** también,
+/// porque «2 h 14 min» se escribe distinto en cada idioma: es una función. Por defecto, `.es`.
+public struct ClockWidgetMessages: Sendable {
+    public var title: String
+    public var clockIn: String
+    public var clockOut: String
+    public var pending: String
+    public var elapsed: String
+    public var entries: String
+    public var `in`: String
+    public var out: String
+    public var duration: String
+    public var running: String
+    public var total: String
+    public var nonWorking: String
+    public var vacation: String
+    public var absence: String
+    public var durationValue: @Sendable (_ hours: Int, _ minutes: Int) -> String
+
+    public init(
+        title: String, clockIn: String, clockOut: String, pending: String, elapsed: String, entries: String,
+        in: String, out: String, duration: String, running: String, total: String, nonWorking: String,
+        vacation: String, absence: String, durationValue: @escaping @Sendable (_ hours: Int, _ minutes: Int) -> String
+    ) {
+        self.title = title
+        self.clockIn = clockIn
+        self.clockOut = clockOut
+        self.pending = pending
+        self.elapsed = elapsed
+        self.entries = entries
+        self.in = `in`
+        self.out = out
+        self.duration = duration
+        self.running = running
+        self.total = total
+        self.nonWorking = nonWorking
+        self.vacation = vacation
+        self.absence = absence
+        self.durationValue = durationValue
+    }
+
+    /// El castellano de respaldo, el mismo que `messages/es/clockWidget.ts`.
+    public static let es = ClockWidgetMessages(
+        title: "Fichaje", clockIn: "Fichar entrada", clockOut: "Fichar salida", pending: "Fichando…",
+        elapsed: "Trabajado hoy", entries: "Fichajes de hoy", in: "Entrada", out: "Salida", duration: "Duración",
+        running: "en curso", total: "Total", nonWorking: "Día no laborable", vacation: "Día de vacaciones",
+        absence: "Día de ausencia",
+        durationValue: { hours, minutes in
+            hours == 0 ? "\(minutes) min" : minutes == 0 ? "\(hours) h" : "\(hours) h \(minutes) min"
+        }
+    )
+
+    /// El rótulo de un día en el que no se ficha; `nil` en `working`.
+    func dayState(_ state: ClockWidgetDayState) -> String? {
+        switch state {
+        case .working: nil
+        case .nonWorking: nonWorking
+        case .vacation: vacation
+        case .absence: absence
+        }
+    }
+}
+
+/// El fichaje del día (`ClockWidget` de React): en qué estado está, cuánto se lleva trabajado y los tramos ya fichados.
+///
+/// ```swift
+/// BrandClockWidget(entries: today, date: "Jueves, 19 de septiembre",
+///                  onClockIn: canClockIn ? { clockIn() } : nil,
+///                  onClockOut: canClockOut ? { clockOut() } : nil,
+///                  pending: isSaving) {
+///     BrandButton("Ver mis fichajes", variant: .text) { openHistory() }
+/// }
+/// ```
+///
+/// **No ficha, ni sabe de permisos, ni de husos.** Recibe los tramos y llama a `onClockIn`/`onClockOut`; la app decide
+/// qué pasa después y le vuelve a pasar los tramos. Tampoco decide si hoy se trabaja: eso llega en `dayState`.
+///
+/// - El reloj corre solo mientras haya un tramo abierto —un tic por segundo, con `TimelineView`— y se para al
+///   cerrarlo. `now` lo congela (pruebas y capturas). La cifra cambia sin animación, así que «Reducir movimiento» no
+///   tiene nada que quitar.
+/// - Con el turno abierto y `onClockOut`, el botón es «Fichar salida» (`outline` destructivo); cerrado y con
+///   `onClockIn`, «Fichar entrada» (`primary`). Sin el cierre, el botón no se pinta.
+/// - La tabla de tramos y el aviso de error son parte del widget: pintan con los tokens `table.*` (talla `sm`) y
+///   `alert.*` (tono `error`), como el `Table` y el `Alert` de React que el widget compone.
+/// - VoiceOver: el título es un encabezado del nivel `headingLevel`; la cifra se lee con su etiqueta y no se anuncia a
+///   cada tic (el `role="timer"` de la web); cada tramo es una sola lectura; el error se anuncia al aparecer.
+public struct BrandClockWidget<Footer: View>: View {
+    private let entries: [ClockEntry]
+    private let date: String?
+    private let dayState: ClockWidgetDayState
+    private let onClockIn: (() -> Void)?
+    private let onClockOut: (() -> Void)?
+    private let pending: Bool
+    private let disabled: Bool
+    private let error: String?
+    private let now: Date?
+    private let locale: Locale
+    private let timeZone: TimeZone?
+    private let headingLevel: HeadingLevel
+    private let showEntries: Bool
+    private let messages: ClockWidgetMessages
+    private let titleLabel: String?
+    private let clockInLabel: String?
+    private let clockOutLabel: String?
+    private let pendingLabel: String?
+    private let elapsedLabel: String?
+    private let dayStateLabel: String?
+    private let formatDuration: ((Int, Int) -> String)?
+    private let footer: Footer?
+
+    /// El tamaño del título con el tipo dinámico: de él sale su aire inferior (`text.heading-space-after`, en em).
+    @ScaledMetric(relativeTo: .title) private var headingPoints: CGFloat = 0
+
+    private typealias T = BrandClockWidgetTokens
+
+    /// - Parameters:
+    ///   - entries: los tramos del día, en orden. El que no tenga `end` es el turno abierto.
+    ///   - date: el día, **ya escrito** («Jueves, 19 de septiembre»): el widget no formatea fechas.
+    ///   - dayState: el estado del día. Por defecto `working`, el único en el que se ficha.
+    ///   - onClockIn: se llama al pulsar «Fichar entrada». Sin él, el botón no se pinta.
+    ///   - onClockOut: se llama al pulsar «Fichar salida». Sin él, el botón no se pinta.
+    ///   - pending: la acción está en vuelo: el botón se deshabilita y cambia de texto.
+    ///   - disabled: deshabilita el botón sin que la acción esté en vuelo (sin permiso, fuera de horario…).
+    ///   - error: lo que falló al fichar, como aviso de error.
+    ///   - now: el instante contra el que se mide el turno abierto. Sin él, el reloj corre solo; pasarlo lo congela.
+    ///   - locale: el idioma de la hora de cada tramo. Por defecto `es_ES`.
+    ///   - timeZone: el huso de la hora de cada tramo. Sin él, el del dispositivo.
+    ///   - headingLevel: el nivel del título. Por defecto `h2`.
+    ///   - showEntries: enseña la tabla de tramos del día. Por defecto `true`.
+    ///   - messages: los textos del widget (el catálogo). Por defecto `.es`.
+    ///   - titleLabel, clockInLabel, clockOutLabel, pendingLabel, elapsedLabel: anulan el texto de `messages`.
+    ///   - dayStateLabel: anula el rótulo del estado del día (y lo pinta también en `working`).
+    ///   - formatDuration: cómo se escribe una duración; sin ella, `messages.durationValue`.
+    ///   - footer: el pie del widget (el enlace al histórico de fichajes, por ejemplo).
+    public init(
+        entries: [ClockEntry],
+        date: String? = nil,
+        dayState: ClockWidgetDayState = .working,
+        onClockIn: (() -> Void)? = nil,
+        onClockOut: (() -> Void)? = nil,
+        pending: Bool = false,
+        disabled: Bool = false,
+        error: String? = nil,
+        now: Date? = nil,
+        locale: Locale = Locale(identifier: "es_ES"),
+        timeZone: TimeZone? = nil,
+        headingLevel: HeadingLevel = .h2,
+        showEntries: Bool = true,
+        messages: ClockWidgetMessages = .es,
+        titleLabel: String? = nil,
+        clockInLabel: String? = nil,
+        clockOutLabel: String? = nil,
+        pendingLabel: String? = nil,
+        elapsedLabel: String? = nil,
+        dayStateLabel: String? = nil,
+        formatDuration: ((Int, Int) -> String)? = nil,
+        @ViewBuilder footer: () -> Footer
+    ) {
+        self.entries = entries
+        self.date = date
+        self.dayState = dayState
+        self.onClockIn = onClockIn
+        self.onClockOut = onClockOut
+        self.pending = pending
+        self.disabled = disabled
+        self.error = error
+        self.now = now
+        self.locale = locale
+        self.timeZone = timeZone
+        self.headingLevel = headingLevel
+        self.showEntries = showEntries
+        self.messages = messages
+        self.titleLabel = titleLabel
+        self.clockInLabel = clockInLabel
+        self.clockOutLabel = clockOutLabel
+        self.pendingLabel = pendingLabel
+        self.elapsedLabel = elapsedLabel
+        self.dayStateLabel = dayStateLabel
+        self.formatDuration = formatDuration
+        self.footer = Footer.self == EmptyView.self ? nil : footer()
+        _headingPoints = ScaledMetric(wrappedValue: headingLevel.points, relativeTo: .title)
+    }
+
+    private var running: Bool { ClockDuration.isRunning(entries) }
+
+    public var body: some View {
+        // Un tic por segundo, y solo mientras el turno esté abierto y nadie haya congelado el reloj.
+        if running && now == nil {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                content(at: context.date)
+            }
+        } else {
+            content(at: now ?? Date())
+        }
+    }
+
+    private func duration(_ minutes: Int) -> String {
+        let (h, m) = ClockDuration.split(minutes)
+        return formatDuration?(h, m) ?? messages.durationValue(h, m)
+    }
+
+    private func content(at instant: Date) -> some View {
+        let total = ClockDuration.clockedMinutes(entries, now: instant)
+        let status = dayStateLabel ?? messages.dayState(dayState)
+        return VStack(alignment: .leading, spacing: T.gap) {
+            VStack(alignment: .leading, spacing: T.headerGap) {
+                // El título lleva su aire inferior (`text.heading-space-after`, 0,5 em) salvo si es lo último de la
+                // cabecera, como el margen del `<h2>` en la web.
+                BrandHeading(verbatim: titleLabel ?? messages.title, level: headingLevel)
+                    .padding(.bottom, date != nil || status != nil ? BrandTextTokens.headingSpaceAfter * headingPoints : 0)
+                if let date {
+                    Text(verbatim: date)
+                        .brandLinedFont(size: T.dateFontSize, weight: BrandTextTokens.fontWeight, lineHeight: BrandTextTokens.lineHeight)
+                        .foregroundStyle(T.dateColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let status {
+                    ClockWidgetStatus(text: status, open: running)
+                }
+            }
+
+            if let error { ClockWidgetErrorNotice(message: error) }
+
+            if dayState == .working {
+                ClockWidgetElapsed(value: duration(total), label: elapsedLabel ?? messages.elapsed)
+
+                if running, let onClockOut {
+                    BrandButton(variant: .outline, destructive: true, action: onClockOut) {
+                        Text(verbatim: pending ? pendingLabel ?? messages.pending : clockOutLabel ?? messages.clockOut)
+                    }
+                    .disabled(pending || disabled)
+                }
+                if !running, let onClockIn {
+                    BrandButton(variant: .primary, action: onClockIn) {
+                        Text(verbatim: pending ? pendingLabel ?? messages.pending : clockInLabel ?? messages.clockIn)
+                    }
+                    .disabled(pending || disabled)
+                }
+
+                if showEntries && !entries.isEmpty {
+                    ClockWidgetEntriesTable(
+                        entries: entries, instant: instant, messages: messages,
+                        formatter: ClockDuration.timeFormatter(locale: locale, timeZone: timeZone),
+                        duration: duration, total: duration(total)
+                    )
+                }
+            }
+
+            if let footer {
+                footer.padding(.top, T.footerMarginBlockStart)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+extension BrandClockWidget where Footer == EmptyView {
+    /// El widget sin pie.
+    public init(
+        entries: [ClockEntry],
+        date: String? = nil,
+        dayState: ClockWidgetDayState = .working,
+        onClockIn: (() -> Void)? = nil,
+        onClockOut: (() -> Void)? = nil,
+        pending: Bool = false,
+        disabled: Bool = false,
+        error: String? = nil,
+        now: Date? = nil,
+        locale: Locale = Locale(identifier: "es_ES"),
+        timeZone: TimeZone? = nil,
+        headingLevel: HeadingLevel = .h2,
+        showEntries: Bool = true,
+        messages: ClockWidgetMessages = .es,
+        titleLabel: String? = nil,
+        clockInLabel: String? = nil,
+        clockOutLabel: String? = nil,
+        pendingLabel: String? = nil,
+        elapsedLabel: String? = nil,
+        dayStateLabel: String? = nil,
+        formatDuration: ((Int, Int) -> String)? = nil
+    ) {
+        self.init(entries: entries, date: date, dayState: dayState, onClockIn: onClockIn, onClockOut: onClockOut,
+                  pending: pending, disabled: disabled, error: error, now: now, locale: locale, timeZone: timeZone,
+                  headingLevel: headingLevel, showEntries: showEntries, messages: messages, titleLabel: titleLabel,
+                  clockInLabel: clockInLabel, clockOutLabel: clockOutLabel, pendingLabel: pendingLabel,
+                  elapsedLabel: elapsedLabel, dayStateLabel: dayStateLabel, formatDuration: formatDuration) { EmptyView() }
+    }
+}
+
+// MARK: - Partes
+
+/// El estado del día: un punto y su texto. El punto no es la única señal —el texto dice lo mismo—, así que se oculta.
+private struct ClockWidgetStatus: View {
+    let text: String
+    let open: Bool
+    @ScaledMetric(relativeTo: .body) private var dot: CGFloat = BrandClockWidgetTokens.statusDotSize
+
+    private typealias T = BrandClockWidgetTokens
+
+    var body: some View {
+        HStack(alignment: .center, spacing: T.statusGap) {
+            RoundedRectangle(cornerRadius: T.statusDotRadius)
+                .fill(open ? T.statusDotOpenBg : T.statusDotClosedBg)
+                .frame(width: dot, height: dot)
+                .accessibilityHidden(true)
+            Text(verbatim: text)
+                .brandLinedFont(size: T.statusFontSize, weight: BrandTextTokens.fontWeight, lineHeight: BrandTextTokens.lineHeight)
+                .foregroundStyle(T.statusColor)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// La cifra del widget —el tiempo trabajado— y su etiqueta. Se lee como una sola cosa («Trabajado hoy, 2 h 14 min») y
+/// lleva el rasgo de que cambia a menudo: VoiceOver no la anuncia a cada tic.
+private struct ClockWidgetElapsed: View {
+    let value: String
+    let label: String
+
+    private typealias T = BrandClockWidgetTokens
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: T.headerGap) {
+            Text(verbatim: value)
+                .brandLinedFont(size: T.elapsedFontSize, weight: T.elapsedFontWeight, lineHeight: T.elapsedLineHeight,
+                                relativeTo: .title)
+                .monospacedDigit()
+                .foregroundStyle(T.elapsedColor)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: label)
+                .brandLinedFont(size: T.elapsedLabelFontSize, weight: BrandTextTokens.fontWeight, lineHeight: BrandTextTokens.lineHeight)
+                .foregroundStyle(T.elapsedLabelColor)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: label))
+        .accessibilityValue(Text(verbatim: value))
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+}
+
+/// El aviso de error: el `Alert tone="error"` de React (relleno de error, borde del mismo color y texto del relleno).
+/// Se anuncia al aparecer y al cambiar, como el `role="alert"` de la web.
+private struct ClockWidgetErrorNotice: View {
+    let message: String
+
+    private typealias A = BrandAlertTokens
+
+    var body: some View {
+        Text(verbatim: message)
+            .brandLinedFont(size: A.descriptionFontSize, weight: BrandTextTokens.fontWeight, lineHeight: A.descriptionLineHeight)
+            .foregroundStyle(A.errorDescriptionColor)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, A.paddingBlock)
+            .padding(.horizontal, A.paddingInline)
+            .background(A.errorBg)
+            .overlay(Rectangle().strokeBorder(A.errorBorderColor, lineWidth: A.borderWidth))
+            .onAppear { announce() }
+            .onChange(of: message) { _, _ in announce() }
+    }
+
+    private func announce() {
+        var announcement = AttributedString(message)
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
+    }
+}
+
+/// La tabla de tramos: el `Table size="sm"` de React con entrada, salida y duración, y una fila de total si hay más
+/// de un tramo. Cada fila se lee como una sola cosa («Entrada 08:02, Salida 09:30, Duración 1 h 28 min»).
+private struct ClockWidgetEntriesTable: View {
+    let entries: [ClockEntry]
+    let instant: Date
+    let messages: ClockWidgetMessages
+    let formatter: DateFormatter
+    let duration: (Int) -> String
+    let total: String
+
+    private typealias T = BrandTableTokens
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
+            GridRow {
+                header(messages.in)
+                header(messages.out)
+                header(messages.duration)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            line(T.headerBorderColor, T.headerBorderWidth)
+
+            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                let start = formatter.string(from: entry.start)
+                let end = entry.end.map { formatter.string(from: $0) } ?? messages.running
+                let minutes = duration(ClockDuration.entryMinutes(entry, now: instant))
+                GridRow {
+                    cell(start)
+                    cell(end)
+                    cell(minutes)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(messages.in) \(start), \(messages.out) \(end), \(messages.duration) \(minutes)"))
+                // La última fila del cuerpo no lleva línea inferior: la de arriba del pie (o nada) la cierra.
+                if index < entries.count - 1 { line(T.rowBorderColor, T.borderWidth) }
+            }
+
+            if entries.count > 1 {
+                line(T.footerBorderColor, T.footerBorderWidth)
+                GridRow {
+                    cell(messages.total, weight: T.footerFontWeight)
+                        .gridCellColumns(2)
+                    cell(total, weight: T.footerFontWeight)
+                }
+                .background(T.footerBg)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(messages.total), \(total)"))
+                // Las celdas del pie conservan su línea inferior: solo la última fila del cuerpo la pierde.
+                line(T.rowBorderColor, T.borderWidth)
+            }
+        }
+        .foregroundStyle(T.color)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: messages.entries))
+    }
+
+    private func text(_ value: String, weight: Int) -> some View {
+        Text(verbatim: value)
+            .brandLinedFont(size: T.smFontSize, weight: weight, lineHeight: T.lineHeight)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func header(_ value: String) -> some View {
+        text(value, weight: T.headerFontWeight)
+            .lineLimit(1)
+            .padding(.vertical, T.smHeaderPaddingBlock)
+            .padding(.horizontal, T.smHeaderPaddingInline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func cell(_ value: String, weight: Int = BrandTableTokens.fontWeight) -> some View {
+        text(value, weight: weight)
+            .padding(.vertical, T.smCellPaddingBlock)
+            .padding(.horizontal, T.smCellPaddingInline)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func line(_ color: Color, _ width: CGFloat) -> some View {
+        Rectangle().fill(color).frame(height: width)
+            .gridCellColumns(3)
+            .gridCellUnsizedAxes(.horizontal)
+            .accessibilityHidden(true)
+    }
+}
+
+#Preview("ClockWidget") {
+    let start = Calendar.current.startOfDay(for: Date())
+    let at = { (h: Double, m: Double) in start.addingTimeInterval(h * 3600 + m * 60) }
+    let now = at(10, 0)
+    let open = [ClockEntry(id: "1", start: at(8, 2), end: at(9, 30)), ClockEntry(id: "2", start: at(9, 45))]
+    let day = [ClockEntry(id: "1", start: at(8, 2), end: at(9, 30)), ClockEntry(id: "2", start: at(9, 45), end: at(11, 58)),
+               ClockEntry(id: "3", start: at(12, 40), end: at(15, 5))]
+    return ScrollView {
+        VStack(alignment: .leading, spacing: BrandSpacing.s7) {
+            BrandClockWidget(entries: [], date: "domingo, 15 de marzo", onClockIn: {}, onClockOut: {}, now: now)
+            BrandClockWidget(entries: open, date: "domingo, 15 de marzo", onClockIn: {}, onClockOut: {}, now: now)
+            BrandClockWidget(entries: day, date: "domingo, 15 de marzo", onClockIn: {}, onClockOut: {}, now: now) {
+                BrandButton("Ver mis fichajes", variant: .text, tone: .ink) {}
+            }
+            BrandClockWidget(entries: open, date: "domingo, 15 de marzo", onClockIn: {}, onClockOut: {},
+                             error: "No se pudo registrar la salida: vuelve a intentarlo.", now: now)
+            BrandClockWidget(entries: open, onClockIn: {}, onClockOut: {}, pending: true, now: now)
+            BrandClockWidget(entries: [], date: "domingo, 15 de marzo", dayState: .vacation, now: now)
+            BrandClockWidget(entries: open, onClockOut: {})   // el reloj en vivo
+        }
+        .padding()
+    }
+}

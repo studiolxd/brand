@@ -1,0 +1,13 @@
+import StudiolxdBrand
+
+/// Paridad de R7 (la app de fichaje): ClockWidget y Logo. Cada entrada: nombre de la ficha → prop `union` → `rawValue`
+/// de los casos del enum.
+let r7Parity: [String: [String: [String]]] = [
+    "ClockWidget": [
+        "dayState": ClockWidgetDayState.allCases.map(\.rawValue),
+        "headingLevel": HeadingLevel.allCases.map { String($0.rawValue) },
+    ],
+    "Logo": [
+        "size": LogoSize.allCases.map(\.rawValue),
+    ],
+]
