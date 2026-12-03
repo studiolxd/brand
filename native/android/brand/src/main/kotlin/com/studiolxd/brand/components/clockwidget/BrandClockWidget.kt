@@ -1,0 +1,297 @@
+package com.studiolxd.brand.components.clockwidget
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.studiolxd.brand.components.button.BrandButton
+import com.studiolxd.brand.components.button.ButtonVariant
+import com.studiolxd.brand.components.text.BrandHeading
+import com.studiolxd.brand.components.text.HeadingLevel
+import com.studiolxd.brand.components.text.headingFontSize
+import com.studiolxd.brand.support.BrandBasicText
+import com.studiolxd.brand.support.brandBaseTextStyle
+import com.studiolxd.brand.support.scaledByFontScale
+import com.studiolxd.brand.support.toScaledDp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlinx.coroutines.delay
+import com.studiolxd.brand.tokens.BrandAlertTokens as A
+import com.studiolxd.brand.tokens.BrandClockWidgetTokens as T
+import com.studiolxd.brand.tokens.BrandTableTokens as Table
+import com.studiolxd.brand.tokens.BrandTextTokens as Text
+
+/**
+ * El fichaje del día (`ClockWidget` de React): en qué estado está, cuánto se lleva trabajado y los tramos ya fichados.
+ *
+ * ```kotlin
+ * BrandClockWidget(
+ *     entries = today,
+ *     date = "jueves, 19 de septiembre",
+ *     onClockIn = if (canClockIn) ({ clockIn() }) else null,
+ *     onClockOut = if (canClockOut) ({ clockOut() }) else null,
+ *     pending = saving,
+ *     footer = { BrandButton("Ver mis fichajes", onClick = { openHistory() }, variant = ButtonVariant.Text) },
+ * )
+ * ```
+ *
+ * **No ficha, ni sabe de permisos, ni de husos.** Recibe los tramos y llama a [onClockIn]/[onClockOut]; la app decide qué
+ * pasa después y le vuelve a pasar los tramos. Tampoco decide si hoy se trabaja: eso llega en [dayState].
+ *
+ * - El reloj corre solo mientras haya un tramo abierto —un tic por segundo, con `LaunchedEffect`— y se para al cerrarlo.
+ *   [now] lo congela. La cifra cambia sin animación: con «quitar animaciones» no hay nada que quitar.
+ * - La tabla de tramos y el aviso de error son parte del widget (tokens `table.*` en talla `sm` y `alert.*` en tono
+ *   `error`), como el `Table` y el `Alert` de React que el widget compone.
+ * - TalkBack: el título es un encabezado; la cifra se lee con su etiqueta y no se anuncia a cada tic; cada tramo es una
+ *   sola lectura; el error es una región viva.
+ */
+@Composable
+fun BrandClockWidget(
+    entries: List<ClockEntry>,
+    modifier: Modifier = Modifier,
+    date: String? = null,
+    dayState: ClockWidgetDayState = ClockWidgetDayState.Working,
+    onClockIn: (() -> Unit)? = null,
+    onClockOut: (() -> Unit)? = null,
+    pending: Boolean = false,
+    disabled: Boolean = false,
+    error: String? = null,
+    now: Instant? = null,
+    locale: Locale = Locale.forLanguageTag("es-ES"),
+    timeZone: ZoneId? = null,
+    headingLevel: HeadingLevel = HeadingLevel.H2,
+    showEntries: Boolean = true,
+    messages: ClockWidgetMessages = ClockWidgetMessages.Es,
+    titleLabel: String? = null,
+    clockInLabel: String? = null,
+    clockOutLabel: String? = null,
+    pendingLabel: String? = null,
+    elapsedLabel: String? = null,
+    dayStateLabel: String? = null,
+    formatDuration: ((hours: Int, minutes: Int) -> String)? = null,
+    footer: (@Composable () -> Unit)? = null,
+) {
+    val running = ClockDuration.isRunning(entries)
+    // Un tic por segundo, y solo mientras el turno esté abierto y nadie haya congelado el reloj.
+    val live = running && now == null
+    var tick by remember { mutableStateOf(Instant.now()) }
+    LaunchedEffect(live) {
+        if (!live) return@LaunchedEffect
+        while (true) {
+            tick = Instant.now()
+            delay(1_000)
+        }
+    }
+    val instant = now ?: tick
+
+    val duration = { minutes: Int ->
+        val (h, m) = ClockDuration.split(minutes)
+        formatDuration?.invoke(h, m) ?: messages.durationValue(h, m)
+    }
+    val total = ClockDuration.clockedMinutes(entries, instant)
+    val status = dayStateLabel ?: messages.dayState(dayState)
+    val formatter = remember(locale, timeZone) { ClockDuration.timeFormatter(locale, timeZone) }
+
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(T.gap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(T.headerGap)) {
+            // El título lleva su aire inferior (`text.heading-space-after`, 0,5 em) salvo si es lo último de la cabecera,
+            // como el margen del `<h2>` en la web.
+            val headingGap = if (date != null || status != null) (headingFontSize(headingLevel, null) * Text.headingSpaceAfter).toScaledDp() else 0.dp
+            BrandHeading(titleLabel ?: messages.title, modifier = Modifier.padding(bottom = headingGap), level = headingLevel)
+            if (date != null) {
+                BrandBasicText(date, style = brandBaseTextStyle(T.dateFontSize, Text.fontWeight, Text.lineHeight, color = T.dateColor.current))
+            }
+            if (status != null) ClockWidgetStatus(status, running)
+        }
+
+        if (error != null) ClockWidgetErrorNotice(error)
+
+        if (dayState == ClockWidgetDayState.Working) {
+            ClockWidgetElapsed(duration(total), elapsedLabel ?: messages.elapsed)
+
+            if (running && onClockOut != null) {
+                BrandButton(
+                    if (pending) pendingLabel ?: messages.pending else clockOutLabel ?: messages.clockOut,
+                    onClick = onClockOut, variant = ButtonVariant.Outline, destructive = true, enabled = !(pending || disabled),
+                )
+            }
+            if (!running && onClockIn != null) {
+                BrandButton(
+                    if (pending) pendingLabel ?: messages.pending else clockInLabel ?: messages.clockIn,
+                    onClick = onClockIn, variant = ButtonVariant.Primary, enabled = !(pending || disabled),
+                )
+            }
+
+            if (showEntries && entries.isNotEmpty()) {
+                ClockWidgetEntriesTable(entries, instant, messages, formatter, duration, duration(total))
+            }
+        }
+
+        if (footer != null) {
+            Box(Modifier.padding(top = T.footerMarginBlockStart)) { footer() }
+        }
+    }
+}
+
+/** El estado del día: un punto y su texto. El punto no es la única señal —el texto dice lo mismo—, así que se oculta. */
+@Composable
+private fun ClockWidgetStatus(text: String, open: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(T.statusGap)) {
+        Box(
+            Modifier
+                .size(T.statusDotSize.scaledByFontScale())
+                .clearAndSetSemantics { }
+                .background(if (open) T.statusDotOpenBg.current else T.statusDotClosedBg.current, RoundedCornerShape(T.statusDotRadius)),
+        )
+        BrandBasicText(text, style = brandBaseTextStyle(T.statusFontSize, Text.fontWeight, Text.lineHeight, color = T.statusColor.current))
+    }
+}
+
+/**
+ * La cifra del widget —el tiempo trabajado— y su etiqueta, leídas como una sola cosa («Trabajado hoy, 2 h 14 min»). Sin
+ * región viva: TalkBack no la anuncia a cada tic (el `role="timer"` de la web).
+ */
+@Composable
+private fun ClockWidgetElapsed(value: String, label: String) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(T.headerGap),
+        modifier = Modifier.clearAndSetSemantics {
+            contentDescription = label
+            stateDescription = value
+        },
+    ) {
+        BrandBasicText(
+            value,
+            style = brandBaseTextStyle(T.elapsedFontSize, T.elapsedFontWeight, T.elapsedLineHeight, color = T.elapsedColor.current)
+                .copy(fontFeatureSettings = "tnum"),
+        )
+        BrandBasicText(label, style = brandBaseTextStyle(T.elapsedLabelFontSize, Text.fontWeight, Text.lineHeight, color = T.elapsedLabelColor.current))
+    }
+}
+
+/** El aviso de error: el `Alert tone="error"` de React. Región viva asertiva, como el `role="alert"` de la web. */
+@Composable
+private fun ClockWidgetErrorNotice(message: String) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(A.errorBg.current)
+            .border(A.borderWidth, A.errorBorderColor.current)
+            .padding(vertical = A.paddingBlock, horizontal = A.paddingInline)
+            .semantics { liveRegion = LiveRegionMode.Assertive },
+    ) {
+        BrandBasicText(
+            message,
+            style = brandBaseTextStyle(A.descriptionFontSize, Text.fontWeight, A.descriptionLineHeight, color = A.errorDescriptionColor.current),
+        )
+    }
+}
+
+/**
+ * La tabla de tramos: el `Table size="sm"` de React con entrada, salida y duración, y una fila de total si hay más de un
+ * tramo. Las columnas se reparten el ancho a partes iguales. Cada fila es una sola lectura para TalkBack.
+ */
+@Composable
+private fun ClockWidgetEntriesTable(
+    entries: List<ClockEntry>,
+    instant: Instant,
+    messages: ClockWidgetMessages,
+    formatter: DateTimeFormatter,
+    duration: (Int) -> String,
+    total: String,
+) {
+    val color = Table.color.current
+    Column(Modifier.fillMaxWidth().semantics { contentDescription = messages.entries }) {
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }) {
+            HeaderCell(messages.entryIn, color)
+            HeaderCell(messages.entryOut, color)
+            HeaderCell(messages.duration, color)
+        }
+        Line(Table.headerBorderColor.current, Table.headerBorderWidth)
+        entries.forEachIndexed { index, entry ->
+            val start = formatter.format(entry.start)
+            val end = entry.end?.let { formatter.format(it) } ?: messages.running
+            val minutes = duration(ClockDuration.entryMinutes(entry, instant))
+            Row(
+                Modifier.fillMaxWidth().clearAndSetSemantics {
+                    contentDescription = "${messages.entryIn} $start, ${messages.entryOut} $end, ${messages.duration} $minutes"
+                },
+            ) {
+                Cell(start, color)
+                Cell(end, color)
+                Cell(minutes, color)
+            }
+            // La última fila del cuerpo no lleva línea inferior.
+            if (index < entries.lastIndex) Line(Table.rowBorderColor.current, Table.borderWidth)
+        }
+        if (entries.size > 1) {
+            Line(Table.footerBorderColor.current, Table.footerBorderWidth)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(Table.footerBg.current)
+                    .clearAndSetSemantics { contentDescription = "${messages.total}, $total" },
+            ) {
+                Cell(messages.total, color, Table.footerFontWeight, weight = 2f)
+                Cell(total, color, Table.footerFontWeight)
+            }
+            // Las celdas del pie conservan su línea inferior: solo la última fila del cuerpo la pierde.
+            Line(Table.rowBorderColor.current, Table.borderWidth)
+        }
+    }
+}
+
+@Composable
+private fun RowScope.HeaderCell(text: String, color: Color) {
+    BrandBasicText(
+        text,
+        modifier = Modifier.weight(1f).padding(vertical = Table.smHeaderPaddingBlock, horizontal = Table.smHeaderPaddingInline),
+        style = brandBaseTextStyle(Table.smFontSize, Table.headerFontWeight, Table.lineHeight, color = color),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun RowScope.Cell(text: String, color: Color, fontWeight: FontWeight = Table.fontWeight, weight: Float = 1f) {
+    BrandBasicText(
+        text,
+        modifier = Modifier.weight(weight).padding(vertical = Table.smCellPaddingBlock, horizontal = Table.smCellPaddingInline),
+        style = brandBaseTextStyle(Table.smFontSize, fontWeight, Table.lineHeight, color = color),
+    )
+}
+
+@Composable
+private fun Line(color: Color, width: Dp) {
+    Box(Modifier.fillMaxWidth().height(width).background(color).clearAndSetSemantics { })
+}

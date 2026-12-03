@@ -1,0 +1,61 @@
+package com.studiolxd.brand.components.clockwidget
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import com.studiolxd.brand.components.button.BrandButton
+import com.studiolxd.brand.components.button.ButtonTone
+import com.studiolxd.brand.components.button.ButtonVariant
+import com.studiolxd.brand.support.BrandPreviewSurface
+import com.studiolxd.brand.tokens.BrandSpacing
+import java.time.Instant
+import java.time.ZoneOffset
+
+/** El «hoy» del catálogo de Storybook (`STORY_TODAY`): 15 de marzo de 2026, 10:00 UTC. */
+internal fun previewClockAt(hour: Int, minute: Int): Instant = Instant.parse("2026-03-15T00:00:00Z").plusSeconds(hour * 3600L + minute * 60L)
+internal val PreviewClockNow: Instant = previewClockAt(10, 0)
+internal const val PreviewClockDay = "domingo, 15 de marzo"
+internal val PreviewClockZone: ZoneOffset = ZoneOffset.UTC
+internal val PreviewClockClosed = listOf(ClockEntry("1", previewClockAt(8, 2), previewClockAt(9, 30)))
+internal val PreviewClockOpen = PreviewClockClosed + ClockEntry("2", previewClockAt(9, 45))
+internal val PreviewClockFullDay = listOf(
+    ClockEntry("1", previewClockAt(8, 2), previewClockAt(9, 30)),
+    ClockEntry("2", previewClockAt(9, 45), previewClockAt(11, 58)),
+    ClockEntry("3", previewClockAt(12, 40), previewClockAt(15, 5)),
+)
+
+/** Un widget con los datos de las stories y el reloj congelado. */
+@Composable
+internal fun PreviewClockWidget(
+    entries: List<ClockEntry>,
+    dayState: ClockWidgetDayState = ClockWidgetDayState.Working,
+    pending: Boolean = false,
+    error: String? = null,
+    footer: (@Composable () -> Unit)? = null,
+) = BrandClockWidget(
+    entries = entries, date = PreviewClockDay, dayState = dayState, onClockIn = {}, onClockOut = {}, pending = pending,
+    error = error, now = PreviewClockNow, timeZone = PreviewClockZone, footer = footer,
+)
+
+@Composable
+internal fun PreviewClockFooter() = BrandButton("Ver mis fichajes", onClick = {}, variant = ButtonVariant.Text, tone = ButtonTone.Ink)
+
+@Composable
+internal fun ClockWidgetPreviewContent() {
+    Column(verticalArrangement = Arrangement.spacedBy(BrandSpacing.s7)) {
+        PreviewClockWidget(emptyList())
+        PreviewClockWidget(PreviewClockOpen)
+        PreviewClockWidget(PreviewClockFullDay, footer = { PreviewClockFooter() })
+        PreviewClockWidget(PreviewClockOpen, error = "No se pudo registrar la salida: vuelve a intentarlo.")
+        PreviewClockWidget(emptyList(), dayState = ClockWidgetDayState.Vacation)
+    }
+}
+
+@Preview(name = "ClockWidget — claro", showBackground = true, widthDp = 420, heightDp = 2200)
+@Composable
+internal fun ClockWidgetPreviewLight() = BrandPreviewSurface(dark = false) { ClockWidgetPreviewContent() }
+
+@Preview(name = "ClockWidget — oscuro", showBackground = true, widthDp = 420, heightDp = 2200)
+@Composable
+internal fun ClockWidgetPreviewDark() = BrandPreviewSurface(dark = true) { ClockWidgetPreviewContent() }

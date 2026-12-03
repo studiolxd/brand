@@ -1,0 +1,74 @@
+package com.studiolxd.brand
+
+import com.studiolxd.brand.components.clockwidget.ClockDuration
+import com.studiolxd.brand.components.clockwidget.ClockEntry
+import com.studiolxd.brand.components.clockwidget.ClockWidgetDayState
+import com.studiolxd.brand.components.clockwidget.ClockWidgetMessages
+import com.studiolxd.brand.components.logo.BrandLogoData
+import com.studiolxd.brand.components.logo.LogoSize
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.Locale
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** La lógica de R7: la aritmética y los textos del fichaje (los casos de `ClockWidget.test.tsx`) y el logotipo. */
+class R7LogicTest {
+    private fun at(h: Int, m: Int, s: Int = 0): Instant = Instant.parse("2026-03-15T00:00:00Z").plusSeconds(h * 3600L + m * 60L + s)
+    private val now = at(10, 0)
+
+    @Test
+    fun entriesCountTheirMinutes() {
+        assertEquals(88, ClockDuration.entryMinutes(ClockEntry("1", at(8, 2), at(9, 30)), now))
+        assertEquals(15, ClockDuration.entryMinutes(ClockEntry("1", at(9, 45)), now))
+        assertEquals(0, ClockDuration.entryMinutes(ClockEntry("1", at(10, 0), at(9, 0)), now))
+    }
+
+    @Test
+    fun minutesRoundLikeMathRound() {
+        assertEquals(0, ClockDuration.entryMinutes(ClockEntry("1", at(9, 0), at(9, 0, 29)), now))
+        assertEquals(1, ClockDuration.entryMinutes(ClockEntry("1", at(9, 0), at(9, 0, 30)), now))
+    }
+
+    @Test
+    fun theDayAddsEveryEntry() {
+        val entries = listOf(ClockEntry("1", at(8, 2), at(9, 30)), ClockEntry("2", at(9, 45)))
+        assertEquals(103, ClockDuration.clockedMinutes(entries, now))
+        assertTrue(ClockDuration.isRunning(entries))
+        assertFalse(ClockDuration.isRunning(entries.take(1)))
+        assertFalse(ClockDuration.isRunning(emptyList()))
+        assertEquals(1 to 43, ClockDuration.split(103))
+    }
+
+    @Test
+    fun textsComeFromTheCatalogue() {
+        val es = ClockWidgetMessages.Es
+        assertEquals("15 min", es.durationValue(0, 15))
+        assertEquals("2 h", es.durationValue(2, 0))
+        assertEquals("1 h 43 min", es.durationValue(1, 43))
+        assertNull(es.dayState(ClockWidgetDayState.Working))
+        assertEquals("Día no laborable", es.dayState(ClockWidgetDayState.NonWorking))
+        assertEquals("Día de vacaciones", es.dayState(ClockWidgetDayState.Vacation))
+        assertEquals("Día de ausencia", es.dayState(ClockWidgetDayState.Absence))
+    }
+
+    @Test
+    fun timesHaveTwoDigitsLikeIntl() {
+        val es = ClockDuration.timeFormatter(Locale.forLanguageTag("es-ES"), ZoneOffset.UTC)
+        assertEquals("08:02", es.format(at(8, 2)))
+        assertEquals("hh:mm a", ClockDuration.twoDigitHour("h:mm a"))
+        assertEquals("HH:mm", ClockDuration.twoDigitHour("HH:mm"))
+        assertEquals("HH 'h' mm", ClockDuration.twoDigitHour("H 'h' mm"))
+    }
+
+    @Test
+    fun logoKeepsTheReactDrawing() {
+        assertEquals(listOf("sm", "md", "lg", "xl", "2xl"), LogoSize.entries.map { it.value })
+        assertEquals(9, BrandLogoData.paths.size)
+        assertEquals(925.5f, BrandLogoData.WIDTH)
+        assertEquals(265.5f, BrandLogoData.HEIGHT)
+    }
+}
