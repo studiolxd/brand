@@ -221,6 +221,8 @@ tokens, funciona en claro y oscuro con colores dinámicos y cumple, por construc
 | `Tabs` | `BrandTabs` + `BrandTab` |
 | `DatePickerField` | `BrandDatePickerField` |
 | `PageIntro` | `BrandPageIntro` |
+| `ClockWidget` | `BrandClockWidget` |
+| `Logo` | `BrandLogo` |
 
 `#Preview` de cada componente enseña todas sus variantes: ábrelos en Xcode. Las diferencias que se quedan a propósito
 respecto a React están en el campo `differences` de cada ficha (`parity/components/<Componente>.json`).
@@ -363,6 +365,24 @@ BrandPageIntro("Despensa", description: "Lo que hay en casa.", actions: { BrandB
 `BrandMenu` usa el `Menu` del sistema (disparador de brand, panel del sistema). `BrandTabs` no sustituye al `TabView` de la app
 ni `BrandPageIntro` a la barra de navegación (`navigationTitle`/`toolbar`): son del sistema.
 
+### Fichaje y logotipo
+
+```swift
+BrandClockWidget(entries: today, date: "jueves, 19 de septiembre",          // `ClockEntry(id:start:end:)`; sin `end`, el turno abierto
+                 onClockIn: canClockIn ? { clockIn() } : nil,                // sin el cierre, el botón no se pinta
+                 onClockOut: canClockOut ? { clockOut() } : nil,
+                 pending: saving, error: failure) {
+    BrandButton("Ver mis fichajes", variant: .text, tone: .ink) { openHistory() }   // el pie
+}
+BrandClockWidget(entries: [], dayState: .vacation)                            // días en los que no se ficha
+BrandClockWidget(entries: today, messages: catalan)                           // `ClockWidgetMessages`: el catálogo (`.es` por defecto)
+BrandLogo(size: .xl2, accessibilityLabel: "Studio LXD")                       // decorativo sin la etiqueta
+```
+
+`BrandClockWidget` cuenta solo (`TimelineView`, un tic por segundo) mientras haya un tramo abierto; `now:` lo congela. La
+tabla de tramos y el aviso de error son parte del widget. `BrandLogo` dibuja los trazados de `logoAssets.ts`
+(`pnpm build:native-icons` genera `BrandLogoData`).
+
 ## Componentes de Compose
 
 Todo está en el módulo `brand`; los componentes cuelgan de `com.studiolxd.brand.components.<componente>` y se usan dentro
@@ -398,6 +418,8 @@ de `BrandTheme { … }` (que además garantiza la zona táctil de 48 dp). Siguen
 | `Tabs` | `BrandTabs` (+ `tab(…)` / `BrandTab`) |
 | `DatePickerField` | `BrandDatePickerField` |
 | `PageIntro` | `BrandPageIntro` |
+| `ClockWidget` | `BrandClockWidget` |
+| `Logo` | `BrandLogo` |
 
 Cada componente lleva `@Preview` con todas sus variantes (en claro y oscuro). Las diferencias que se quedan a propósito
 respecto a React y a SwiftUI están en el campo `differences` de cada ficha (líneas «Android: …»).
@@ -505,6 +527,21 @@ BrandPageIntro("Despensa", description = "Lo que hay en casa.", actions = { Bran
 ```
 
 `BrandMenu` es un `Popup` propio con los tokens `menu.*` (sin Material). Las fechas son `java.time.LocalDate`, sin hora.
+
+### Fichaje y logotipo
+
+```kotlin
+BrandClockWidget(
+    entries = today, date = "jueves, 19 de septiembre",                       // `ClockEntry(id, start, end)` con `Instant`
+    onClockIn = if (canClockIn) ({ clockIn() }) else null,                    // sin la lambda, el botón no se pinta
+    onClockOut = if (canClockOut) ({ clockOut() }) else null,
+    pending = saving, error = failure,
+    footer = { BrandButton("Ver mis fichajes", onClick = { openHistory() }, variant = ButtonVariant.Text, tone = ButtonTone.Ink) },
+)
+BrandLogo(size = LogoSize.Xl2, contentDescription = "Studio LXD")             // decorativo sin la descripción
+```
+
+`BrandClockWidget` cuenta solo (`LaunchedEffect`, un tic por segundo) mientras haya un tramo abierto; `now` lo congela.
 
 ## Fuentes
 

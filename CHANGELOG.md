@@ -7,6 +7,25 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.3.0] — 2026-12-03
+
+### Añadido
+
+- **`ClockWidget` nativo (SwiftUI y Compose).** `BrandClockWidget` con las mismas props que React: `dayState`
+  (`ClockWidgetDayState`, los cuatro casos), `headingLevel`, `pending`, `disabled`, `showEntries`, `error`, `now`,
+  `locale`, `timeZone`, el pie y las anulaciones de texto (`titleLabel`, `clockInLabel`…, `formatDuration`). Los textos
+  del catálogo van en `ClockWidgetMessages` (`.es` / `ClockWidgetMessages.Es`). El reloj corre solo con el turno abierto
+  (`TimelineView` en SwiftUI, `LaunchedEffect` en Compose); la tabla de tramos y el aviso de error se pintan con los
+  tokens `table.*` y `alert.*`. Tipo dinámico y escala de fuente, VoiceOver y TalkBack. Ficha de paridad, pruebas de
+  lógica, capturas (iOS, macOS y Paparazzi) y parejas con Storybook. Es la pantalla principal de la app de fichaje de
+  people.
+- **`Logo` nativo (SwiftUI y Compose).** `BrandLogo(size:)` con las cinco tallas (`2xl` es `xl2`/`Xl2` en código) y los
+  mismos trazados que React: `pnpm build:native-icons` genera ahora también `BrandLogoData` desde `logoAssets.ts`.
+  Decorativo por defecto; `accessibilityLabel`/`contentDescription` lo nombra cuando es lo único que identifica la
+  pantalla. Ficha de paridad, capturas y parejas.
+- Tokens nativos de los grupos `clock-widget`, `table` y `logo` (`BrandClockWidgetTokens`, `BrandTableTokens`,
+  `BrandLogoTokens`).
+
 ## [56.2.0] — 2026-10-20
 
 ### Añadido
