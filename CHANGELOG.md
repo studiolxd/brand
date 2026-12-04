@@ -27,7 +27,8 @@ para breaking changes.
   líneas, centrada, y el botón crece en alto, con el mismo aire vertical que tiene una etiqueta de una línea. Por debajo
   de esas tallas no cambia nada: una línea, como el `white-space: nowrap` de la web. La diferencia queda en la ficha de
   paridad. Capturas nuevas con tipo dinámico AX1 y AX5 en el ancho de un iPhone SE, y con escala de fuente 1,3 y 2 en
-  Android; la de AX3 existente se regraba (la etiqueta desbordaba su lienzo y ahora parte en dos líneas).
+  Android; la de AX3 existente se regraba (la etiqueta desbordaba su lienzo y ahora parte en dos líneas), y la de tipo
+  dinámico de `ClockWidget` también, por un cambio de suavizado del texto del botón, sin cambio de medida.
 
 ## [56.3.0] — 2026-12-03
 
