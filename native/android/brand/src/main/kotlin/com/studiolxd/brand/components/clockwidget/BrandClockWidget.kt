@@ -74,6 +74,11 @@ import com.studiolxd.brand.tokens.BrandTextTokens as Text
  *   `error`), como el `Table` y el `Alert` de React que el widget compone.
  * - TalkBack: el título es un encabezado; la cifra se lee con su etiqueta y no se anuncia a cada tic; cada tramo es una
  *   sola lectura; el error es una región viva.
+ * - Sin ningún tramo hoy, la cifra no dice «0 min»: dice [ClockWidgetMessages.notStarted] («No has fichado aún»), que
+ *   [notStartedLabel] anula. Con algún tramo, aunque sume 0, se ve la duración.
+ *
+ * @param elapsedLabelHidden no pinta la etiqueta de la cifra («Trabajado hoy»); TalkBack la sigue leyendo.
+ * @param blockActions el botón de fichar a todo el ancho del widget.
  */
 @Composable
 fun BrandClockWidget(
@@ -91,12 +96,15 @@ fun BrandClockWidget(
     timeZone: ZoneId? = null,
     headingLevel: HeadingLevel = HeadingLevel.H2,
     showEntries: Boolean = true,
+    elapsedLabelHidden: Boolean = false,
+    blockActions: Boolean = false,
     messages: ClockWidgetMessages = ClockWidgetMessages.Es,
     titleLabel: String? = null,
     clockInLabel: String? = null,
     clockOutLabel: String? = null,
     pendingLabel: String? = null,
     elapsedLabel: String? = null,
+    notStartedLabel: String? = null,
     dayStateLabel: String? = null,
     formatDuration: ((hours: Int, minutes: Int) -> String)? = null,
     footer: (@Composable () -> Unit)? = null,
@@ -137,18 +145,23 @@ fun BrandClockWidget(
         if (error != null) ClockWidgetErrorNotice(error)
 
         if (dayState == ClockWidgetDayState.Working) {
-            ClockWidgetElapsed(duration(total), elapsedLabel ?: messages.elapsed)
+            // Sin ningún tramo hoy no hay cifra: «0 min» se leería como un dato. Con algún tramo, aunque sume 0, sí.
+            if (entries.isEmpty()) {
+                ClockWidgetNotStarted(notStartedLabel ?: messages.notStarted)
+            } else {
+                ClockWidgetElapsed(duration(total), elapsedLabel ?: messages.elapsed, elapsedLabelHidden)
+            }
 
             if (running && onClockOut != null) {
                 BrandButton(
                     if (pending) pendingLabel ?: messages.pending else clockOutLabel ?: messages.clockOut,
-                    onClick = onClockOut, variant = ButtonVariant.Outline, destructive = true, enabled = !(pending || disabled),
+                    onClick = onClockOut, variant = ButtonVariant.Outline, destructive = true, block = blockActions, enabled = !(pending || disabled),
                 )
             }
             if (!running && onClockIn != null) {
                 BrandButton(
                     if (pending) pendingLabel ?: messages.pending else clockInLabel ?: messages.clockIn,
-                    onClick = onClockIn, variant = ButtonVariant.Primary, enabled = !(pending || disabled),
+                    onClick = onClockIn, variant = ButtonVariant.Primary, block = blockActions, enabled = !(pending || disabled),
                 )
             }
 
@@ -179,10 +192,11 @@ private fun ClockWidgetStatus(text: String, open: Boolean) {
 
 /**
  * La cifra del widget —el tiempo trabajado— y su etiqueta, leídas como una sola cosa («Trabajado hoy, 2 h 14 min»). Sin
- * región viva: TalkBack no la anuncia a cada tic (el `role="timer"` de la web).
+ * región viva: TalkBack no la anuncia a cada tic (el `role="timer"` de la web). Con [labelHidden] la etiqueta no se pinta
+ * pero sigue siendo la descripción del bloque (el `VisuallyHidden` de la web).
  */
 @Composable
-private fun ClockWidgetElapsed(value: String, label: String) {
+private fun ClockWidgetElapsed(value: String, label: String, labelHidden: Boolean) {
     Column(
         verticalArrangement = Arrangement.spacedBy(T.headerGap),
         modifier = Modifier.clearAndSetSemantics {
@@ -195,8 +209,22 @@ private fun ClockWidgetElapsed(value: String, label: String) {
             style = brandBaseTextStyle(T.elapsedFontSize, T.elapsedFontWeight, T.elapsedLineHeight, color = T.elapsedColor.current)
                 .copy(fontFeatureSettings = "tnum"),
         )
-        BrandBasicText(label, style = brandBaseTextStyle(T.elapsedLabelFontSize, Text.fontWeight, Text.lineHeight, color = T.elapsedLabelColor.current))
+        if (!labelHidden) {
+            BrandBasicText(label, style = brandBaseTextStyle(T.elapsedLabelFontSize, Text.fontWeight, Text.lineHeight, color = T.elapsedLabelColor.current))
+        }
     }
+}
+
+/**
+ * Lo que ocupa el sitio de la cifra antes del primer fichaje: una frase («No has fichado aún»), dos peldaños por debajo
+ * de la cifra y con el peso del cuerpo (`clock-widget.not-started-*`). Se lee sola: no cuenta nada.
+ */
+@Composable
+private fun ClockWidgetNotStarted(text: String) {
+    BrandBasicText(
+        text,
+        style = brandBaseTextStyle(T.notStartedFontSize, T.notStartedFontWeight, T.notStartedLineHeight, color = T.notStartedColor.current),
+    )
 }
 
 /** El aviso de error: el `Alert tone="error"` de React. Región viva asertiva, como el `role="alert"` de la web. */

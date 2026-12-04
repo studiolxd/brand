@@ -110,6 +110,21 @@ export const Support2: Story = {
 };
 
 /**
+ * Solo título y flecha: el menú de una app, donde cada tarjeta es un destino y
+ * el título ya lo dice todo (la pantalla de inicio de la app de fichaje). Es la
+ * misma link-card sin descripción; `ctaLabel` sigue dando la flecha y el nombre
+ * accesible completo.
+ */
+export const SoloTitulo: Story = {
+  name: 'Solo título',
+  args: {
+    tone: 'primary',
+    title: 'Fichar',
+    ctaLabel: 'Ir al fichaje',
+  },
+};
+
+/**
  * Modo contenedor (sin `href`): superficie de app con contenido interactivo dentro
  * (no es un enlace, así que se permiten botones/formularios). Sin flecha ni heading impuesto.
  */

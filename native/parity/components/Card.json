@@ -1,0 +1,45 @@
+{
+  "$schema": "../schema.json",
+  "component": "Card",
+  "react": {
+    "path": "src/stories/molecules/Card/Card.tsx",
+    "props": "CardProps"
+  },
+  "native": {
+    "swift": "BrandCard",
+    "kotlin": "BrandCard"
+  },
+  "props": {
+    "tone": {
+      "type": "union",
+      "values": ["primary", "outline", "accent-1", "accent-2", "support-1", "support-2"],
+      "default": "outline"
+    },
+    "external": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "excluded": [
+    { "prop": "href", "reason": "Es la dirección del `<a>`. En nativo es `destination: URL` (Swift) / `href: String` (Kotlin) en el inicializador que abre una dirección; el otro inicializador lleva la acción (`action` / `onClick`) para la navegación de la app, que no tiene URL." },
+    { "prop": "render", "reason": "Sustituye el `<a>` por el `Link` del router de React o por un `<button>` de formulario. En nativo la navegación de la app va por el inicializador con acción (`action` / `onClick`)." },
+    { "prop": "title", "reason": "Es el texto del título: el primer argumento (`title` en Swift y en Kotlin), ya traducido, no una prop." },
+    { "prop": "description", "reason": "Es texto (`String?`), no un nodo: el marcado rico de la web (varios párrafos, un `Tag`) no tiene sitio dentro de un elemento que VoiceOver y TalkBack leen como uno solo." },
+    { "prop": "ctaLabel", "reason": "Es texto (`ctaLabel: String?`), con el mismo contrato que en React: con él, la flecha y su nombre en lo que lee el lector; sin él, ninguna de las dos cosas." },
+    { "prop": "children", "reason": "La link-card nativa lleva solo texto (título, descripción y llamada): es un único elemento accesible con todo su texto como etiqueta, y una vista arbitraria dentro no se leería. El modo contenedor, que es donde la web pone contenido propio, no está portado." },
+    { "prop": "variant", "reason": "`square` y `split` son las maquetas de marketing con imagen (`media`), que ninguna app nativa pide; solo se porta la maqueta `default`, la columna de texto." },
+    { "prop": "media", "reason": "La imagen de las maquetas de marketing (`square`, `split`, o sobre el texto en `default`): ninguna app nativa la pide y no se porta." },
+    { "prop": "linkOverlay", "reason": "Es del modo contenedor (una tarjeta con acciones cuyo enlace es el del título), que no se porta: en nativo solo existe la link-card." },
+    { "prop": "selectable", "reason": "Es del modo contenedor (la tarjeta-opción con un `RadioField` dentro), que no se porta: no hay `RadioField` nativo." },
+    { "prop": "selected", "reason": "Va con `selectable`, que no se porta." }
+  ],
+  "differences": [
+    "Solo existe la link-card (el modo enlace de React, `href` o `render`): título, descripción opcional, flecha con `ctaLabel` y tono. El modo contenedor y sus subpartes (`CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardSelection`, `CardContent`, `CardFooter`), las maquetas `square`/`split` y la imagen no tienen versión nativa.",
+    "Es un solo elemento accesible cuya etiqueta es el texto entero de la tarjeta («Fichar, Ir al fichaje»), el nombre accesible del `<a>` en la web. Con acción, VoiceOver la anuncia como botón y TalkBack con el rol `Button`; con dirección, como enlace (rasgo `isLink` en iOS; sin rol en Compose, que no tiene uno de enlace). El título no es un encabezado aparte, como no lo es dentro del enlace para un lector que lo recorre como un solo elemento.",
+    "Pulsada (y bajo el puntero en macOS y iPad) la tarjeta entera pasa a `opacity.muted`, la respuesta al toque de las filas pulsables de `List`; la web no tiene estado de pulsación ni de hover en la tarjeta. El foco de teclado dibuja el anillo de `link.focus-ring-*`, el del `<a>` en la web.",
+    "La flecha mide 72 pt / 72 dp de ancho: `arrow.width-lg` es `clamp(72px, 9.375vw, 144px)`, CSS puro que no sale a nativo, y en una pantalla de móvil la web se queda en ese mínimo. El trazo es de `border-width.default` (1), el `stroke-width=\"1\"` sin escalar de la web.",
+    "El título es el `Heading level={2} size={8}` de React (paso 8 de la escala de títulos con el peso, el interlineado y el tracking del h2) en la tinta del tono, con su aire de 0,5 em salvo si es lo último; la descripción, `card.description-font-size` con el peso y el interlineado del cuerpo y `card.description-margin-block-end` debajo.",
+    "Con tipo dinámico y con la escala de fuente de Android crecen el título (y su aire) y la descripción; la flecha y el aire de la tarjeta no, como en la web.",
+    "Con dirección, abre con el `openURL` del entorno (Swift) o el `LocalUriHandler` (Kotlin), que la app puede sustituir; `external` la abre siempre con el sistema, el equivalente nativo de `target=\"_blank\"`."
+  ]
+}

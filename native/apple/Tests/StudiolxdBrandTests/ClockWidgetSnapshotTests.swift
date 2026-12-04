@@ -36,7 +36,7 @@ final class ClockWidgetSnapshotTests: XCTestCase {
                              padding: 16, file: file, testName: testName, line: line)
     }
 
-    func testNotClockedInLikeStory() { snap(widget([]), height: 240, named: "sin-fichar") }
+    func testNotClockedInLikeStory() { snap(widget([]), height: 211, named: "sin-fichar") }
 
     func testOpenShiftLikeStory() { snap(widget(open), height: 408, named: "turno-abierto") }
 
@@ -47,6 +47,20 @@ final class ClockWidgetSnapshotTests: XCTestCase {
             BrandButton("Ver mis fichajes", variant: .text, tone: .ink) {}
         }
         snap(view, height: 379, named: "con-pie")
+    }
+
+    /// Sin etiqueta bajo la cifra y sin la tabla: la pantalla de fichaje de un móvil.
+    func testElapsedLabelHiddenLikeStory() {
+        let view = BrandClockWidget(entries: open, date: day, onClockIn: {}, onClockOut: {}, now: now, timeZone: utc,
+                                    showEntries: false, elapsedLabelHidden: true)
+        snap(view, height: ClockWidgetSnapshotHeights.labelHidden, named: "sin-etiqueta")
+    }
+
+    /// El botón de fichar a todo el ancho, antes del primer fichaje.
+    func testBlockActionsLikeStory() {
+        let view = BrandClockWidget(entries: [], date: day, onClockIn: {}, onClockOut: {}, now: now, timeZone: utc,
+                                    blockActions: true)
+        snap(view, height: ClockWidgetSnapshotHeights.blockActions, named: "boton-ancho-completo")
     }
 
     func testVacationLikeStory() { snap(widget([], dayState: .vacation), height: 133, named: "vacaciones") }
@@ -62,4 +76,10 @@ final class ClockWidgetSnapshotTests: XCTestCase {
         assertBrandSnapshots(widget(open).frame(width: 358, alignment: .leading), width: 390, height: 1100,
                              named: "tipo-dinamico", schemes: [.light], dynamicType: .accessibility3, padding: 16)
     }
+}
+
+/// El alto de los lienzos nuevos es el de la captura de React de su story (a @1x), para que las parejas casen.
+enum ClockWidgetSnapshotHeights {
+    static let labelHidden: CGFloat = 215
+    static let blockActions: CGFloat = 211
 }

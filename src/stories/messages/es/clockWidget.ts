@@ -7,6 +7,7 @@ export const clockWidgetEs: CompleteBrandMessages['clockWidget'] = {
   clockOut: 'Fichar salida',
   pending: 'Fichando…',
   elapsed: 'Trabajado hoy',
+  notStarted: 'No has fichado aún',
   entries: 'Fichajes de hoy',
   in: 'Entrada',
   out: 'Salida',

@@ -522,6 +522,7 @@ html.dark .surface-light {
   --clock-widget-status-dot-closed-bg: var(--color-border-default-on-light);
   --clock-widget-elapsed-color: var(--color-text-on-light);
   --clock-widget-elapsed-label-color: var(--color-text-muted-on-light);
+  --clock-widget-not-started-color: var(--color-text-on-light);
   --color-picker-field-helper-color: var(--form-helper-color);
   --color-picker-trigger-bg: var(--input-bg);
   --color-picker-trigger-border-color: var(--input-border-color);

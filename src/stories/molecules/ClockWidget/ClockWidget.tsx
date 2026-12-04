@@ -5,6 +5,7 @@ import { Button } from '../../atoms/Button/Button';
 import { Heading } from '../../atoms/Heading/Heading';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '../Table/Table';
 import { Alert } from '../Alert/Alert';
+import { VisuallyHidden } from '../../atoms/VisuallyHidden/VisuallyHidden';
 import { clockEntryMinutes, clockedMinutes, isClockRunning, type ClockEntry } from './clockDuration';
 import { useBrandMessages } from '../../messages/BrandMessagesContext';
 import { clockWidgetEs } from '../../messages/es/clockWidget';
@@ -36,6 +37,11 @@ export interface ClockWidgetMessages {
   pending: string;
   /** Etiqueta de la cifra grande: el tiempo trabajado hoy. */
   elapsed: string;
+  /**
+   * Lo que ocupa el sitio de la cifra cuando hoy no hay ningún tramo: en vez
+   * de «0 min», una frase («No has fichado aún»).
+   */
+  notStarted: string;
   /** Nombre accesible de la tabla de tramos. */
   entries: string;
   /** Encabezado de la columna de entrada. */
@@ -92,6 +98,18 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   /** Enseña la tabla de tramos del día. Default `true`. */
   showEntries?: boolean;
+  /**
+   * Oculta a la vista la etiqueta de la cifra («Trabajado hoy») sin quitársela
+   * al lector de pantalla, que la sigue leyendo junto a la cifra. Para una
+   * pantalla cuyo título ya dice qué mide la cifra. Default `false`.
+   */
+  elapsedLabelHidden?: boolean;
+  /**
+   * El botón de fichar a todo el ancho del widget (`Button block`), como las
+   * acciones en bloque de `Form`. Para el widget que es la pantalla entera en
+   * un móvil. Default `false`: el botón mide su texto.
+   */
+  blockActions?: boolean;
   /** El pie del widget: el enlace al histórico de fichajes, por ejemplo. */
   footer?: ReactNode;
   /**
@@ -108,6 +126,11 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
   pendingLabel?: string;
   /** Etiqueta de la cifra grande. Sin ella, sale de `clockWidget.elapsed`. */
   elapsedLabel?: string;
+  /**
+   * Lo que se pinta en el sitio de la cifra cuando hoy no hay ningún tramo.
+   * Sin él, sale de `clockWidget.notStarted`.
+   */
+  notStartedLabel?: string;
   /** Texto del estado del día. Sin él, sale del espacio según `dayState`. */
   dayStateLabel?: ReactNode;
   /** Cómo se escribe una duración. Sin ella, sale de `clockWidget.durationValue`. */
@@ -140,12 +163,15 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
   timeZone,
   headingLevel = 2,
   showEntries = true,
+  elapsedLabelHidden = false,
+  blockActions = false,
   footer,
   titleLabel,
   clockInLabel,
   clockOutLabel,
   pendingLabel,
   elapsedLabel,
+  notStartedLabel,
   dayStateLabel,
   formatDuration,
   className,
@@ -203,16 +229,28 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
 
       {working ? (
         <>
-          {/* `role="timer"` no anuncia cada segundo: el lector de pantalla lo
-              lee cuando el usuario llega, no cada vez que cambia. */}
-          <p className="clock-widget__elapsed">
-            <span className="clock-widget__elapsed-value" role="timer">{duracion(totalMinutes)}</span>
-            <span className="clock-widget__elapsed-label">{t('elapsed', elapsedLabel)}</span>
-          </p>
+          {/* Sin ningún tramo hoy no hay cifra que dar: «0 min» se leería
+              como un dato (has trabajado cero minutos) cuando lo que pasa es
+              que todavía no se ha empezado. Con algún tramo, aunque sume 0,
+              se ve la duración: ese cero sí es un dato. */}
+          {entries.length === 0 ? (
+            <p className="clock-widget__not-started">{t('notStarted', notStartedLabel)}</p>
+          ) : (
+            /* `role="timer"` no anuncia cada segundo: el lector de pantalla lo
+               lee cuando el usuario llega, no cada vez que cambia. */
+            <p className="clock-widget__elapsed">
+              <span className="clock-widget__elapsed-value" role="timer">{duracion(totalMinutes)}</span>
+              {elapsedLabelHidden ? (
+                <VisuallyHidden>{t('elapsed', elapsedLabel)}</VisuallyHidden>
+              ) : (
+                <span className="clock-widget__elapsed-label">{t('elapsed', elapsedLabel)}</span>
+              )}
+            </p>
+          )}
 
           {running && onClockOut ? (
             <p className="clock-widget__actions">
-              <Button type="button" variant="outline" destructive disabled={pending || disabled} onClick={onClockOut}>
+              <Button type="button" variant="outline" destructive block={blockActions} disabled={pending || disabled} onClick={onClockOut}>
                 {pending ? t('pending', pendingLabel) : t('clockOut', clockOutLabel)}
               </Button>
             </p>
@@ -220,7 +258,7 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
 
           {!running && onClockIn ? (
             <p className="clock-widget__actions">
-              <Button type="button" variant="primary" disabled={pending || disabled} onClick={onClockIn}>
+              <Button type="button" variant="primary" block={blockActions} disabled={pending || disabled} onClick={onClockIn}>
                 {pending ? t('pending', pendingLabel) : t('clockIn', clockInLabel)}
               </Button>
             </p>

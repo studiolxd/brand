@@ -9,6 +9,8 @@ public struct ClockWidgetMessages: Sendable {
     public var clockOut: String
     public var pending: String
     public var elapsed: String
+    /// Lo que ocupa el sitio de la cifra cuando hoy no hay ningún tramo («No has fichado aún»).
+    public var notStarted: String
     public var entries: String
     public var `in`: String
     public var out: String
@@ -21,8 +23,8 @@ public struct ClockWidgetMessages: Sendable {
     public var durationValue: @Sendable (_ hours: Int, _ minutes: Int) -> String
 
     public init(
-        title: String, clockIn: String, clockOut: String, pending: String, elapsed: String, entries: String,
-        in: String, out: String, duration: String, running: String, total: String, nonWorking: String,
+        title: String, clockIn: String, clockOut: String, pending: String, elapsed: String,
+        notStarted: String = ClockWidgetMessages.notStartedEs, entries: String, in: String, out: String, duration: String, running: String, total: String, nonWorking: String,
         vacation: String, absence: String, durationValue: @escaping @Sendable (_ hours: Int, _ minutes: Int) -> String
     ) {
         self.title = title
@@ -30,6 +32,7 @@ public struct ClockWidgetMessages: Sendable {
         self.clockOut = clockOut
         self.pending = pending
         self.elapsed = elapsed
+        self.notStarted = notStarted
         self.entries = entries
         self.in = `in`
         self.out = out
@@ -42,10 +45,14 @@ public struct ClockWidgetMessages: Sendable {
         self.durationValue = durationValue
     }
 
+    /// El castellano de `notStarted`, su valor por defecto: un catálogo escrito antes de que existiera la clave sigue
+    /// compilando y la dice en castellano, como el respaldo de React.
+    public static let notStartedEs = "No has fichado aún"
+
     /// El castellano de respaldo, el mismo que `messages/es/clockWidget.ts`.
     public static let es = ClockWidgetMessages(
         title: "Fichaje", clockIn: "Fichar entrada", clockOut: "Fichar salida", pending: "Fichando…",
-        elapsed: "Trabajado hoy", entries: "Fichajes de hoy", in: "Entrada", out: "Salida", duration: "Duración",
+        elapsed: "Trabajado hoy", notStarted: notStartedEs, entries: "Fichajes de hoy", in: "Entrada", out: "Salida", duration: "Duración",
         running: "en curso", total: "Total", nonWorking: "Día no laborable", vacation: "Día de vacaciones",
         absence: "Día de ausencia",
         durationValue: { hours, minutes in
@@ -101,12 +108,15 @@ public struct BrandClockWidget<Footer: View>: View {
     private let timeZone: TimeZone?
     private let headingLevel: HeadingLevel
     private let showEntries: Bool
+    private let elapsedLabelHidden: Bool
+    private let blockActions: Bool
     private let messages: ClockWidgetMessages
     private let titleLabel: String?
     private let clockInLabel: String?
     private let clockOutLabel: String?
     private let pendingLabel: String?
     private let elapsedLabel: String?
+    private let notStartedLabel: String?
     private let dayStateLabel: String?
     private let formatDuration: ((Int, Int) -> String)?
     private let footer: Footer?
@@ -130,8 +140,12 @@ public struct BrandClockWidget<Footer: View>: View {
     ///   - timeZone: el huso de la hora de cada tramo. Sin él, el del dispositivo.
     ///   - headingLevel: el nivel del título. Por defecto `h2`.
     ///   - showEntries: enseña la tabla de tramos del día. Por defecto `true`.
+    ///   - elapsedLabelHidden: no pinta la etiqueta de la cifra («Trabajado hoy»); VoiceOver la sigue leyendo como su
+    ///     etiqueta. Por defecto `false`.
+    ///   - blockActions: el botón de fichar a todo el ancho del widget. Por defecto `false`.
     ///   - messages: los textos del widget (el catálogo). Por defecto `.es`.
-    ///   - titleLabel, clockInLabel, clockOutLabel, pendingLabel, elapsedLabel: anulan el texto de `messages`.
+    ///   - titleLabel, clockInLabel, clockOutLabel, pendingLabel, elapsedLabel, notStartedLabel: anulan el texto de
+    ///     `messages`.
     ///   - dayStateLabel: anula el rótulo del estado del día (y lo pinta también en `working`).
     ///   - formatDuration: cómo se escribe una duración; sin ella, `messages.durationValue`.
     ///   - footer: el pie del widget (el enlace al histórico de fichajes, por ejemplo).
@@ -149,12 +163,15 @@ public struct BrandClockWidget<Footer: View>: View {
         timeZone: TimeZone? = nil,
         headingLevel: HeadingLevel = .h2,
         showEntries: Bool = true,
+        elapsedLabelHidden: Bool = false,
+        blockActions: Bool = false,
         messages: ClockWidgetMessages = .es,
         titleLabel: String? = nil,
         clockInLabel: String? = nil,
         clockOutLabel: String? = nil,
         pendingLabel: String? = nil,
         elapsedLabel: String? = nil,
+        notStartedLabel: String? = nil,
         dayStateLabel: String? = nil,
         formatDuration: ((Int, Int) -> String)? = nil,
         @ViewBuilder footer: () -> Footer
@@ -172,12 +189,15 @@ public struct BrandClockWidget<Footer: View>: View {
         self.timeZone = timeZone
         self.headingLevel = headingLevel
         self.showEntries = showEntries
+        self.elapsedLabelHidden = elapsedLabelHidden
+        self.blockActions = blockActions
         self.messages = messages
         self.titleLabel = titleLabel
         self.clockInLabel = clockInLabel
         self.clockOutLabel = clockOutLabel
         self.pendingLabel = pendingLabel
         self.elapsedLabel = elapsedLabel
+        self.notStartedLabel = notStartedLabel
         self.dayStateLabel = dayStateLabel
         self.formatDuration = formatDuration
         self.footer = Footer.self == EmptyView.self ? nil : footer()
@@ -225,16 +245,22 @@ public struct BrandClockWidget<Footer: View>: View {
             if let error { ClockWidgetErrorNotice(message: error) }
 
             if dayState == .working {
-                ClockWidgetElapsed(value: duration(total), label: elapsedLabel ?? messages.elapsed)
+                // Sin ningún tramo hoy no hay cifra: «0 min» se leería como un dato. Con algún tramo, aunque sume 0, sí.
+                if entries.isEmpty {
+                    ClockWidgetNotStarted(text: notStartedLabel ?? messages.notStarted)
+                } else {
+                    ClockWidgetElapsed(value: duration(total), label: elapsedLabel ?? messages.elapsed,
+                                       labelHidden: elapsedLabelHidden)
+                }
 
                 if running, let onClockOut {
-                    BrandButton(variant: .outline, destructive: true, action: onClockOut) {
+                    BrandButton(variant: .outline, destructive: true, block: blockActions, action: onClockOut) {
                         Text(verbatim: pending ? pendingLabel ?? messages.pending : clockOutLabel ?? messages.clockOut)
                     }
                     .disabled(pending || disabled)
                 }
                 if !running, let onClockIn {
-                    BrandButton(variant: .primary, action: onClockIn) {
+                    BrandButton(variant: .primary, block: blockActions, action: onClockIn) {
                         Text(verbatim: pending ? pendingLabel ?? messages.pending : clockInLabel ?? messages.clockIn)
                     }
                     .disabled(pending || disabled)
@@ -274,20 +300,25 @@ extension BrandClockWidget where Footer == EmptyView {
         timeZone: TimeZone? = nil,
         headingLevel: HeadingLevel = .h2,
         showEntries: Bool = true,
+        elapsedLabelHidden: Bool = false,
+        blockActions: Bool = false,
         messages: ClockWidgetMessages = .es,
         titleLabel: String? = nil,
         clockInLabel: String? = nil,
         clockOutLabel: String? = nil,
         pendingLabel: String? = nil,
         elapsedLabel: String? = nil,
+        notStartedLabel: String? = nil,
         dayStateLabel: String? = nil,
         formatDuration: ((Int, Int) -> String)? = nil
     ) {
         self.init(entries: entries, date: date, dayState: dayState, onClockIn: onClockIn, onClockOut: onClockOut,
                   pending: pending, disabled: disabled, error: error, now: now, locale: locale, timeZone: timeZone,
-                  headingLevel: headingLevel, showEntries: showEntries, messages: messages, titleLabel: titleLabel,
-                  clockInLabel: clockInLabel, clockOutLabel: clockOutLabel, pendingLabel: pendingLabel,
-                  elapsedLabel: elapsedLabel, dayStateLabel: dayStateLabel, formatDuration: formatDuration) { EmptyView() }
+                  headingLevel: headingLevel, showEntries: showEntries, elapsedLabelHidden: elapsedLabelHidden,
+                  blockActions: blockActions, messages: messages, titleLabel: titleLabel, clockInLabel: clockInLabel,
+                  clockOutLabel: clockOutLabel, pendingLabel: pendingLabel, elapsedLabel: elapsedLabel,
+                  notStartedLabel: notStartedLabel, dayStateLabel: dayStateLabel,
+                  formatDuration: formatDuration) { EmptyView() }
     }
 }
 
@@ -316,10 +347,12 @@ private struct ClockWidgetStatus: View {
 }
 
 /// La cifra del widget —el tiempo trabajado— y su etiqueta. Se lee como una sola cosa («Trabajado hoy, 2 h 14 min») y
-/// lleva el rasgo de que cambia a menudo: VoiceOver no la anuncia a cada tic.
+/// lleva el rasgo de que cambia a menudo: VoiceOver no la anuncia a cada tic. Con `labelHidden` la etiqueta no se pinta,
+/// pero sigue siendo la etiqueta de accesibilidad (el `VisuallyHidden` de la web).
 private struct ClockWidgetElapsed: View {
     let value: String
     let label: String
+    let labelHidden: Bool
 
     private typealias T = BrandClockWidgetTokens
 
@@ -331,15 +364,34 @@ private struct ClockWidgetElapsed: View {
                 .monospacedDigit()
                 .foregroundStyle(T.elapsedColor)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: label)
-                .brandLinedFont(size: T.elapsedLabelFontSize, weight: BrandTextTokens.fontWeight, lineHeight: BrandTextTokens.lineHeight)
-                .foregroundStyle(T.elapsedLabelColor)
-                .fixedSize(horizontal: false, vertical: true)
+            if !labelHidden {
+                Text(verbatim: label)
+                    .brandLinedFont(size: T.elapsedLabelFontSize, weight: BrandTextTokens.fontWeight, lineHeight: BrandTextTokens.lineHeight)
+                    .foregroundStyle(T.elapsedLabelColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityValue(Text(verbatim: value))
         .accessibilityAddTraits(.updatesFrequently)
+    }
+}
+
+/// Lo que ocupa el sitio de la cifra antes del primer fichaje: una frase («No has fichado aún»), dos peldaños por debajo
+/// de la cifra y con el peso del cuerpo (`clock-widget.not-started-*`). Se lee sola: no cuenta nada, así que no lleva el
+/// rasgo `updatesFrequently` ni la etiqueta de la cifra.
+private struct ClockWidgetNotStarted: View {
+    let text: String
+
+    private typealias T = BrandClockWidgetTokens
+
+    var body: some View {
+        Text(verbatim: text)
+            .brandLinedFont(size: T.notStartedFontSize, weight: T.notStartedFontWeight, lineHeight: T.notStartedLineHeight,
+                            relativeTo: .title2)
+            .foregroundStyle(T.notStartedColor)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -475,6 +527,11 @@ private struct ClockWidgetEntriesTable: View {
                              error: "No se pudo registrar la salida: vuelve a intentarlo.", now: now)
             BrandClockWidget(entries: open, onClockIn: {}, onClockOut: {}, pending: true, now: now)
             BrandClockWidget(entries: [], date: "domingo, 15 de marzo", dayState: .vacation, now: now)
+            // La pantalla de fichaje del móvil: sin etiqueta bajo la cifra y el botón a todo el ancho.
+            BrandClockWidget(entries: [], date: "domingo, 15 de marzo", onClockIn: {}, now: now, elapsedLabelHidden: true,
+                             blockActions: true)
+            BrandClockWidget(entries: open, onClockOut: {}, now: now, showEntries: false, elapsedLabelHidden: true,
+                             blockActions: true)
             BrandClockWidget(entries: open, onClockOut: {})   // el reloj en vivo
         }
         .padding()

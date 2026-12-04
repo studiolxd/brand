@@ -74,6 +74,18 @@ export const ConPie: Story = {
   },
 };
 
+/** Sin etiqueta visible: la pantalla ya dice qué mide la cifra. El lector la sigue leyendo. */
+export const SinEtiquetaDeLaCifra: Story = {
+  name: 'Sin etiqueta de la cifra',
+  args: { entries: ABIERTO, date: DIA, now: AHORA, timeZone: 'UTC', elapsedLabelHidden: true, showEntries: false },
+};
+
+/** El botón a todo el ancho: el widget es la pantalla entera de un móvil. */
+export const BotonAnchoCompleto: Story = {
+  name: 'Botón a todo el ancho',
+  args: { entries: [], date: DIA, now: AHORA, timeZone: 'UTC', blockActions: true },
+};
+
 export const DiaDeVacaciones: Story = {
   name: 'Día de vacaciones',
   args: { entries: [], date: DIA, dayState: 'vacation', now: AHORA, timeZone: 'UTC' },
@@ -98,6 +110,17 @@ export const SuperficieOscura: Story = {
   name: 'En superficie oscura',
   args: { entries: ABIERTO, date: DIA, now: AHORA, timeZone: 'UTC' },
   parameters: { surface: 'dark', chromatic: SOLO_OSCURO },
+};
+
+export const TestEtiquetaOculta: Story = {
+  name: 'Test — la etiqueta oculta se sigue leyendo',
+  tags: ['!dev'],
+  args: { entries: ABIERTO, now: AHORA, timeZone: 'UTC', elapsedLabelHidden: true },
+  play: async ({ canvasElement }) => {
+    const cifra = canvasElement.querySelector('.clock-widget__elapsed');
+    await expect(cifra).toHaveTextContent('Trabajado hoy');
+    await expect(canvasElement.querySelector('.clock-widget__elapsed-label')).toBeNull();
+  },
 };
 
 export const TestFichar: Story = {

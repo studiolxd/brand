@@ -110,4 +110,42 @@ describe('ClockWidget', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByRole('timer')).toBeInTheDocument();
   });
+
+  it('sin ningún tramo hoy no dice «0 min»: dice que no se ha fichado', () => {
+    render(<ClockWidget entries={[]} now={AHORA} timeZone="UTC" onClockIn={vi.fn()} />);
+    expect(screen.getByText(ES.clockWidget.notStarted)).toBeInTheDocument();
+    expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    expect(screen.queryByText(ES.clockWidget.elapsed)).not.toBeInTheDocument();
+  });
+
+  it('con algún tramo, aunque sume cero, enseña la duración', () => {
+    const vacio: ClockEntry[] = [{ id: '1', start: AHORA, end: AHORA }];
+    render(<ClockWidget entries={vacio} now={AHORA} timeZone="UTC" onClockIn={vi.fn()} />);
+    expect(screen.getByRole('timer')).toHaveTextContent('0 min');
+    expect(screen.queryByText(ES.clockWidget.notStarted)).not.toBeInTheDocument();
+  });
+
+  it('`notStartedLabel` anula el texto del catálogo', () => {
+    render(<ClockWidget entries={[]} now={AHORA} notStartedLabel="Ana aún no ha fichado" />);
+    expect(screen.getByText('Ana aún no ha fichado')).toBeInTheDocument();
+  });
+
+  it('`elapsedLabelHidden` quita la etiqueta de la vista pero no del lector', () => {
+    const { container } = render(
+      <ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" elapsedLabelHidden onClockOut={vi.fn()} />,
+    );
+    const etiqueta = screen.getByText(ES.clockWidget.elapsed);
+    expect(etiqueta).toHaveClass('visually-hidden');
+    expect(container.querySelector('.clock-widget__elapsed')).toContainElement(etiqueta);
+    expect(container.querySelector('.clock-widget__elapsed-label')).toBeNull();
+  });
+
+  it('`blockActions` pinta el botón de fichar a todo el ancho', () => {
+    const { rerender } = render(<ClockWidget entries={[]} now={AHORA} onClockIn={vi.fn()} blockActions />);
+    expect(screen.getByRole('button', { name: ES.clockWidget.clockIn })).toHaveClass('button--block');
+    rerender(<ClockWidget entries={ABIERTO} now={AHORA} onClockOut={vi.fn()} blockActions />);
+    expect(screen.getByRole('button', { name: ES.clockWidget.clockOut })).toHaveClass('button--block');
+    rerender(<ClockWidget entries={ABIERTO} now={AHORA} onClockOut={vi.fn()} />);
+    expect(screen.getByRole('button', { name: ES.clockWidget.clockOut })).not.toHaveClass('button--block');
+  });
 });

@@ -1,5 +1,8 @@
 package com.studiolxd.brand
 
+import com.studiolxd.brand.components.card.CardArrowWidth
+import com.studiolxd.brand.components.card.CardTone
+import com.studiolxd.brand.components.card.cardAccessibilityText
 import com.studiolxd.brand.components.clockwidget.ClockDuration
 import com.studiolxd.brand.components.clockwidget.ClockEntry
 import com.studiolxd.brand.components.clockwidget.ClockWidgetDayState
@@ -60,6 +63,21 @@ class R7LogicTest {
         assertEquals("Día de ausencia", es.dayState(ClockWidgetDayState.Absence))
     }
 
+    /** «No has fichado aún» es una clave nueva con su castellano por defecto: un catálogo anterior sigue compilando. */
+    @Test
+    fun notStartedHasItsSpanishDefault() {
+        assertEquals("No has fichado aún", ClockWidgetMessages.Es.notStarted)
+        val older = ClockWidgetMessages.Es.copy(title = "Time clock")
+        assertEquals("No has fichado aún", older.notStarted)
+        val written = ClockWidgetMessages(
+            title = "Time clock", clockIn = "Clock in", clockOut = "Clock out", pending = "Clocking…", elapsed = "Worked today",
+            entries = "Today's entries", entryIn = "In", entryOut = "Out", duration = "Duration", running = "running",
+            total = "Total", nonWorking = "Non-working day", vacation = "Day off", absence = "Absence",
+            durationValue = { h, m -> "${h}h ${m}min" },
+        )
+        assertEquals(ClockWidgetMessages.NOT_STARTED_ES, written.notStarted)
+    }
+
     @Test
     fun timesHaveTwoDigitsLikeIntl() {
         val es = ClockDuration.timeFormatter(Locale.forLanguageTag("es-ES"), ZoneOffset.UTC)
@@ -93,5 +111,24 @@ class R7LogicTest {
         assertEquals(BrandLinkTokens.color.light, linkColors(LinkTone.Accent1, active = false, dark = false).first)
         assertEquals(BrandLinkTokens.accent1Color.dark, linkColors(LinkTone.Accent1, active = false, dark = true).first)
         assertEquals(BrandLinkTokens.inkColor.dark, linkColors(LinkTone.Ink, active = true, dark = true).first)
+    }
+
+    @Test
+    fun cardTonesAreReacts() {
+        assertEquals(listOf("primary", "outline", "accent-1", "accent-2", "support-1", "support-2"), CardTone.entries.map { it.value })
+    }
+
+    /** Lo que lee TalkBack: el texto entero de la tarjeta, como el nombre accesible del `<a>`; `ctaLabel` va al final. */
+    @Test
+    fun cardReadsItsWholeText() {
+        assertEquals("Fichar, Ir al fichaje", cardAccessibilityText("Fichar", null, "Ir al fichaje"))
+        assertEquals("LMS, Plataformas., Ver más", cardAccessibilityText("LMS", "Plataformas.", "Ver más"))
+        assertEquals("Catálogo", cardAccessibilityText("Catálogo", null, null))
+    }
+
+    /** La flecha copia el mínimo de `arrow.width-lg` (72 px), el que la web usa en un móvil. */
+    @Test
+    fun cardArrowCopiesTheWebMinimum() {
+        assertEquals(72.dp, CardArrowWidth)
     }
 }

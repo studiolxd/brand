@@ -52,6 +52,18 @@ final class ClockWidgetLogicTests: XCTestCase {
         XCTAssertEqual(ClockWidgetMessages.es.dayState(.absence), "Día de ausencia")
     }
 
+    /// «No has fichado aún» es una clave nueva con su castellano por defecto: un catálogo anterior sigue compilando.
+    func testNotStartedHasItsSpanishDefault() {
+        XCTAssertEqual(ClockWidgetMessages.es.notStarted, "No has fichado aún")
+        let written = ClockWidgetMessages(
+            title: "Time clock", clockIn: "Clock in", clockOut: "Clock out", pending: "Clocking…", elapsed: "Worked today",
+            entries: "Today's entries", in: "In", out: "Out", duration: "Duration", running: "running", total: "Total",
+            nonWorking: "Non-working day", vacation: "Day off", absence: "Absence",
+            durationValue: { hours, minutes in "\(hours)h \(minutes)min" }
+        )
+        XCTAssertEqual(written.notStarted, ClockWidgetMessages.notStartedEs)
+    }
+
     func testTimesHaveTwoDigitsLikeIntl() {
         let es = ClockDuration.timeFormatter(locale: Locale(identifier: "es_ES"), timeZone: utc)
         XCTAssertEqual(es.string(from: at(8, 2)), "08:02")

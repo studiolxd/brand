@@ -2072,6 +2072,14 @@ public enum BrandClockWidgetTokens {
     public static let elapsedLabelFontSize: CGFloat = 14
     /// Token `clock-widget.elapsed-label-color` — Color de la etiqueta del tiempo transcurrido
     public static let elapsedLabelColor: Color = Color(brandLight: Color(brandHex: 0x4A4A4A), dark: Color(brandHex: 0xD0D0D0))
+    /// Token `clock-widget.not-started-font-size` — Tamaño de «No has fichado aún», que ocupa el sitio de la cifra cuando hoy no hay tramos: dos peldaños por debajo de la cifra (es una frase, no un dato) y por encima del cuerpo (sigue siendo lo primero que se lee)
+    public static let notStartedFontSize: CGFloat = 24
+    /// Token `clock-widget.not-started-font-weight` — Peso de «No has fichado aún» — el del cuerpo: no hay cifra que destacar
+    public static let notStartedFontWeight: Int = 300
+    /// Token `clock-widget.not-started-line-height` — Interlineado de «No has fichado aún» — el de un título medio: puede partir en dos líneas en un móvil
+    public static let notStartedLineHeight: CGFloat = 1.3
+    /// Token `clock-widget.not-started-color` — Color de «No has fichado aún» — la tinta, no la apagada: es el estado del día, no una nota
+    public static let notStartedColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
     /// Token `clock-widget.footer-margin-block-start` — Aire sobre el pie del fichaje
     public static let footerMarginBlockStart: CGFloat = 8
 }

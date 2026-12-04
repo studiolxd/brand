@@ -32,10 +32,14 @@ internal fun PreviewClockWidget(
     dayState: ClockWidgetDayState = ClockWidgetDayState.Working,
     pending: Boolean = false,
     error: String? = null,
+    showEntries: Boolean = true,
+    elapsedLabelHidden: Boolean = false,
+    blockActions: Boolean = false,
     footer: (@Composable () -> Unit)? = null,
 ) = BrandClockWidget(
     entries = entries, date = PreviewClockDay, dayState = dayState, onClockIn = {}, onClockOut = {}, pending = pending,
-    error = error, now = PreviewClockNow, timeZone = PreviewClockZone, footer = footer,
+    error = error, now = PreviewClockNow, timeZone = PreviewClockZone, showEntries = showEntries,
+    elapsedLabelHidden = elapsedLabelHidden, blockActions = blockActions, footer = footer,
 )
 
 @Composable
@@ -49,13 +53,16 @@ internal fun ClockWidgetPreviewContent() {
         PreviewClockWidget(PreviewClockFullDay, footer = { PreviewClockFooter() })
         PreviewClockWidget(PreviewClockOpen, error = "No se pudo registrar la salida: vuelve a intentarlo.")
         PreviewClockWidget(emptyList(), dayState = ClockWidgetDayState.Vacation)
+        // La pantalla de fichaje del móvil: sin etiqueta bajo la cifra y el botón a todo el ancho.
+        PreviewClockWidget(emptyList(), elapsedLabelHidden = true, blockActions = true)
+        PreviewClockWidget(PreviewClockOpen, showEntries = false, elapsedLabelHidden = true, blockActions = true)
     }
 }
 
-@Preview(name = "ClockWidget — claro", showBackground = true, widthDp = 420, heightDp = 2200)
+@Preview(name = "ClockWidget — claro", showBackground = true, widthDp = 420, heightDp = 2800)
 @Composable
 internal fun ClockWidgetPreviewLight() = BrandPreviewSurface(dark = false) { ClockWidgetPreviewContent() }
 
-@Preview(name = "ClockWidget — oscuro", showBackground = true, widthDp = 420, heightDp = 2200)
+@Preview(name = "ClockWidget — oscuro", showBackground = true, widthDp = 420, heightDp = 2800)
 @Composable
 internal fun ClockWidgetPreviewDark() = BrandPreviewSurface(dark = true) { ClockWidgetPreviewContent() }

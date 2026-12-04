@@ -9,6 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.studiolxd.brand.components.card.BrandCard
+import com.studiolxd.brand.components.card.CardPreviewContent
+import com.studiolxd.brand.components.card.CardTone
 import com.studiolxd.brand.components.clockwidget.ClockWidgetDayState
 import com.studiolxd.brand.components.clockwidget.ClockWidgetPreviewContent
 import com.studiolxd.brand.components.clockwidget.PreviewClockClosed
@@ -33,18 +37,18 @@ import org.junit.Test
 private fun Story(content: @Composable () -> Unit) = Box(Modifier.width(448.dp)) { content() }
 
 /**
- * Capturas de R7 (ClockWidget, Logo y Link), en claro y oscuro. Las `…LikeStory` son además las parejas con Storybook
+ * Capturas de R7 (ClockWidget, Logo, Link y Card), en claro y oscuro. Las `…LikeStory` son además las parejas con Storybook
  * (`native/android/Comparisons/`): el mismo lienzo que la captura de React (480 de ancho, 16 dp de margen).
  */
 class R7SnapshotTest {
     @get:Rule
-    val paparazzi = brandPaparazzi(420, 2200)
+    val paparazzi = brandPaparazzi(420, 2800)
 
     @Test
     fun clockWidgetVariants() = paparazzi.brandSnapshots { ClockWidgetPreviewContent() }
 
     @Test
-    fun clockWidgetNotClockedInLikeStory() = paparazzi.brandComparison("sin-fichar", 480, 240) { Story { PreviewClockWidget(emptyList()) } }
+    fun clockWidgetNotClockedInLikeStory() = paparazzi.brandComparison("sin-fichar", 480, 211) { Story { PreviewClockWidget(emptyList()) } }
 
     @Test
     fun clockWidgetOpenShiftLikeStory() = paparazzi.brandComparison("turno-abierto", 480, 408) { Story { PreviewClockWidget(PreviewClockOpen) } }
@@ -69,6 +73,18 @@ class R7SnapshotTest {
 
     @Test
     fun clockWidgetPendingLikeStory() = paparazzi.brandComparison("fichando", 480, 408) { Story { PreviewClockWidget(PreviewClockOpen, pending = true) } }
+
+    /** Sin etiqueta bajo la cifra y sin la tabla: la pantalla de fichaje de un móvil. */
+    @Test
+    fun clockWidgetLabelHiddenLikeStory() = paparazzi.brandComparison("sin-etiqueta", 480, R7Heights.CLOCK_LABEL_HIDDEN) {
+        Story { PreviewClockWidget(PreviewClockOpen, showEntries = false, elapsedLabelHidden = true) }
+    }
+
+    /** El botón de fichar a todo el ancho, antes del primer fichaje. */
+    @Test
+    fun clockWidgetBlockActionsLikeStory() = paparazzi.brandComparison("boton-ancho-completo", 480, R7Heights.CLOCK_BLOCK_ACTIONS) {
+        Story { PreviewClockWidget(emptyList(), blockActions = true) }
+    }
 
     @Test
     fun logoVariants() = paparazzi.brandComparison("logo", 420, 600) { LogoPreviewContent() }
@@ -113,4 +129,56 @@ class R7SnapshotTest {
             BrandLink("Descubre las novedades", onClick = {}, tone = LinkTone.Accent1, modifier = Modifier.weight(1f, fill = false))
         }
     }
+
+    @Test
+    fun cardVariants() = paparazzi.brandComparison("card", 420, 2400) { CardPreviewContent() }
+
+    @Test
+    fun cardPrimaryLikeStory() = paparazzi.brandComparison("card-primary", 480, R7Heights.CARD_PRIMARY) {
+        Story {
+            BrandCard(
+                "Diseño instruccional", onClick = {}, modifier = Modifier.fillMaxWidth(),
+                description = "Creamos experiencias de aprendizaje efectivas y atractivas centradas en el usuario.",
+                ctaLabel = "Ver más sobre diseño instruccional", tone = CardTone.Primary,
+            )
+        }
+    }
+
+    @Test
+    fun cardOutlineLikeStory() = paparazzi.brandComparison("card-outline", 480, R7Heights.CARD_OUTLINE) {
+        Story {
+            BrandCard(
+                "Plataformas LMS", onClick = {},
+                description = "Desarrollamos plataformas de aprendizaje adaptadas a tu identidad visual.",
+                ctaLabel = "Ver más sobre plataformas LMS",
+            )
+        }
+    }
+
+    @Test
+    fun cardAccent2LikeStory() = paparazzi.brandComparison("card-accent-2", 480, R7Heights.CARD_ACCENT_2) {
+        Story {
+            BrandCard(
+                "Plataformas elearning", onClick = {},
+                description = "Desarrollamos plataformas elearning adaptadas a tu identidad visual y centradas en las personas usuarias para lograr una experiencia de aprendizaje gratificante.",
+                ctaLabel = "Ver más sobre plataformas elearning", tone = CardTone.Accent2,
+            )
+        }
+    }
+
+    /** El menú de la app: solo título y flecha. */
+    @Test
+    fun cardTitleOnlyLikeStory() = paparazzi.brandComparison("card-solo-titulo", 480, R7Heights.CARD_TITLE_ONLY) {
+        Story { BrandCard("Fichar", onClick = {}, ctaLabel = "Ir al fichaje", tone = CardTone.Primary) }
+    }
+}
+
+/** El alto de cada lienzo de pareja: el de la captura de React de su story (a @1x), el mismo que usa SwiftUI. */
+private object R7Heights {
+    const val CLOCK_LABEL_HIDDEN = 215
+    const val CLOCK_BLOCK_ACTIONS = 211
+    const val CARD_PRIMARY = 290
+    const val CARD_OUTLINE = 292
+    const val CARD_ACCENT_2 = 350
+    const val CARD_TITLE_ONLY = 170
 }

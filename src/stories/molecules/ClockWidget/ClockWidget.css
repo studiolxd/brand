@@ -65,6 +65,18 @@
   color: var(--clock-widget-elapsed-label-color);
 }
 
+/* «No has fichado aún»: ocupa el sitio de la cifra cuando hoy no hay ningún
+   tramo. Es una frase y no un dato, así que baja dos peldaños respecto a la
+   cifra y lleva el peso del cuerpo; pero sigue por encima del cuerpo, porque
+   es lo primero que se lee al abrir el widget. */
+.clock-widget__not-started {
+  margin-block: 0;
+  font-size: var(--clock-widget-not-started-font-size);
+  font-weight: var(--clock-widget-not-started-font-weight);
+  line-height: var(--clock-widget-not-started-line-height);
+  color: var(--clock-widget-not-started-color);
+}
+
 .clock-widget__actions {
   display: flex;
 }

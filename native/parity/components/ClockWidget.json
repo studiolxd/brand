@@ -43,6 +43,14 @@
     "showEntries": {
       "type": "boolean",
       "default": true
+    },
+    "elapsedLabelHidden": {
+      "type": "boolean",
+      "default": false
+    },
+    "blockActions": {
+      "type": "boolean",
+      "default": false
     }
   },
   "excluded": [
@@ -103,6 +111,10 @@
       "reason": "Es texto: `elapsedLabel: String?` anula `messages.elapsed`."
     },
     {
+      "prop": "notStartedLabel",
+      "reason": "Es texto: `notStartedLabel: String?` anula `messages.notStarted`, lo que sustituye a la cifra cuando hoy no hay ningún tramo."
+    },
+    {
       "prop": "dayStateLabel",
       "reason": "Es texto (`String?`): anula el rótulo que sale de `messages` según `dayState`."
     },
@@ -124,6 +136,8 @@
     "`date`, `error` y `dayStateLabel` son `String` y no nodos; `footer` es un `@ViewBuilder` / una lambda composable.",
     "La hora de cada tramo sale de `DateFormatter` (plantilla `jjmm`) y de `DateTimeFormatter` (`FormatStyle.SHORT`) con la hora forzada a dos cifras, el `hour: '2-digit'` de `Intl`.",
     "Con tipo dinámico y con la escala de fuente de Android crecen el título (con su aire de 0,5 em), la fecha, la cifra, la tabla y el punto de estado; en la web son fijos.",
-    "El texto se ve algo más ligero que en la web: el eje `opsz` de Google Sans Flex se queda en su valor por defecto en nativo (Fuentes, en native/README.md)."
+    "El texto se ve algo más ligero que en la web: el eje `opsz` de Google Sans Flex se queda en su valor por defecto en nativo (Fuentes, en native/README.md).",
+    "Sin ningún tramo, la frase de `messages.notStarted` ocupa el sitio de la cifra con los tokens `clock-widget.not-started-*` y se lee sola, sin el rasgo `updatesFrequently` (iOS) ni la etiqueta: no hay nada que contar. Con `elapsedLabelHidden`, la etiqueta no se pinta pero sigue siendo la etiqueta de accesibilidad de la cifra (`accessibilityLabel` en SwiftUI, `contentDescription` en Compose), como el `VisuallyHidden` de la web.",
+    "`blockActions` pasa `block` al `BrandButton` de fichar: a todo el ancho del widget, como `Button block` en React."
   ]
 }

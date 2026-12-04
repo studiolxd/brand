@@ -338,6 +338,7 @@ export const brandMessagesFixtureEn: CompleteBrandMessages = {
     clockOut: 'Clock out',
     pending: 'Clocking…',
     elapsed: 'Worked today',
+    notStarted: "You haven't clocked in yet",
     entries: "Today's entries",
     in: 'In',
     out: 'Out',

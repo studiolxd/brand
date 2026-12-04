@@ -19,4 +19,8 @@ $slxd-clock-widget-elapsed-line-height: 1.1; // Interlineado del tiempo transcur
 $slxd-clock-widget-elapsed-color: #111e30; // Color del tiempo transcurrido
 $slxd-clock-widget-elapsed-label-font-size: 0.875rem; // Tamaño de la etiqueta del tiempo transcurrido
 $slxd-clock-widget-elapsed-label-color: #4a4a4a; // Color de la etiqueta del tiempo transcurrido
+$slxd-clock-widget-not-started-font-size: 1.5rem; // Tamaño de «No has fichado aún», que ocupa el sitio de la cifra cuando hoy no hay tramos: dos peldaños por debajo de la cifra (es una frase, no un dato) y por encima del cuerpo (sigue siendo lo primero que se lee)
+$slxd-clock-widget-not-started-font-weight: 300; // Peso de «No has fichado aún» — el del cuerpo: no hay cifra que destacar
+$slxd-clock-widget-not-started-line-height: 1.3; // Interlineado de «No has fichado aún» — el de un título medio: puede partir en dos líneas en un móvil
+$slxd-clock-widget-not-started-color: #111e30; // Color de «No has fichado aún» — la tinta, no la apagada: es el estado del día, no una nota
 $slxd-clock-widget-footer-margin-block-start: 0.5rem; // Aire sobre el pie del fichaje

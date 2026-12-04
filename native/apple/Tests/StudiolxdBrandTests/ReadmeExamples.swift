@@ -90,7 +90,7 @@ private enum ReadmeExamples {
             .brandControlSize(.lg)
         }
 
-        /// Fichaje, enlace y logotipo.
+        /// Fichaje, enlace, logotipo y tarjeta.
         @ViewBuilder func clocking(today: [ClockEntry], canClockIn: Bool, canClockOut: Bool, saving: Bool,
                                    failure: String?, catalan: ClockWidgetMessages) -> some View {
             BrandClockWidget(entries: today, date: "jueves, 19 de septiembre",
@@ -101,6 +101,10 @@ private enum ReadmeExamples {
             }
             BrandClockWidget(entries: [], dayState: .vacation)
             BrandClockWidget(entries: today, messages: catalan)
+            BrandClockWidget(entries: today, onClockIn: { save() }, elapsedLabelHidden: true, blockActions: true)
+            BrandCard("Fichar", ctaLabel: "Ir al fichaje", tone: .primary) { save() }
+            BrandCard("Plataformas LMS", description: "Desarrollamos plataformas…", ctaLabel: "Ver más") { save() }
+            BrandCard("Studio LXD", ctaLabel: "Abrir la web", destination: URL(string: "https://studiolxd.com")!, external: true)
             BrandLogo(size: .xl3, accessibilityLabel: "Studio LXD")
             BrandLink("Aviso legal", destination: URL(string: "https://studiolxd.com/legal")!, tone: .ink)
             BrandLink("studiolxd.com", destination: URL(string: "https://studiolxd.com")!, external: true)

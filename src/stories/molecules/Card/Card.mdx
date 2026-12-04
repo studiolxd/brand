@@ -23,6 +23,14 @@ Seis colores de fondo, en `tone`: `primary`, `outline` (por defecto) y cuatro co
 <Canvas of={CardStories.Support1} />
 <Canvas of={CardStories.Support2} />
 
+### Solo título: el menú de una app
+
+Sin `description`, la link-card es un destino con su nombre y su flecha: la pantalla de inicio de una app, donde cada tarjeta lleva a una sección y el título ya lo dice todo. `ctaLabel` sigue siendo lo que da la flecha y completa el nombre accesible («Fichar, Ir al fichaje»).
+
+Es también la forma que tiene la link-card en **SwiftUI y Compose** (`BrandCard`): título, descripción opcional, flecha con `ctaLabel` y `tone`, un solo elemento para VoiceOver y TalkBack. El modo contenedor, las maquetas con imagen y la tarjeta-opción no están portados (ficha `native/parity/components/Card.json`).
+
+<Canvas of={CardStories.SoloTitulo} />
+
 ## Maquetas: `default`, `square`, `split`
 
 La tarjeta de marketing tenía dos primos que eran componentes aparte, `CardSquare` y `CardSplit`. Su contrato era el mismo que el de la link-card —enlace, título, descripción, CTA accesible, color— y lo único distinto era **dónde va la imagen**, así que aquí son una prop, no dos componentes:

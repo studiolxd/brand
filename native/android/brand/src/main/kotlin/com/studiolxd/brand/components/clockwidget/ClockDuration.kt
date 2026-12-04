@@ -82,6 +82,9 @@ data class ClockWidgetMessages(
     val clockOut: String,
     val pending: String,
     val elapsed: String,
+    /** Lo que ocupa el sitio de la cifra cuando hoy no hay ningún tramo. Con valor por defecto: un catálogo escrito
+     *  antes de que existiera la clave (con argumentos con nombre) sigue compilando y la dice en castellano. */
+    val notStarted: String = NOT_STARTED_ES,
     val entries: String,
     val entryIn: String,
     val entryOut: String,
@@ -102,10 +105,13 @@ data class ClockWidgetMessages(
     }
 
     companion object {
+        /** El castellano de [notStarted], su valor por defecto. */
+        const val NOT_STARTED_ES = "No has fichado aún"
+
         /** El castellano de respaldo, el mismo que `messages/es/clockWidget.ts`. */
         val Es = ClockWidgetMessages(
             title = "Fichaje", clockIn = "Fichar entrada", clockOut = "Fichar salida", pending = "Fichando…",
-            elapsed = "Trabajado hoy", entries = "Fichajes de hoy", entryIn = "Entrada", entryOut = "Salida",
+            elapsed = "Trabajado hoy", notStarted = NOT_STARTED_ES, entries = "Fichajes de hoy", entryIn = "Entrada", entryOut = "Salida",
             duration = "Duración", running = "en curso", total = "Total", nonWorking = "Día no laborable",
             vacation = "Día de vacaciones", absence = "Día de ausencia",
             durationValue = { h, m -> if (h == 0) "$m min" else if (m == 0) "$h h" else "$h h $m min" },

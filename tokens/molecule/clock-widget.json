@@ -22,12 +22,18 @@
     "elapsed-label-font-size":{ "$value": "{text.paragraph.small.font-size}","$type": "dimension", "$description": "Tamaño de la etiqueta del tiempo transcurrido" },
     "elapsed-label-color":    { "$value": "{color.text.muted-on-light}",     "$type": "color",     "$description": "Color de la etiqueta del tiempo transcurrido" },
 
+    "not-started-font-size":  { "$value": "{font-size.4}",                   "$type": "dimension", "$description": "Tamaño de «No has fichado aún», que ocupa el sitio de la cifra cuando hoy no hay tramos: dos peldaños por debajo de la cifra (es una frase, no un dato) y por encima del cuerpo (sigue siendo lo primero que se lee)" },
+    "not-started-font-weight":{ "$value": "{font-weight.default}",           "$type": "number",    "$description": "Peso de «No has fichado aún» — el del cuerpo: no hay cifra que destacar" },
+    "not-started-line-height":{ "$value": "{line-height.snug}",              "$type": "number",    "$description": "Interlineado de «No has fichado aún» — el de un título medio: puede partir en dos líneas en un móvil" },
+    "not-started-color":      { "$value": "{color.text.on-light}",           "$type": "color",     "$description": "Color de «No has fichado aún» — la tinta, no la apagada: es el estado del día, no una nota" },
+
     "footer-margin-block-start": { "$value": "{spacing.2}",                  "$type": "dimension", "$description": "Aire sobre el pie del fichaje" },
 
     "surface-dark-date-color":           { "$value": "{color.text.muted-on-dark}", "$type": "color", "$description": "Color del día — surface-dark" },
     "surface-dark-status-color":         { "$value": "{color.text.muted-on-dark}", "$type": "color", "$description": "Color del texto de estado — surface-dark" },
     "surface-dark-status-dot-closed-bg": { "$value": "{color.text.on-dark}",       "$type": "color", "$description": "Punto con el turno cerrado — surface-dark" },
     "surface-dark-elapsed-color":        { "$value": "{color.text.on-dark}",       "$type": "color", "$description": "Color del tiempo transcurrido — surface-dark" },
-    "surface-dark-elapsed-label-color":  { "$value": "{color.text.muted-on-dark}", "$type": "color", "$description": "Color de la etiqueta del tiempo — surface-dark" }
+    "surface-dark-elapsed-label-color":  { "$value": "{color.text.muted-on-dark}", "$type": "color", "$description": "Color de la etiqueta del tiempo — surface-dark" },
+    "surface-dark-not-started-color":    { "$value": "{color.text.on-dark}",       "$type": "color", "$description": "Color de «No has fichado aún» — surface-dark" }
   }
 }
