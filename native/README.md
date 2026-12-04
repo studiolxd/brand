@@ -224,6 +224,7 @@ tokens, funciona en claro y oscuro con colores dinámicos y cumple, por construc
 | `ClockWidget` | `BrandClockWidget` |
 | `Logo` | `BrandLogo` |
 | `Link` | `BrandLink` |
+| `Card` (link-card) | `BrandCard` |
 
 `#Preview` de cada componente enseña todas sus variantes: ábrelos en Xcode. Las diferencias que se quedan a propósito
 respecto a React están en el campo `differences` de cada ficha (`parity/components/<Componente>.json`).
@@ -366,7 +367,7 @@ BrandPageIntro("Despensa", description: "Lo que hay en casa.", actions: { BrandB
 `BrandMenu` usa el `Menu` del sistema (disparador de brand, panel del sistema). `BrandTabs` no sustituye al `TabView` de la app
 ni `BrandPageIntro` a la barra de navegación (`navigationTitle`/`toolbar`): son del sistema.
 
-### Fichaje, enlace y logotipo
+### Fichaje, enlace, logotipo y tarjeta
 
 ```swift
 BrandClockWidget(entries: today, date: "jueves, 19 de septiembre",          // `ClockEntry(id:start:end:)`; sin `end`, el turno abierto
@@ -377,6 +378,11 @@ BrandClockWidget(entries: today, date: "jueves, 19 de septiembre",          // `
 }
 BrandClockWidget(entries: [], dayState: .vacation)                            // días en los que no se ficha
 BrandClockWidget(entries: today, messages: catalan)                           // `ClockWidgetMessages`: el catálogo (`.es` por defecto)
+BrandClockWidget(entries: today, onClockIn: { clockIn() },                    // la pantalla de fichaje de un móvil:
+                 elapsedLabelHidden: true, blockActions: true)                //   sin «Trabajado hoy» a la vista y el botón a todo el ancho
+BrandCard("Fichar", ctaLabel: "Ir al fichaje", tone: .primary) { path.append(.clock) }   // link-card: la flecha va con `ctaLabel`
+BrandCard("Plataformas LMS", description: "Desarrollamos…", ctaLabel: "Ver más") { open() }
+BrandCard("Studio LXD", ctaLabel: "Abrir la web", destination: site, external: true)     // una dirección
 BrandLogo(size: .xl3, accessibilityLabel: "Studio LXD")                       // la pantalla de entrada; decorativo sin la etiqueta
 BrandLink("Aviso legal", destination: legalURL, tone: .ink)                   // abre con el `openURL` del entorno
 BrandLink("studiolxd.com", destination: site, external: true)                 // siempre fuera de la app
@@ -384,7 +390,10 @@ Button("Deshacer") { undo() }.buttonStyle(.brandLink())                       //
 ```
 
 `BrandClockWidget` cuenta solo (`TimelineView`, un tic por segundo) mientras haya un tramo abierto; `now:` lo congela. La
-tabla de tramos y el aviso de error son parte del widget. `BrandLogo` dibuja los trazados de `logoAssets.ts`
+tabla de tramos y el aviso de error son parte del widget. Sin ningún tramo, en el sitio de la cifra dice
+`messages.notStarted` («No has fichado aún»; `notStartedLabel` lo anula) en vez de «0 min». `BrandCard` es la
+link-card de React: todo el bloque es un botón (con acción) o un enlace (con `destination`), un solo elemento para
+VoiceOver con todo su texto como etiqueta, y pulsada pasa a `opacity.muted`. `BrandLogo` dibuja los trazados de `logoAssets.ts`
 (`pnpm build:native-icons` genera `BrandLogoData`). `BrandLink` recibe el texto ya traducido (`String`): subraya cada
 línea del texto, y no el icono, como `text-decoration` en la web.
 
@@ -426,6 +435,7 @@ de `BrandTheme { … }` (que además garantiza la zona táctil de 48 dp). Siguen
 | `ClockWidget` | `BrandClockWidget` |
 | `Logo` | `BrandLogo` |
 | `Link` | `BrandLink` |
+| `Card` (link-card) | `BrandCard` |
 
 Cada componente lleva `@Preview` con todas sus variantes (en claro y oscuro). Las diferencias que se quedan a propósito
 respecto a React y a SwiftUI están en el campo `differences` de cada ficha (líneas «Android: …»).
@@ -534,7 +544,7 @@ BrandPageIntro("Despensa", description = "Lo que hay en casa.", actions = { Bran
 
 `BrandMenu` es un `Popup` propio con los tokens `menu.*` (sin Material). Las fechas son `java.time.LocalDate`, sin hora.
 
-### Fichaje, enlace y logotipo
+### Fichaje, enlace, logotipo y tarjeta
 
 ```kotlin
 BrandClockWidget(
@@ -544,6 +554,9 @@ BrandClockWidget(
     pending = saving, error = failure,
     footer = { BrandLink("Ver historial", onClick = { openHistory() }, icon = BrandIconName.Arrow, iconPosition = LinkIconPosition.End) },
 )
+BrandClockWidget(entries = today, onClockIn = { clockIn() }, elapsedLabelHidden = true, blockActions = true)  // la pantalla de un móvil
+BrandCard("Fichar", onClick = { navController.navigate("clock") }, ctaLabel = "Ir al fichaje", tone = CardTone.Primary)
+BrandCard("Studio LXD", href = "https://studiolxd.com", external = true, ctaLabel = "Abrir la web")
 BrandLogo(size = LogoSize.Xl3, contentDescription = "Studio LXD")             // la pantalla de entrada; decorativo sin la descripción
 BrandLink("Aviso legal", href = legalUrl, tone = LinkTone.Ink)                // abre con el `LocalUriHandler`
 BrandLink("studiolxd.com", href = "https://studiolxd.com", external = true)  // siempre fuera de la app

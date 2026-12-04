@@ -1,31 +1,33 @@
 'use client';
 import './clock-widget.css';
 import { r as e } from "./_shared/brandmessagescontext.js";
-import { Button as t } from "./button.js";
-import { Heading as n } from "./heading.js";
+import { VisuallyHidden as t } from "./visually-hidden.js";
+import { Button as n } from "./button.js";
+import { Heading as ee } from "./heading.js";
 import { t as r } from "./_shared/alert.js";
 import { a as i, i as a, n as o, o as s, r as c, s as l, t as u } from "./_shared/table.js";
 import { forwardRef as d, useEffect as f, useState as p } from "react";
-import { Fragment as m, jsx as h, jsxs as g } from "react/jsx-runtime";
+import { Fragment as te, jsx as m, jsxs as h } from "react/jsx-runtime";
 //#region src/stories/molecules/ClockWidget/clockDuration.ts
-function _(e, t) {
+function g(e, t) {
 	let n = e.end ?? t;
 	return Math.max(0, Math.round((n.getTime() - e.start.getTime()) / 6e4));
 }
-function v(e, t) {
-	return e.reduce((e, n) => e + _(n, t), 0);
+function _(e, t) {
+	return e.reduce((e, n) => e + g(n, t), 0);
 }
-function y(e) {
+function v(e) {
 	return e.some((e) => e.end === null || e.end === void 0);
 }
 //#endregion
 //#region src/stories/messages/es/clockWidget.ts
-var b = {
+var y = {
 	title: "Fichaje",
 	clockIn: "Fichar entrada",
 	clockOut: "Fichar salida",
 	pending: "Fichando…",
 	elapsed: "Trabajado hoy",
+	notStarted: "No has fichado aún",
 	entries: "Fichajes de hoy",
 	in: "Entrada",
 	out: "Salida",
@@ -36,107 +38,112 @@ var b = {
 	vacation: "Día de vacaciones",
 	absence: "Día de ausencia",
 	durationValue: (e, t) => e === 0 ? `${t} min` : t === 0 ? `${e} h` : `${e} h ${t} min`
-}, x = d(function({ entries: d, date: x, dayState: S = "working", onClockIn: C, onClockOut: w, pending: T = !1, disabled: E = !1, error: D, now: O, locale: ee = "es-ES", timeZone: k, headingLevel: A = 2, showEntries: j = !0, footer: M, titleLabel: N, clockInLabel: P, clockOutLabel: F, pendingLabel: I, elapsedLabel: L, dayStateLabel: R, formatDuration: z, className: B, ...V }, H) {
-	let U = e("clockWidget", b), W = y(d), G = W && O === void 0, [K, q] = p(() => Date.now());
+}, b = d(function({ entries: d, date: b, dayState: x = "working", onClockIn: S, onClockOut: C, pending: w = !1, disabled: T = !1, error: E, now: D, locale: ne = "es-ES", timeZone: re, headingLevel: ie = 2, showEntries: O = !0, elapsedLabelHidden: k = !1, blockActions: A = !1, footer: j, titleLabel: M, clockInLabel: N, clockOutLabel: P, pendingLabel: F, elapsedLabel: I, notStartedLabel: L, dayStateLabel: R, formatDuration: z, className: B, ...V }, H) {
+	let U = e("clockWidget", y), W = v(d), G = W && D === void 0, [K, q] = p(() => Date.now());
 	f(() => {
 		if (!G) return;
 		let e = setInterval(() => q(Date.now()), 1e3);
 		return () => clearInterval(e);
 	}, [G]);
-	let J = O ?? new Date(K), Y = new Intl.DateTimeFormat(ee, {
+	let J = D ?? new Date(K), Y = new Intl.DateTimeFormat(ne, {
 		hour: "2-digit",
 		minute: "2-digit",
-		timeZone: k
-	}), X = (e) => (z ?? U("durationValue"))(Math.floor(e / 60), e % 60), Z = v(d, J), Q = S === "working", $ = R ?? (Q ? null : U(S === "vacation" ? "vacation" : S === "absence" ? "absence" : "nonWorking"));
-	return /* @__PURE__ */ g("section", {
+		timeZone: re
+	}), X = (e) => (z ?? U("durationValue"))(Math.floor(e / 60), e % 60), Z = _(d, J), Q = x === "working", $ = R ?? (Q ? null : U(x === "vacation" ? "vacation" : x === "absence" ? "absence" : "nonWorking"));
+	return /* @__PURE__ */ h("section", {
 		ref: H,
 		className: ["clock-widget", B].filter(Boolean).join(" "),
 		...V,
 		children: [
-			/* @__PURE__ */ g("div", {
+			/* @__PURE__ */ h("div", {
 				className: "clock-widget__header",
 				children: [
-					/* @__PURE__ */ h(n, {
-						level: A,
-						children: U("title", N)
+					/* @__PURE__ */ m(ee, {
+						level: ie,
+						children: U("title", M)
 					}),
-					x ? /* @__PURE__ */ h("p", {
+					b ? /* @__PURE__ */ m("p", {
 						className: "clock-widget__date",
-						children: x
+						children: b
 					}) : null,
-					$ ? /* @__PURE__ */ g("p", {
+					$ ? /* @__PURE__ */ h("p", {
 						className: "clock-widget__status",
-						children: [/* @__PURE__ */ h("span", {
+						children: [/* @__PURE__ */ m("span", {
 							className: ["clock-widget__dot", W ? "clock-widget__dot--open" : ""].filter(Boolean).join(" "),
 							"aria-hidden": "true"
 						}), $]
 					}) : null
 				]
 			}),
-			D ? /* @__PURE__ */ h(r, {
+			E ? /* @__PURE__ */ m(r, {
 				tone: "error",
-				children: D
+				children: E
 			}) : null,
-			Q ? /* @__PURE__ */ g(m, { children: [
-				/* @__PURE__ */ g("p", {
+			Q ? /* @__PURE__ */ h(te, { children: [
+				d.length === 0 ? /* @__PURE__ */ m("p", {
+					className: "clock-widget__not-started",
+					children: U("notStarted", L)
+				}) : /* @__PURE__ */ h("p", {
 					className: "clock-widget__elapsed",
-					children: [/* @__PURE__ */ h("span", {
+					children: [/* @__PURE__ */ m("span", {
 						className: "clock-widget__elapsed-value",
 						role: "timer",
 						children: X(Z)
-					}), /* @__PURE__ */ h("span", {
+					}), k ? /* @__PURE__ */ m(t, { children: U("elapsed", I) }) : /* @__PURE__ */ m("span", {
 						className: "clock-widget__elapsed-label",
-						children: U("elapsed", L)
+						children: U("elapsed", I)
 					})]
 				}),
-				W && w ? /* @__PURE__ */ h("p", {
+				W && C ? /* @__PURE__ */ m("p", {
 					className: "clock-widget__actions",
-					children: /* @__PURE__ */ h(t, {
+					children: /* @__PURE__ */ m(n, {
 						type: "button",
 						variant: "outline",
 						destructive: !0,
-						disabled: T || E,
-						onClick: w,
-						children: T ? U("pending", I) : U("clockOut", F)
+						block: A,
+						disabled: w || T,
+						onClick: C,
+						children: w ? U("pending", F) : U("clockOut", P)
 					})
 				}) : null,
-				!W && C ? /* @__PURE__ */ h("p", {
+				!W && S ? /* @__PURE__ */ m("p", {
 					className: "clock-widget__actions",
-					children: /* @__PURE__ */ h(t, {
+					children: /* @__PURE__ */ m(n, {
 						type: "button",
 						variant: "primary",
-						disabled: T || E,
-						onClick: C,
-						children: T ? U("pending", I) : U("clockIn", P)
+						block: A,
+						disabled: w || T,
+						onClick: S,
+						children: w ? U("pending", F) : U("clockIn", N)
 					})
 				}) : null,
-				j && d.length > 0 ? /* @__PURE__ */ g(u, {
+				O && d.length > 0 ? /* @__PURE__ */ h(u, {
 					caption: U("entries"),
 					size: "sm",
 					children: [
-						/* @__PURE__ */ h(i, { children: /* @__PURE__ */ g(l, { children: [
-							/* @__PURE__ */ h(s, { children: U("in") }),
-							/* @__PURE__ */ h(s, { children: U("out") }),
-							/* @__PURE__ */ h(s, { children: U("duration") })
+						/* @__PURE__ */ m(i, { children: /* @__PURE__ */ h(l, { children: [
+							/* @__PURE__ */ m(s, { children: U("in") }),
+							/* @__PURE__ */ m(s, { children: U("out") }),
+							/* @__PURE__ */ m(s, { children: U("duration") })
 						] }) }),
-						/* @__PURE__ */ h(o, { children: d.map((e) => /* @__PURE__ */ g(l, { children: [
-							/* @__PURE__ */ h(c, { children: Y.format(e.start) }),
-							/* @__PURE__ */ h(c, { children: e.end ? Y.format(e.end) : U("running") }),
-							/* @__PURE__ */ h(c, { children: X(_(e, J)) })
+						/* @__PURE__ */ m(o, { children: d.map((e) => /* @__PURE__ */ h(l, { children: [
+							/* @__PURE__ */ m(c, { children: Y.format(e.start) }),
+							/* @__PURE__ */ m(c, { children: e.end ? Y.format(e.end) : U("running") }),
+							/* @__PURE__ */ m(c, { children: X(g(e, J)) })
 						] }, e.id)) }),
-						d.length > 1 ? /* @__PURE__ */ h(a, { children: /* @__PURE__ */ g(l, { children: [/* @__PURE__ */ h(c, {
+						d.length > 1 ? /* @__PURE__ */ m(a, { children: /* @__PURE__ */ h(l, { children: [/* @__PURE__ */ m(c, {
 							colSpan: 2,
 							children: U("total")
-						}), /* @__PURE__ */ h(c, { children: X(Z) })] }) }) : null
+						}), /* @__PURE__ */ m(c, { children: X(Z) })] }) }) : null
 					]
 				}) : null
 			] }) : null,
-			M ? /* @__PURE__ */ h("div", {
+			j ? /* @__PURE__ */ m("div", {
 				className: "clock-widget__footer",
-				children: M
+				children: j
 			}) : null
 		]
 	});
 });
 //#endregion
-export { x as ClockWidget };
+export { b as ClockWidget };

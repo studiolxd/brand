@@ -7,6 +7,40 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.5.0] — 2026-12-04
+
+### Añadido
+
+- **`Card` nativo: la link-card (SwiftUI y Compose).** `BrandCard` es el modo enlace del `Card` de React (`href`/`render`):
+  todo el bloque navega, con título, descripción opcional, la flecha (que, como en React, solo se pinta con `ctaLabel`)
+  y `tone` (los seis: `CardTone`, `rawValue`/`value` de React), a todo el ancho que le den. Swift:
+  `BrandCard(_ title:description:ctaLabel:tone:action:)` y `BrandCard(_ title:description:ctaLabel:tone:destination:external:)`.
+  Kotlin: `BrandCard(title, onClick, modifier, description, ctaLabel, tone, interactionSource)` y
+  `BrandCard(title, href, modifier, external, description, ctaLabel, tone)`. Es un solo elemento para VoiceOver y
+  TalkBack con todo su texto como etiqueta («Fichar, Ir al fichaje»): botón con acción, enlace con dirección. Pulsada
+  (y bajo el puntero) pasa a `opacity.muted`, y con foco de teclado lleva el anillo de `link.focus-ring-*`. Fuera, y
+  anotado en la ficha: el modo contenedor y sus subpartes, `variant` `square`/`split`, `media`, `linkOverlay`,
+  `selectable`/`selected` y `children`. La flecha copia los 72px del mínimo de `arrow.width-lg` (CSS puro). Ficha de
+  paridad, pruebas de paridad y lógica, `#Preview`/`@Preview`, capturas (iOS, macOS y Paparazzi) y parejas con
+  Storybook. Es el menú de la pantalla de inicio de la app de fichaje.
+- **`Card` — story «Solo título»**: la link-card sin descripción, el destino de un menú de app.
+- **`ClockWidget` — «No has fichado aún»** (React, SwiftUI y Compose). Sin ningún tramo hoy (`entries` vacío), el sitio
+  de la cifra ya no dice «0 min» sino `clockWidget.notStarted` («No has fichado aún»), que `notStartedLabel` anula. Con
+  algún tramo, aunque sume 0, se ve la duración. La frase lleva sus tokens, `clock-widget.not-started-*`: `font-size.4`
+  (24px, dos peldaños por debajo de la cifra), el peso del cuerpo, el interlineado `snug` y la tinta de la
+  superficie (con su par oscuro). Sin `role="timer"` ni la etiqueta «Trabajado hoy»: no cuenta nada. Clave nueva en el
+  catálogo (opcional para las apps, como toda clave nueva); en nativo, `ClockWidgetMessages.notStarted` con su
+  castellano por defecto, así que un catálogo escrito con argumentos con nombre sigue compilando.
+- **`ClockWidget` — `elapsedLabelHidden`** (React, SwiftUI y Compose; por defecto `false`): quita «Trabajado hoy» de la
+  vista sin quitárselo al lector de pantalla (`VisuallyHidden` en la web; la etiqueta de accesibilidad de la cifra en
+  nativo).
+- **`ClockWidget` — `blockActions`** (React, SwiftUI y Compose; por defecto `false`): el botón de fichar a todo el ancho
+  (`Button block`), como las acciones en bloque de `Form`.
+
+Stories nuevas de `ClockWidget` («Sin etiqueta de la cifra», «Botón a todo el ancho» y un test de la etiqueta oculta),
+tests, documentación del componente y tabla de Internacionalización al día; la story «Sin fichar» cambia (ya no dice
+«0 min»), y con ella sus capturas y sus parejas nativas.
+
 ## [56.4.0] — 2026-12-04
 
 ### Añadido

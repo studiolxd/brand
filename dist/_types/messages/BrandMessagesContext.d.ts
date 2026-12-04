@@ -317,6 +317,7 @@ export declare const BrandMessagesContext: import("react").Context<{
         clockOut?: string | undefined;
         pending?: string | undefined;
         elapsed?: string | undefined;
+        notStarted?: string | undefined;
         entries?: string | undefined;
         in?: string | undefined;
         out?: string | undefined;

@@ -25,6 +25,11 @@ export interface ClockWidgetMessages {
     pending: string;
     /** Etiqueta de la cifra grande: el tiempo trabajado hoy. */
     elapsed: string;
+    /**
+     * Lo que ocupa el sitio de la cifra cuando hoy no hay ningún tramo: en vez
+     * de «0 min», una frase («No has fichado aún»).
+     */
+    notStarted: string;
     /** Nombre accesible de la tabla de tramos. */
     entries: string;
     /** Encabezado de la columna de entrada. */
@@ -80,6 +85,18 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
     headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
     /** Enseña la tabla de tramos del día. Default `true`. */
     showEntries?: boolean;
+    /**
+     * Oculta a la vista la etiqueta de la cifra («Trabajado hoy») sin quitársela
+     * al lector de pantalla, que la sigue leyendo junto a la cifra. Para una
+     * pantalla cuyo título ya dice qué mide la cifra. Default `false`.
+     */
+    elapsedLabelHidden?: boolean;
+    /**
+     * El botón de fichar a todo el ancho del widget (`Button block`), como las
+     * acciones en bloque de `Form`. Para el widget que es la pantalla entera en
+     * un móvil. Default `false`: el botón mide su texto.
+     */
+    blockActions?: boolean;
     /** El pie del widget: el enlace al histórico de fichajes, por ejemplo. */
     footer?: ReactNode;
     /**
@@ -96,6 +113,11 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
     pendingLabel?: string;
     /** Etiqueta de la cifra grande. Sin ella, sale de `clockWidget.elapsed`. */
     elapsedLabel?: string;
+    /**
+     * Lo que se pinta en el sitio de la cifra cuando hoy no hay ningún tramo.
+     * Sin él, sale de `clockWidget.notStarted`.
+     */
+    notStartedLabel?: string;
     /** Texto del estado del día. Sin él, sale del espacio según `dayState`. */
     dayStateLabel?: ReactNode;
     /** Cómo se escribe una duración. Sin ella, sale de `clockWidget.durationValue`. */
