@@ -85,6 +85,18 @@ final class ButtonSnapshotTests: XCTestCase {
             width: 340, height: 120, named: "dynamic-type-xxxl", dynamicType: .accessibility3
         )
     }
+
+    /// Un botón `block` en el ancho de un iPhone SE (375 pt menos los 16 pt de margen de cada lado) con las tallas de
+    /// accesibilidad: la etiqueta pasa a dos líneas, centrada, y el botón crece en alto; no se trunca («Iniciar sesi…»).
+    func testDynamicTypeAccessibilityWrapsBlockLabel() {
+        for size in [DynamicTypeSize.accessibility1, .accessibility5] {
+            assertBrandSnapshots(
+                BrandButton("Iniciar sesión", size: .lg, block: true) {},
+                width: 375, height: 240, named: "dynamic-type-wrap-\(size == .accessibility1 ? "ax1" : "ax5")",
+                dynamicType: size, padding: 16
+            )
+        }
+    }
 }
 
 @MainActor

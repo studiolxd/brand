@@ -89,6 +89,7 @@ private struct BrandButtonBody: View {
     @Environment(\.brandControlSize) private var inheritedSize
     @Environment(\.brandStretchButtons) private var stretchButtons
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var isHovering = false
     @ScaledMetric(relativeTo: .body) private var heightScale: CGFloat = 1
 
@@ -98,6 +99,10 @@ private struct BrandButtonBody: View {
     private var isText: Bool { style.variant == .text }
     /// A ancho completo si lo pide `block` o si la ranura de acciones que lo contiene va apilada (`brandStretchButtons`).
     private var block: Bool { style.block || (stretchButtons && !style.iconOnly) }
+    /// Con las tallas de accesibilidad del tipo dinámico la etiqueta pasa a varias líneas, centrada, y el botón crece en
+    /// alto, en vez de truncarse («Iniciar sesi…»): las HIG piden que el texto no se corte con tipo dinámico. Por debajo
+    /// de esas tallas va en una línea, como el `white-space: nowrap` de la web.
+    private var wrapsLabel: Bool { dynamicTypeSize.isAccessibilitySize && !style.iconOnly }
 
     // MARK: Medidas (tokens)
 
@@ -243,6 +248,18 @@ private struct BrandButtonBody: View {
         }
     }
 
+    /// El margen vertical que ya tiene una etiqueta de una línea centrada en el alto del control —(alto − caja de
+    /// línea) / 2, escalado como los dos—, para que una etiqueta de varias líneas guarde el mismo aire arriba y abajo.
+    /// Se redondea hacia abajo al píxel: con una sola línea la etiqueta y su margen nunca superan el alto mínimo, que
+    /// sigue mandando.
+    private func wrappedInset(scale displayScale: CGFloat) -> CGFloat {
+        guard wrapsLabel, !isText else { return 0 }
+        let inset = max(0, (height - fontSize * lineHeight) / 2 * heightScale)
+        return (inset * displayScale).rounded(.down) / displayScale
+    }
+
+    @Environment(\.displayScale) private var displayScale
+
     // MARK: Vista
 
     var body: some View {
@@ -257,10 +274,12 @@ private struct BrandButtonBody: View {
                 ? BrandTextUnderline(width: colors.underline, offset: T.textUnderlineOffset, color: colors.foreground)
                 : nil))
             .brandLinedFont(size: fontSize, weight: fontWeight, lineHeight: lineHeight)
-            .lineLimit(1)
-            .fixedSize(horizontal: !block && !style.iconOnly, vertical: false)
+            .lineLimit(wrapsLabel ? nil : 1)
+            .multilineTextAlignment(wrapsLabel ? .center : .leading)
+            .fixedSize(horizontal: !wrapsLabel && !block && !style.iconOnly, vertical: wrapsLabel)
             .foregroundStyle(colors.foreground)
             .padding(.horizontal, paddingInline)
+            .padding(.vertical, wrappedInset(scale: displayScale))
             .frame(width: style.iconOnly ? scaledHeight : nil)
             .frame(minHeight: isText ? nil : scaledHeight)
             .frame(maxWidth: block ? .infinity : nil)

@@ -19,22 +19,27 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import kotlin.math.floor
 import com.studiolxd.brand.icon.BrandIcon
 import com.studiolxd.brand.icon.BrandIconName
 import com.studiolxd.brand.icon.BrandIconSize
@@ -288,7 +293,17 @@ internal fun BrandButtonImpl(
 
     val shape: Shape = if (cornerRadius > 0.dp) RoundedCornerShape(cornerRadius) else RectangleShape
     val underlineOffset = T.textUnderlineOffset
+    val density = LocalDensity.current
+    val wraps = !iconOnly && density.fontScale >= ACCESSIBILITY_FONT_SCALE
     val textStyle = brandBaseTextStyle(fontSize, fontWeight, T.lineHeight, color = foreground)
+        .let { if (wraps) it.copy(textAlign = TextAlign.Center) else it }
+    // Con la escala de fuente grande la etiqueta puede pasar a varias líneas (ver `BrandButton(text, …)`): este es el
+    // margen vertical que ya tiene una de una línea centrada en el alto del control —(alto − caja de línea) / 2—, para
+    // que una de varias guarde el mismo aire arriba y abajo. Se redondea hacia abajo al píxel: con una sola línea la
+    // etiqueta y su margen nunca superan el alto mínimo, que sigue mandando.
+    val wrapInset = if (!wraps || isText) 0.dp else with(density) {
+        floor(((height.toPx() - (fontSize * T.lineHeight).toPx()) / 2).coerceAtLeast(0f)).toDp()
+    }
 
     Box(
         modifier = modifier
@@ -305,7 +320,7 @@ internal fun BrandButtonImpl(
                 onClick = onClick,
             )
             .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier)
-            .padding(start = paddingInline, end = paddingInline, bottom = if (isText) underlineOffset else 0.dp),
+            .padding(start = paddingInline, end = paddingInline, top = wrapInset, bottom = if (isText) underlineOffset else wrapInset),
         contentAlignment = Alignment.Center,
     ) {
         // El subrayado de `text` es el de la web (D64): `text-decoration`, que se pinta bajo el texto y no bajo el
@@ -314,15 +329,28 @@ internal fun BrandButtonImpl(
         val underline = if (isText && target.underline > 0.dp) BrandTextUnderline(target.underline, underlineOffset, foreground) else null
         ProvideBrandContent(foreground, textStyle) {
             ProvideBrandTextUnderline(underline) {
-                Row(
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.wrapContentSize(),
-                ) { content() }
+                CompositionLocalProvider(LocalBrandButtonWraps provides wraps) {
+                    Row(
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.wrapContentSize(),
+                    ) { content() }
+                }
             }
         }
     }
 }
+
+/**
+ * Desde qué escala de fuente del sistema la etiqueta de un botón puede pasar a varias líneas: el equivalente de las tallas
+ * de accesibilidad del tipo dinámico de iOS (`DynamicTypeSize.isAccessibilitySize`), que Android no tiene como categoría.
+ * 1,3 es la talla «máxima» de los ajustes de Android anteriores a la 14, y desde ahí empiezan las escalas grandes de
+ * accesibilidad de Android 14 (hasta 2). No es un valor de diseño sino un umbral de plataforma, como el `isAccessibilitySize` de Swift.
+ */
+internal const val ACCESSIBILITY_FONT_SCALE = 1.3f
+
+/** Si la etiqueta del botón que la contiene puede pasar a varias líneas (escala de fuente de accesibilidad). */
+internal val LocalBrandButtonWraps = staticCompositionLocalOf { false }
 
 /**
  * Un botón con texto: `BrandButton("Guardar", onClick = { … })`. [icon], si lo hay, va delante del texto (`size = Text`,
@@ -357,7 +385,14 @@ fun BrandButton(
             BrandIcon(icon, size = BrandIconSize.Text)
             Spacer(Modifier.width(BrandSpacing.s2))
         }
-        BrandBasicText(text, style = LocalBrandTextStyle.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Con la escala de fuente de accesibilidad la etiqueta pasa a varias líneas, centrada, y el botón crece en alto,
+        // en vez de cortarse en «Iniciar…»: truncarla es un fallo de accesibilidad que la app no puede arreglar desde
+        // fuera. Por debajo va en una línea, como el `white-space: nowrap` de la web.
+        if (LocalBrandButtonWraps.current) {
+            BrandBasicText(text, style = LocalBrandTextStyle.current)
+        } else {
+            BrandBasicText(text, style = LocalBrandTextStyle.current, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
