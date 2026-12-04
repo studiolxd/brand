@@ -71,7 +71,7 @@ class R7LogicTest {
 
     @Test
     fun logoKeepsTheReactDrawing() {
-        assertEquals(listOf("sm", "md", "lg", "xl", "2xl"), LogoSize.entries.map { it.value })
+        assertEquals(listOf("sm", "md", "lg", "xl", "2xl", "3xl"), LogoSize.entries.map { it.value })
         assertEquals(9, BrandLogoData.paths.size)
         assertEquals(925.5f, BrandLogoData.WIDTH)
         assertEquals(265.5f, BrandLogoData.HEIGHT)

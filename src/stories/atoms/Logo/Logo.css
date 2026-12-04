@@ -11,3 +11,4 @@
 .logo.logo--lg { block-size: var(--logo-height-lg); }
 .logo.logo--xl { block-size: var(--logo-height-xl); }
 .logo.logo--2xl { block-size: var(--logo-height-2xl); }
+.logo.logo--3xl { block-size: var(--logo-height-3xl); }

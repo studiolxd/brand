@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// `Logo` `size`: el alto del logotipo. Las tallas de componente y, para la cabecera del sitio, `xl` y `2xl`. El ancho
-/// sale de la proporción. `2xl` no es un identificador de Swift: el caso se llama `xl2` y su `rawValue` es `"2xl"`.
+/// `Logo` `size`: el alto del logotipo. Las tallas de componente; para la cabecera del sitio, `xl` y `2xl`; y `3xl`, el
+/// logotipo protagonista de la pantalla de entrada de una app. El ancho sale de la proporción. `2xl` y `3xl` no son
+/// identificadores de Swift: los casos se llaman `xl2` y `xl3`, con `rawValue` `"2xl"` y `"3xl"`.
 public enum LogoSize: String, CaseIterable, Sendable {
     case sm, md, lg, xl
     case xl2 = "2xl"
+    case xl3 = "3xl"
 
     /// El alto, del token `logo.height-<talla>`.
     var height: CGFloat {
@@ -14,6 +16,7 @@ public enum LogoSize: String, CaseIterable, Sendable {
         case .lg: BrandLogoTokens.heightLg
         case .xl: BrandLogoTokens.heightXl
         case .xl2: BrandLogoTokens.height2xl
+        case .xl3: BrandLogoTokens.height3xl
         }
     }
 }
@@ -35,6 +38,7 @@ struct BrandLogoShape: Shape {
 /// ```swift
 /// BrandLogo()                       // md: 40 pt de alto
 /// BrandLogo(size: .xl2)             // la cabecera del sitio
+/// BrandLogo(size: .xl3)             // el protagonista de la pantalla de entrada de una app
 /// BrandLogo(accessibilityLabel: "Studio LXD")   // cuando el logotipo es lo único que nombra la pantalla
 /// ```
 ///

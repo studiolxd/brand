@@ -101,7 +101,7 @@ private enum ReadmeExamples {
             }
             BrandClockWidget(entries: [], dayState: .vacation)
             BrandClockWidget(entries: today, messages: catalan)
-            BrandLogo(size: .xl2, accessibilityLabel: "Studio LXD")
+            BrandLogo(size: .xl3, accessibilityLabel: "Studio LXD")
             BrandLink("Aviso legal", destination: URL(string: "https://studiolxd.com/legal")!, tone: .ink)
             BrandLink("studiolxd.com", destination: URL(string: "https://studiolxd.com")!, external: true)
             Button("Deshacer") { save() }.buttonStyle(.brandLink())

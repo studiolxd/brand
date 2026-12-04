@@ -10,7 +10,7 @@ const meta: Meta<typeof Logo> = {
   argTypes: {
     size: {
       control: { type: 'select' },
-      options: ['sm', 'md', 'lg', 'xl', '2xl'],
+      options: ['sm', 'md', 'lg', 'xl', '2xl', '3xl'],
       description: 'Alto del logotipo: una talla de componente.',
     },
     className: { table: { disable: true } },
@@ -38,7 +38,7 @@ function colorDeToken(token: string, contexto: Element): string {
 /** Talla `md`, la de una cabecera. */
 export const PorDefecto: Story = {};
 
-/** Las cinco tallas, alineadas por la base. */
+/** Las seis tallas, alineadas por la base. */
 export const Tallas: Story = {
   render: () => (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 'var(--spacing-6)', flexWrap: 'wrap' }}>
@@ -47,6 +47,7 @@ export const Tallas: Story = {
       <Logo size="lg" />
       <Logo size="xl" />
       <Logo size="2xl" />
+      <Logo size="3xl" />
     </div>
   ),
 };
@@ -57,12 +58,17 @@ export const Talla: Story = {
   render: () => (
     <>
       <Logo size="sm" data-testid="sm" />
+      <Logo size="3xl" />
       <Container surface="dark" data-testid="oscura"><Logo /></Container>
     </>
   ),
   play: async ({ canvasElement }) => {
     const sm = canvasElement.querySelector('.logo--sm')!;
     await expect(Math.round(sm.getBoundingClientRect().height)).toBe(32);
+    // `3xl` es `2xl` × 4/3 = 64 × 16/9 ≈ 113,78px, y el ancho sigue la proporción del trazado (925,5 × 265,5).
+    const xl3 = canvasElement.querySelector('.logo--3xl')!.getBoundingClientRect();
+    await expect(xl3.height).toBeCloseTo((64 * 16) / 9, 1);
+    await expect(xl3.width).toBeCloseTo(((64 * 16) / 9) * (925.5 / 265.5), 0);
     const banda = canvasElement.querySelector('[data-testid="oscura"]')!;
     const oscuro = banda.querySelector('.logo')!;
     // La sonda va en la banda, no en el `<svg>`: dentro de SVG un `<span>` no

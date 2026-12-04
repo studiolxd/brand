@@ -377,7 +377,7 @@ BrandClockWidget(entries: today, date: "jueves, 19 de septiembre",          // `
 }
 BrandClockWidget(entries: [], dayState: .vacation)                            // días en los que no se ficha
 BrandClockWidget(entries: today, messages: catalan)                           // `ClockWidgetMessages`: el catálogo (`.es` por defecto)
-BrandLogo(size: .xl2, accessibilityLabel: "Studio LXD")                       // decorativo sin la etiqueta
+BrandLogo(size: .xl3, accessibilityLabel: "Studio LXD")                       // la pantalla de entrada; decorativo sin la etiqueta
 BrandLink("Aviso legal", destination: legalURL, tone: .ink)                   // abre con el `openURL` del entorno
 BrandLink("studiolxd.com", destination: site, external: true)                 // siempre fuera de la app
 Button("Deshacer") { undo() }.buttonStyle(.brandLink())                       // la cara de enlace sobre un `Button` propio
@@ -544,7 +544,7 @@ BrandClockWidget(
     pending = saving, error = failure,
     footer = { BrandLink("Ver historial", onClick = { openHistory() }, icon = BrandIconName.Arrow, iconPosition = LinkIconPosition.End) },
 )
-BrandLogo(size = LogoSize.Xl2, contentDescription = "Studio LXD")             // decorativo sin la descripción
+BrandLogo(size = LogoSize.Xl3, contentDescription = "Studio LXD")             // la pantalla de entrada; decorativo sin la descripción
 BrandLink("Aviso legal", href = legalUrl, tone = LinkTone.Ink)                // abre con el `LocalUriHandler`
 BrandLink("studiolxd.com", href = "https://studiolxd.com", external = true)  // siempre fuera de la app
 ```

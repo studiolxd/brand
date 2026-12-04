@@ -71,13 +71,13 @@ class R7SnapshotTest {
     fun clockWidgetPendingLikeStory() = paparazzi.brandComparison("fichando", 480, 408) { Story { PreviewClockWidget(PreviewClockOpen, pending = true) } }
 
     @Test
-    fun logoVariants() = paparazzi.brandComparison("logo", 420, 420) { LogoPreviewContent() }
+    fun logoVariants() = paparazzi.brandComparison("logo", 420, 600) { LogoPreviewContent() }
 
     @Test
     fun logoDefaultLikeStory() = paparazzi.brandComparison("logo-por-defecto", 480, 72) { BrandLogo() }
 
     @Test
-    fun logoSizesLikeStory() = paparazzi.brandComparison("logo-tallas", 480, 285) {
+    fun logoSizesLikeStory() = paparazzi.brandComparison("logo-tallas", 480, 431) {
         Column(verticalArrangement = Arrangement.spacedBy(BrandSpacing.s6)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(BrandSpacing.s6)) {
                 BrandLogo(size = LogoSize.Sm); BrandLogo(size = LogoSize.Md)
@@ -86,6 +86,7 @@ class R7SnapshotTest {
                 BrandLogo(size = LogoSize.Lg); BrandLogo(size = LogoSize.Xl)
             }
             BrandLogo(size = LogoSize.Xl2)
+            BrandLogo(size = LogoSize.Xl3)
         }
     }
 

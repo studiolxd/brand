@@ -14,10 +14,10 @@ internal fun LogoPreviewContent() {
     }
 }
 
-@Preview(name = "Logo — claro", showBackground = true, widthDp = 420, heightDp = 420)
+@Preview(name = "Logo — claro", showBackground = true, widthDp = 420, heightDp = 600)
 @Composable
 internal fun LogoPreviewLight() = BrandPreviewSurface(dark = false) { LogoPreviewContent() }
 
-@Preview(name = "Logo — oscuro", showBackground = true, widthDp = 420, heightDp = 420)
+@Preview(name = "Logo — oscuro", showBackground = true, widthDp = 420, heightDp = 600)
 @Composable
 internal fun LogoPreviewDark() = BrandPreviewSurface(dark = true) { LogoPreviewContent() }

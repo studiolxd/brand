@@ -2177,6 +2177,8 @@ object BrandLogoTokens {
     val heightXl: Dp = 64.dp
     /** Token `logo.height-2xl` — Alto de marca mayor: la cabecera del sitio por defecto. Sigue la progresión de la escala —el mismo salto que hay de lg a xl (4/3)— sobre la talla xl: 85,33px */
     val height2xl: Dp = 85.3333.dp
+    /** Token `logo.height-3xl` — Alto de marca protagonista: el logotipo que preside la pantalla de entrada de una app móvil. Sigue la progresión de la escala —el mismo salto que hay de lg a xl y de xl a 2xl (4/3)— sobre la talla 2xl: 113,78px */
+    val height3xl: Dp = 113.7778.dp
     /** Token `logo.color` — Color del trazado sobre superficie clara */
     val color: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
 }

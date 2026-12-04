@@ -2168,6 +2168,8 @@ public enum BrandLogoTokens {
     public static let heightXl: CGFloat = 64
     /// Token `logo.height-2xl` — Alto de marca mayor: la cabecera del sitio por defecto. Sigue la progresión de la escala —el mismo salto que hay de lg a xl (4/3)— sobre la talla xl: 85,33px
     public static let height2xl: CGFloat = 85.3333
+    /// Token `logo.height-3xl` — Alto de marca protagonista: el logotipo que preside la pantalla de entrada de una app móvil. Sigue la progresión de la escala —el mismo salto que hay de lg a xl y de xl a 2xl (4/3)— sobre la talla 2xl: 113,78px
+    public static let height3xl: CGFloat = 113.7778
     /// Token `logo.color` — Color del trazado sobre superficie clara
     public static let color: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
 }

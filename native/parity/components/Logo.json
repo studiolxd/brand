@@ -12,7 +12,7 @@
   "props": {
     "size": {
       "type": "union",
-      "values": ["sm", "md", "lg", "xl", "2xl"],
+      "values": ["sm", "md", "lg", "xl", "2xl", "3xl"],
       "default": "md"
     }
   },
@@ -20,7 +20,7 @@
     { "prop": "className", "reason": "Las clases CSS no existen en nativo; la personalización va por los tokens." }
   ],
   "differences": [
-    "`2xl` no es un identificador válido en Swift ni en Kotlin: el caso se llama `xl2` (Swift) y `Xl2` (Kotlin), con `\"2xl\"` de valor, como pide la regla de paridad.",
+    "`2xl` y `3xl` no son identificadores válidos en Swift ni en Kotlin: los casos se llaman `xl2`/`xl3` (Swift) y `Xl2`/`Xl3` (Kotlin), con `\"2xl\"`/`\"3xl\"` de valor, como pide la regla de paridad.",
     "El dibujo son los mismos trazados de `logoAssets.ts` (`pnpm build:native-icons` genera `BrandLogoData`), rellenos con `logo.color`; no hay PNG ni SVG en recursos.",
     "Decorativo por defecto, como el `aria-hidden` de React. Nativo añade `accessibilityLabel` (Swift) / `contentDescription` (Kotlin) para cuando el logotipo es lo único que nombra la pantalla (el acceso de una app), donde en la web lo nombra el enlace que lo envuelve.",
     "El alto no crece con el tipo dinámico ni con la escala de fuente: es una talla de componente (`logo.height-*`), igual que en la web."

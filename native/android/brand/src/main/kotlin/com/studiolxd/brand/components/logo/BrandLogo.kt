@@ -16,13 +16,17 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Dp
 import com.studiolxd.brand.tokens.BrandLogoTokens as T
 
-/** `Logo` `size`: el alto del logotipo. `2xl` no es un identificador de Kotlin: el caso es `Xl2`, con `value = "2xl"`. */
+/**
+ * `Logo` `size`: el alto del logotipo. `3xl` es el protagonista de la pantalla de entrada de una app. `2xl` y `3xl` no
+ * son identificadores de Kotlin: los casos son `Xl2` y `Xl3`, con `value = "2xl"` y `"3xl"`.
+ */
 enum class LogoSize(val value: String) {
     Sm("sm"),
     Md("md"),
     Lg("lg"),
     Xl("xl"),
     Xl2("2xl"),
+    Xl3("3xl"),
     ;
 
     /** El alto, del token `logo.height-<talla>`. */
@@ -33,6 +37,7 @@ enum class LogoSize(val value: String) {
             Lg -> T.heightLg
             Xl -> T.heightXl
             Xl2 -> T.height2xl
+            Xl3 -> T.height3xl
         }
 }
 
@@ -48,6 +53,7 @@ internal fun brandLogoPath(): Path = Path().apply {
  * ```kotlin
  * BrandLogo()                                   // Md: 40 dp de alto
  * BrandLogo(size = LogoSize.Xl2)                // la cabecera del sitio
+ * BrandLogo(size = LogoSize.Xl3)                // el protagonista de la pantalla de entrada de una app
  * BrandLogo(contentDescription = "Studio LXD")  // cuando el logotipo es lo único que nombra la pantalla
  * ```
  *
