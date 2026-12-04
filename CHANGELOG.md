@@ -7,6 +7,28 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.4.0] — 2026-12-04
+
+### Añadido
+
+- **`Logo` — talla `3xl`** (React, SwiftUI y Compose). Token `logo.height-3xl` = `logo.height-2xl` × 4/3 (113,78px;
+  113,78 pt en iOS y dp en Android), el mismo peldaño de la escala de marca que hay de `lg` a `xl` y de `xl` a `2xl`. Es
+  el logotipo protagonista de la pantalla de entrada de una app móvil, la que solo lleva el logotipo y el botón para
+  entrar. React: `<Logo size="3xl" />` (`.logo--3xl`). Swift: `BrandLogo(size: .xl3)` (`LogoSize.xl3`, `rawValue`
+  `"3xl"`). Kotlin: `BrandLogo(size = LogoSize.Xl3)` (`value = "3xl"`). La escala de marca se cierra ahora en `3xl`.
+  Ficha de paridad, story, test, capturas (iOS, macOS y Paparazzi) y parejas con Storybook al día.
+
+### Corregido
+
+- **`BrandButton` (SwiftUI y Compose) ya no trunca la etiqueta con el texto de accesibilidad.** Fijaba la etiqueta a
+  una línea, así que en un iPhone SE con una talla de accesibilidad un botón `block` se quedaba en «Iniciar sesi…», y en
+  la más grande en «Iniciar…», sin que la app pudiera arreglarlo. Ahora, con las tallas de accesibilidad del tipo
+  dinámico (iOS) o desde la escala de fuente 1,3 (Android, `ACCESSIBILITY_FONT_SCALE`), la etiqueta pasa a varias
+  líneas, centrada, y el botón crece en alto, con el mismo aire vertical que tiene una etiqueta de una línea. Por debajo
+  de esas tallas no cambia nada: una línea, como el `white-space: nowrap` de la web. La diferencia queda en la ficha de
+  paridad. Capturas nuevas con tipo dinámico AX1 y AX5 en el ancho de un iPhone SE, y con escala de fuente 1,3 y 2 en
+  Android; la de AX3 existente se regraba (la etiqueta desbordaba su lienzo y ahora parte en dos líneas).
+
 ## [56.3.0] — 2026-12-03
 
 ### Añadido

@@ -1,6 +1,6 @@
 import './Logo.css';
-/** Alto del logotipo: las tallas de componente y, para la cabecera del sitio, `xl` (64px, la talla ilustrativa de la escala de iconos) y `2xl` (85px, un peldaño más por el mismo salto de la escala). El ancho sale de la proporción. */
-export type LogoSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+/** Alto del logotipo: las tallas de componente y, para la cabecera del sitio, `xl` (64px, la talla ilustrativa de la escala de iconos) `2xl` (85px, un peldaño más por el mismo salto de la escala) y, para el logotipo protagonista de la pantalla de entrada de una app móvil, `3xl` (114px, otro peldaño igual). El ancho sale de la proporción. */
+export type LogoSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 export interface LogoProps {
     /** Talla. `md` (40px de alto) por defecto: la de una cabecera. */
     size?: LogoSize;

@@ -1122,6 +1122,7 @@ var e = {
 	"--logo-height-lg": "3rem",
 	"--logo-height-xl": "64px",
 	"--logo-height-2xl": "calc(64px * 4 / 3)",
+	"--logo-height-3xl": "calc(calc(64px * 4 / 3) * 4 / 3)",
 	"--logo-color": "#111e30",
 	"--logomark-size-sm": "2rem",
 	"--logomark-size-md": "2.5rem",
