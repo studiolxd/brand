@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -36,10 +37,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import kotlin.math.floor
 import com.studiolxd.brand.icon.BrandIcon
 import com.studiolxd.brand.icon.BrandIconName
 import com.studiolxd.brand.icon.BrandIconSize
@@ -297,13 +298,6 @@ internal fun BrandButtonImpl(
     val wraps = !iconOnly && density.fontScale >= ACCESSIBILITY_FONT_SCALE
     val textStyle = brandBaseTextStyle(fontSize, fontWeight, T.lineHeight, color = foreground)
         .let { if (wraps) it.copy(textAlign = TextAlign.Center) else it }
-    // Con la escala de fuente grande la etiqueta puede pasar a varias líneas (ver `BrandButton(text, …)`): este es el
-    // margen vertical que ya tiene una de una línea centrada en el alto del control —(alto − caja de línea) / 2—, para
-    // que una de varias guarde el mismo aire arriba y abajo. Se redondea hacia abajo al píxel: con una sola línea la
-    // etiqueta y su margen nunca superan el alto mínimo, que sigue mandando.
-    val wrapInset = if (!wraps || isText) 0.dp else with(density) {
-        floor(((height.toPx() - (fontSize * T.lineHeight).toPx()) / 2).coerceAtLeast(0f)).toDp()
-    }
 
     Box(
         modifier = modifier
@@ -320,7 +314,7 @@ internal fun BrandButtonImpl(
                 onClick = onClick,
             )
             .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier)
-            .padding(start = paddingInline, end = paddingInline, top = wrapInset, bottom = if (isText) underlineOffset else wrapInset),
+            .padding(start = paddingInline, end = paddingInline, bottom = if (isText) underlineOffset else 0.dp),
         contentAlignment = Alignment.Center,
     ) {
         // El subrayado de `text` es el de la web (D64): `text-decoration`, que se pinta bajo el texto y no bajo el
@@ -333,12 +327,24 @@ internal fun BrandButtonImpl(
                     Row(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.wrapContentSize(),
+                        modifier = Modifier.wrapContentSize().then(if (wraps && !isText) Modifier.wrappedLabelAir(height) else Modifier),
                     ) { content() }
                 }
             }
         }
     }
+}
+
+/**
+ * El aire de una etiqueta de varias líneas: la que ha partido en dos o más líneas guarda arriba y abajo el mismo margen
+ * que tiene una de una línea centrada en el alto del control ([minHeight] menos su alto en una línea). Se mide, no se
+ * calcula, así que una etiqueta que cabe en una línea mide exactamente lo mismo que antes y el alto mínimo sigue mandando.
+ */
+private fun Modifier.wrappedLabelAir(minHeight: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val oneLine = measurable.maxIntrinsicHeight(Constraints.Infinity)
+    val air = if (placeable.height > oneLine) (minHeight.roundToPx() - oneLine).coerceAtLeast(0) else 0
+    layout(placeable.width, placeable.height + air) { placeable.place(0, air / 2) }
 }
 
 /**

@@ -248,18 +248,6 @@ private struct BrandButtonBody: View {
         }
     }
 
-    /// El margen vertical que ya tiene una etiqueta de una línea centrada en el alto del control —(alto − caja de
-    /// línea) / 2, escalado como los dos—, para que una etiqueta de varias líneas guarde el mismo aire arriba y abajo.
-    /// Se redondea hacia abajo al píxel: con una sola línea la etiqueta y su margen nunca superan el alto mínimo, que
-    /// sigue mandando.
-    private func wrappedInset(scale displayScale: CGFloat) -> CGFloat {
-        guard wrapsLabel, !isText else { return 0 }
-        let inset = max(0, (height - fontSize * lineHeight) / 2 * heightScale)
-        return (inset * displayScale).rounded(.down) / displayScale
-    }
-
-    @Environment(\.displayScale) private var displayScale
-
     // MARK: Vista
 
     var body: some View {
@@ -279,7 +267,7 @@ private struct BrandButtonBody: View {
             .fixedSize(horizontal: !wrapsLabel && !block && !style.iconOnly, vertical: wrapsLabel)
             .foregroundStyle(colors.foreground)
             .padding(.horizontal, paddingInline)
-            .padding(.vertical, wrappedInset(scale: displayScale))
+            .modifier(WrappedLabelAir(minHeight: wrapsLabel && !isText ? scaledHeight : nil))
             .frame(width: style.iconOnly ? scaledHeight : nil)
             .frame(minHeight: isText ? nil : scaledHeight)
             .frame(maxWidth: block ? .infinity : nil)
@@ -301,6 +289,37 @@ private struct BrandButtonBody: View {
             .animation(reduceMotion ? nil : transitionEasing.animation(duration: transitionDuration), value: configuration.isPressed)
             .animation(reduceMotion ? nil : transitionEasing.animation(duration: transitionDuration), value: isHovering)
             .animation(reduceMotion ? nil : transitionEasing.animation(duration: transitionDuration), value: isEnabled)
+    }
+}
+
+/// El aire de una etiqueta de varias líneas: la que ha partido en dos o más líneas guarda arriba y abajo el mismo margen
+/// que tiene una de una línea centrada en el alto del control (`minHeight` menos su alto en una línea). Se mide, no se
+/// calcula, así que una etiqueta que cabe en una línea mide exactamente lo mismo que antes y el alto mínimo sigue mandando.
+private struct WrappedLabelAir: ViewModifier {
+    let minHeight: CGFloat?
+
+    func body(content: Content) -> some View {
+        if let minHeight { WrappedLabelLayout(minHeight: minHeight) { content } } else { content }
+    }
+}
+
+private struct WrappedLabelLayout: Layout {
+    let minHeight: CGFloat
+
+    private func height(for proposal: ProposedViewSize, _ label: LayoutSubview) -> CGFloat {
+        let height = label.sizeThatFits(proposal).height
+        let oneLine = label.sizeThatFits(.unspecified).height
+        return height > oneLine + 0.5 ? height + max(0, minHeight - oneLine) : height
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let label = subviews.first else { return .zero }
+        return CGSize(width: label.sizeThatFits(proposal).width, height: height(for: proposal, label))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                              proposal: ProposedViewSize(width: bounds.width, height: nil))
     }
 }
 
