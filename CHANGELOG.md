@@ -30,6 +30,14 @@ para breaking changes.
   maqueta: el lector de pantalla puede saltar al fichaje por regiones, y una prueba lo encuentra con
   `getByRole('region', { name: 'Fichaje' })`.
 
+### Corregido
+
+- **La story de prueba «Test — con sitio, la tabla de siempre y la lista sin pintar» de `ClockWidget`** (entró en
+  56.7.0) no podía pasar en ningún navegador: para comprobar que una cabecera no se parte medía la caja entera del `th`
+  (37,5px, con sus 8px de padding arriba y abajo) contra una sola línea de 21px. Ahora mide la caja de contenido, sin
+  padding ni borde (20,5px); una cabecera partida en dos líneas da 41,5px y la prueba falla, como debe. **La interfaz no
+  tenía el fallo**: con sitio, las tres cabeceras van en una línea. Solo cambia el catálogo, que no viaja en el paquete.
+
 ## [56.7.0] — 2026-12-08
 
 ### Añadido

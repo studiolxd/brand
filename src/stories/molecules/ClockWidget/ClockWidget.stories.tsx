@@ -227,10 +227,19 @@ export const TextoGrande: Story = {
   decorators: [estrecho],
 };
 
-/** Las horas no se parten: cada `.clock-widget__stack-time` mide una sola línea. */
+/**
+ * El texto del elemento ocupa una sola línea. Se mide la caja de **contenido**,
+ * sin padding ni borde: una celda de la tabla (`th`) lleva 8px de padding
+ * arriba y abajo, y su caja entera (37,5px) no cabe nunca en una línea de 21px
+ * aunque el texto no se parta. En las horas apiladas
+ * (`.clock-widget__stack-time`), sin padding ni borde, las dos medidas son la
+ * misma.
+ */
 const unaLinea = (el: Element) => {
-  const { lineHeight } = getComputedStyle(el);
-  return el.getBoundingClientRect().height <= parseFloat(lineHeight) + 1;
+  const cs = getComputedStyle(el);
+  const caja = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'] as const;
+  const contenido = el.getBoundingClientRect().height - caja.reduce((suma, p) => suma + parseFloat(cs[p]), 0);
+  return contenido <= parseFloat(cs.lineHeight) + 1;
 };
 
 export const TestTextoGrande: Story = {
