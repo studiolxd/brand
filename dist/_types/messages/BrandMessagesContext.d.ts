@@ -328,6 +328,9 @@ export declare const BrandMessagesContext: import("react").Context<{
         vacation?: string | undefined;
         absence?: string | undefined;
         durationValue?: ((hours: number, minutes: number) => string) | undefined;
+        durationSpoken?: ((hours: number, minutes: number) => string) | undefined;
+        entryLabel?: ((start: string, end: string, duration: string) => string) | undefined;
+        entryRunningLabel?: ((start: string, duration: string) => string) | undefined;
     } | undefined;
     heatmap?: {
         label?: string | undefined;

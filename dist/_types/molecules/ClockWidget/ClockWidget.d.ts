@@ -75,6 +75,23 @@ export interface ClockWidgetMessages {
     absence: string;
     /** Cómo se escribe una duración a partir de sus horas y sus minutos. */
     durationValue: (hours: number, minutes: number) => string;
+    /**
+     * Cómo se **dice** una duración, para el lector de pantalla: «2 horas 30
+     * minutos», sin las abreviaturas de `durationValue` («2 h 30 min»), que un
+     * lector deletrea o lee mal.
+     */
+    durationSpoken: (hours: number, minutes: number) => string;
+    /**
+     * La lectura de un tramo cerrado, como un solo elemento: «De 08:00 a 10:30,
+     * 2 horas 30 minutos». Recibe las dos horas ya escritas y la duración ya
+     * dicha (`durationSpoken`).
+     */
+    entryLabel: (start: string, end: string, duration: string) => string;
+    /**
+     * La lectura del tramo abierto: «Desde las 10:45, en curso, 1 hora 12
+     * minutos». Recibe la hora de entrada ya escrita y la duración ya dicha.
+     */
+    entryRunningLabel: (start: string, duration: string) => string;
 }
 export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section'>, 'children' | 'onError'> {
     /** Los tramos del día, en orden. El que no tenga salida es el turno abierto. */

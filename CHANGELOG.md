@@ -7,6 +7,36 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.7.0] — 2026-12-08
+
+### Añadido
+
+- **`ClockWidget` — la tabla de tramos con texto grande** (React, SwiftUI y Compose). Con la letra grande la tabla no
+  cabía: las cabeceras se cortaban («Ent…», «Sali…», «Du…») y una hora o «en curso» se partían en dos líneas. Ahora,
+  cuando el widget se queda estrecho para su letra, los tramos dejan las columnas y se **apilan**, un bloque por tramo
+  («08:00 – 10:30» y debajo «2 h 30 min»); el total, igual, con el fondo y el borde del pie. Una hora o «en curso» no se
+  parten nunca por dentro: si la línea no cabe, baja la salida entera por el guion. Doc nueva, «Texto grande».
+  - **React:** lo decide una consulta de contenedor por el ancho del widget en `em` (`@container`, umbral
+    `clock-widget.stack-max-width`, 17em), así que también salta con zoom o en un hueco estrecho. Con la letra a su
+    tamaño ningún móvil lo alcanza: la tabla sale idéntica a la de siempre. Story nueva, «Texto grande».
+  - **SwiftUI:** lo decide `DynamicTypeSize.isAccessibilitySize` (AX1–AX5), y no `ViewThatFits`, para que la disposición
+    no cambie nunca con la letra normal ni salte mientras el reloj corre.
+  - **Compose:** lo decide la escala de fuente desde 1,3 (`ACCESSIBILITY_FONT_SCALE`, el umbral de `BrandButton`).
+  - **Tokens nuevos** `clock-widget.stack-*` (aire, letra, tinta, separador y total), que heredan los de la tabla `sm`,
+    con sus pares `surface-dark-*`, y `clock-widget.stack-max-width`.
+- **Cada tramo se lee como un único elemento**, en las dos disposiciones y con la duración dicha, no abreviada: «De 08:00
+  a 10:30, 2 horas 30 minutos»; el abierto, «Desde las 10:45, en curso, 1 hora 12 minutos»; el total, «Total, 1 hora 45
+  minutos». Tres claves nuevas en `clockWidget.*` —`durationSpoken`, `entryLabel` y `entryRunningLabel`, funciones—, en
+  castellano e inglés; en nativo, en `ClockWidgetMessages` con su castellano por defecto, así que un catálogo anterior
+  sigue compilando.
+
+### Cambiado
+
+- **`ClockWidget` (React): la tabla de tramos va con `aria-hidden`** y lo que recorre el lector de pantalla es una lista
+  (`<ul>` con el nombre de `clockWidget.entries`), con la lectura de cada tramo. Quien buscara en sus pruebas el rol
+  `table` del widget tiene que buscar ahora el rol `list`. En nativo, la lectura de cada fila pasa de «Entrada 08:02,
+  Salida 09:30, Duración 1 h 28 min» a la frase de arriba.
+
 ## [56.6.0] — 2026-12-08
 
 ### Añadido
