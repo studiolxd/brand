@@ -2082,6 +2082,30 @@ public enum BrandClockWidgetTokens {
     public static let notStartedColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
     /// Token `clock-widget.footer-margin-block-start` — Aire sobre el pie del fichaje
     public static let footerMarginBlockStart: CGFloat = 8
+    /// Token `clock-widget.stack-max-width` — Ancho del widget por debajo del cual la tabla de tramos pasa a lista apilada (un bloque por tramo). En em del widget, para que el umbral crezca con la letra: con el texto a su tamaño, el widget más estrecho de un móvil (272px a 16px) sigue en tabla; con la letra del usuario más grande o con zoom, se apila. Lo lee la consulta de contenedor de ClockWidget.css, que no admite var(); ClockWidget.css.test.ts vigila que casen. En nativo no se usa: decide el tipo dinámico (iOS) o la escala de fuente (Android) Fracción del tamaño de fuente del propio componente (em).
+    public static let stackMaxWidth: CGFloat = 17
+    /// Token `clock-widget.stack-padding-block` — Aire vertical de cada tramo de la lista apilada — el de una celda de la tabla sm
+    public static let stackPaddingBlock: CGFloat = 8
+    /// Token `clock-widget.stack-padding-inline` — Aire horizontal de cada tramo de la lista apilada — el de una celda de la tabla sm
+    public static let stackPaddingInline: CGFloat = 8
+    /// Token `clock-widget.stack-font-size` — Tamaño del texto de la lista apilada — el de la tabla sm
+    public static let stackFontSize: CGFloat = 14
+    /// Token `clock-widget.stack-line-height` — Interlineado de la lista apilada — el de la tabla
+    public static let stackLineHeight: CGFloat = 1.5
+    /// Token `clock-widget.stack-color` — Tinta de la lista apilada — la de la tabla
+    public static let stackColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `clock-widget.stack-border-width` — Grosor del separador entre tramos — el de las filas de la tabla
+    public static let stackBorderWidth: CGFloat = 1
+    /// Token `clock-widget.stack-border-color` — Color del separador entre tramos — el de las filas de la tabla
+    public static let stackBorderColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `clock-widget.stack-total-bg` — Fondo del bloque de total — el del pie de la tabla
+    public static let stackTotalBg: Color = Color(brandLight: Color(brandHex: 0xF2F2F2), dark: Color(brandHex: 0x4A4A4A))
+    /// Token `clock-widget.stack-total-border-width` — Borde superior del bloque de total — el del pie de la tabla
+    public static let stackTotalBorderWidth: CGFloat = 1
+    /// Token `clock-widget.stack-total-border-color` — Color del borde superior del bloque de total — el del pie de la tabla
+    public static let stackTotalBorderColor: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `clock-widget.stack-total-font-weight` — Peso del bloque de total — el del pie de la tabla
+    public static let stackTotalFontWeight: Int = 500
 }
 
 /// Tokens del componente `table` (`tokens/**/table.json`). Un token con par `surface-dark-*` (o que lo hereda) es un `Color` dinámico.

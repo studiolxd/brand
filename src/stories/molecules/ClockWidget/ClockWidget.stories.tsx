@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, within } from 'storybook/test';
 import { fn } from 'storybook/test';
 import { ClockWidget, type ClockEntry } from './ClockWidget';
@@ -166,6 +166,67 @@ export const EnEspera: Story = {
     timeZone: 'UTC',
     statusLabel: 'En espera',
     blockActions: true,
+  },
+};
+
+/* ── Texto grande ───────────────────────────────────────────────────────────
+   Cuando el widget se queda estrecho para su letra —el usuario la ha subido,
+   hay zoom o el hueco es angosto—, los tramos dejan la tabla y se apilan, un
+   bloque por tramo. Lo decide el ancho del widget en `em` (`@container`). */
+
+/** Estrecho: 15rem (240px), por debajo de `clock-widget.stack-max-width` (17em). */
+const estrecho: Decorator = (Story) => (
+  <div style={{ maxInlineSize: '15rem' }}>
+    <Story />
+  </div>
+);
+
+export const TextoGrande: Story = {
+  name: 'Texto grande',
+  args: { entries: ABIERTO, date: DIA, now: AHORA, timeZone: 'UTC' },
+  decorators: [estrecho],
+};
+
+/** Las horas no se parten: cada `.clock-widget__stack-time` mide una sola línea. */
+const unaLinea = (el: Element) => {
+  const { lineHeight } = getComputedStyle(el);
+  return el.getBoundingClientRect().height <= parseFloat(lineHeight) + 1;
+};
+
+export const TestTextoGrande: Story = {
+  name: 'Test — en un hueco estrecho los tramos se apilan y nada se parte',
+  tags: ['!dev'],
+  args: { entries: ABIERTO, now: AHORA, timeZone: 'UTC' },
+  decorators: [estrecho],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvasElement.querySelector('.clock-widget__table')).not.toBeVisible();
+    const visibles = [...canvasElement.querySelectorAll('.clock-widget__stack-visual')];
+    await expect(visibles).toHaveLength(3);
+    for (const v of visibles) await expect(v).toBeVisible();
+    for (const hora of canvasElement.querySelectorAll('.clock-widget__stack-time')) {
+      await expect(unaLinea(hora)).toBe(true);
+    }
+    const tramos = within(canvas.getByRole('list', { name: 'Fichajes de hoy' })).getAllByRole('listitem');
+    await expect(tramos.map((li) => li.querySelector('.visually-hidden')?.textContent)).toEqual([
+      'De 08:02 a 09:30, 1 hora 28 minutos',
+      'Desde las 09:45, en curso, 15 minutos',
+      'Total, 1 hora 43 minutos',
+    ]);
+  },
+};
+
+export const TestTablaConSitio: Story = {
+  name: 'Test — con sitio, la tabla de siempre y la lista sin pintar',
+  tags: ['!dev'],
+  args: { entries: ABIERTO, now: AHORA, timeZone: 'UTC' },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.clock-widget__table')).toBeVisible();
+    for (const v of canvasElement.querySelectorAll('.clock-widget__stack-visual')) await expect(v).not.toBeVisible();
+    // La lista no ocupa sitio: solo lleva las lecturas ocultas.
+    await expect(canvasElement.querySelector('.clock-widget__stack')!.getBoundingClientRect().height).toBe(0);
+    // Las cabeceras no se cortan: ninguna se parte en dos líneas.
+    for (const th of canvasElement.querySelectorAll('.clock-widget__table th')) await expect(unaLinea(th)).toBe(true);
   },
 };
 

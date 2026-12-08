@@ -198,6 +198,7 @@
   --clock-widget-date-font-size: var(--text-paragraph-small-font-size);
   --clock-widget-status-font-size: var(--text-paragraph-small-font-size);
   --clock-widget-elapsed-label-font-size: var(--text-paragraph-small-font-size);
+  --clock-widget-stack-line-height: var(--table-line-height);
   --color-picker-field-helper-font-size: var(--form-helper-font-size);
   --consent-banner-title-font-size: var(--text-size-3);
   --consent-banner-description-font-size: var(--text-font-size);

@@ -100,10 +100,30 @@ final class ClockWidgetSnapshotTests: XCTestCase {
         snap(view, height: ClockWidgetSnapshotHeights.waiting, named: "en-espera")
     }
 
-    /// Con el tipo dinámico más grande de accesibilidad, la cifra y la tabla crecen y nada se corta.
+    /// Con una talla de accesibilidad intermedia (AX3) los tramos ya van apilados y nada se corta.
     func testAccessibilityDynamicType() {
         assertBrandSnapshots(widget(open).frame(width: 358, alignment: .leading), width: 390, height: 1100,
                              named: "tipo-dinamico", schemes: [.light], dynamicType: .accessibility3, padding: 16)
+    }
+
+    // MARK: Texto grande
+
+    /// Un tramo cerrado y otro abierto, en un iPhone SE (375 pt) con la talla más grande (AX5): los tramos se apilan, un
+    /// bloque por tramo, y ni las horas ni «en curso» se parten por dentro. El total, igual. En claro y en oscuro.
+    func testLargestAccessibilitySizeOnIPhoneSE() {
+        let entries = [ClockEntry(id: "1", start: at(8, 0), end: at(9, 30)), ClockEntry(id: "2", start: at(9, 45))]
+        let view = BrandClockWidget(entries: entries, date: day, onClockOut: {}, now: now, timeZone: utc, blockActions: true)
+        assertBrandSnapshots(view.frame(width: 343, alignment: .leading), width: 375, height: ClockWidgetSnapshotHeights.ax5,
+                             named: "texto-grande-ax5", dynamicType: .accessibility5, padding: 16)
+    }
+
+    /// La pareja de la story `Texto grande` de React (un contenedor estrecho, 15 rem = 240 pt): el mismo contenido, con
+    /// los tramos apilados por la talla AX1 —en nativo el contenedor no decide, decide la letra—.
+    func testComparisonLargeText() {
+        let view = BrandClockWidget(entries: open, date: day, onClockIn: {}, onClockOut: {}, now: now, timeZone: utc)
+        assertBrandSnapshots(view.frame(width: 240, alignment: .leading), width: 272,
+                             height: ClockWidgetSnapshotHeights.largeText, named: "texto-grande",
+                             dynamicType: .accessibility1, padding: 16)
     }
 }
 
@@ -114,4 +134,8 @@ enum ClockWidgetSnapshotHeights {
     static let interruption: CGFloat = 356
     static let paused: CGFloat = 404
     static let waiting: CGFloat = 433
+    /// iPhone SE con AX5: el widget entero, más alto que la pantalla (667 pt), como el contenido de un `ScrollView`.
+    /// `largeText` es más alto que la story de React (433): en nativo la letra crece con la talla y en la web no.
+    static let ax5: CGFloat = 990
+    static let largeText: CGFloat = 590
 }

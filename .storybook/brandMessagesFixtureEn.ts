@@ -350,6 +350,13 @@ export const brandMessagesFixtureEn: CompleteBrandMessages = {
     absence: 'Absence',
     durationValue: (hours, minutes) =>
       hours === 0 ? `${minutes}min` : minutes === 0 ? `${hours}h` : `${hours}h ${minutes}min`,
+    durationSpoken: (hours, minutes) => {
+      const h = `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+      const m = `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+      return hours === 0 ? m : minutes === 0 ? h : `${h} ${m}`;
+    },
+    entryLabel: (start, end, duration) => `From ${start} to ${end}, ${duration}`,
+    entryRunningLabel: (start, duration) => `Since ${start}, running, ${duration}`,
   },
   heatmap: {
     label: 'Matrix',

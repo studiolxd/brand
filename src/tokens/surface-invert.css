@@ -523,6 +523,10 @@ html.dark .surface-light {
   --clock-widget-elapsed-color: var(--color-text-on-light);
   --clock-widget-elapsed-label-color: var(--color-text-muted-on-light);
   --clock-widget-not-started-color: var(--color-text-on-light);
+  --clock-widget-stack-color: var(--table-color);
+  --clock-widget-stack-border-color: var(--table-row-border-color);
+  --clock-widget-stack-total-bg: var(--table-footer-bg);
+  --clock-widget-stack-total-border-color: var(--table-footer-border-color);
   --color-picker-field-helper-color: var(--form-helper-color);
   --color-picker-trigger-bg: var(--input-bg);
   --color-picker-trigger-border-color: var(--input-border-color);

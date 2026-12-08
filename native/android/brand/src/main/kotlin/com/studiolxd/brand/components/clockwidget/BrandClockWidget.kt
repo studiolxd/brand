@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -72,8 +73,10 @@ import com.studiolxd.brand.tokens.BrandTextTokens as Text
  *   [now] lo congela. La cifra cambia sin animación: con «quitar animaciones» no hay nada que quitar.
  * - La tabla de tramos y el aviso de error son parte del widget (tokens `table.*` en talla `sm` y `alert.*` en tono
  *   `error`), como el `Table` y el `Alert` de React que el widget compone.
+ * - Desde la escala de fuente de accesibilidad (1,3) los tramos dejan la tabla y se apilan, un bloque por tramo
+ *   ([ClockWidgetEntriesArrangement]): «08:00 – 10:30» y debajo la duración, sin partir nunca una hora.
  * - TalkBack: el título es un encabezado; la cifra se lee con su etiqueta y no se anuncia a cada tic; cada tramo es una
- *   sola lectura; el error es una región viva.
+ *   sola lectura («De 08:00 a 10:30, 2 horas 30 minutos»), en la tabla y apilado; el error es una región viva.
  * - Sin ningún tramo hoy, la cifra no dice «0 min»: dice [ClockWidgetMessages.notStarted] («No has fichado aún»), que
  *   [notStartedLabel] anula. Con algún tramo, aunque sume 0, se ve la duración.
  *
@@ -200,7 +203,11 @@ fun BrandClockWidget(
             action()
 
             if (showEntries && entries.isNotEmpty()) {
-                ClockWidgetEntriesTable(entries, instant, messages, formatter, duration, duration(total))
+                val rows = ClockWidgetEntryRows.resolve(entries, instant, messages, formatter, duration)
+                when (ClockWidgetEntriesArrangement.resolve(LocalDensity.current.fontScale)) {
+                    ClockWidgetEntriesArrangement.Table -> ClockWidgetEntriesTable(rows, messages)
+                    ClockWidgetEntriesArrangement.Stack -> ClockWidgetEntriesStack(rows, messages)
+                }
             }
         } else {
             action()
@@ -292,17 +299,11 @@ private fun ClockWidgetErrorNotice(message: String) {
 
 /**
  * La tabla de tramos: el `Table size="sm"` de React con entrada, salida y duración, y una fila de total si hay más de un
- * tramo. Las columnas se reparten el ancho a partes iguales. Cada fila es una sola lectura para TalkBack.
+ * tramo. Las columnas se reparten el ancho a partes iguales. Cada fila es una sola lectura para TalkBack
+ * ([ClockWidgetEntryRows]).
  */
 @Composable
-private fun ClockWidgetEntriesTable(
-    entries: List<ClockEntry>,
-    instant: Instant,
-    messages: ClockWidgetMessages,
-    formatter: DateTimeFormatter,
-    duration: (Int) -> String,
-    total: String,
-) {
+private fun ClockWidgetEntriesTable(rows: ClockWidgetEntryRows, messages: ClockWidgetMessages) {
     val color = Table.color.current
     Column(Modifier.fillMaxWidth().semantics { contentDescription = messages.entries }) {
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() }) {
@@ -311,36 +312,68 @@ private fun ClockWidgetEntriesTable(
             HeaderCell(messages.duration, color)
         }
         Line(Table.headerBorderColor.current, Table.headerBorderWidth)
-        entries.forEachIndexed { index, entry ->
-            val start = formatter.format(entry.start)
-            val end = entry.end?.let { formatter.format(it) } ?: messages.running
-            val minutes = duration(ClockDuration.entryMinutes(entry, instant))
-            Row(
-                Modifier.fillMaxWidth().clearAndSetSemantics {
-                    contentDescription = "${messages.entryIn} $start, ${messages.entryOut} $end, ${messages.duration} $minutes"
-                },
-            ) {
-                Cell(start, color)
-                Cell(end, color)
-                Cell(minutes, color)
+        rows.rows.forEachIndexed { index, row ->
+            Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = row.accessibilityLabel }) {
+                Cell(row.start, color)
+                Cell(row.end, color)
+                Cell(row.duration, color)
             }
             // La última fila del cuerpo no lleva línea inferior.
-            if (index < entries.lastIndex) Line(Table.rowBorderColor.current, Table.borderWidth)
+            if (index < rows.rows.lastIndex) Line(Table.rowBorderColor.current, Table.borderWidth)
         }
-        if (entries.size > 1) {
+        rows.total?.let { total ->
             Line(Table.footerBorderColor.current, Table.footerBorderWidth)
             Row(
                 Modifier
                     .fillMaxWidth()
                     .background(Table.footerBg.current)
-                    .clearAndSetSemantics { contentDescription = "${messages.total}, $total" },
+                    .clearAndSetSemantics { contentDescription = total.accessibilityLabel },
             ) {
                 Cell(messages.total, color, Table.footerFontWeight, weight = 2f)
-                Cell(total, color, Table.footerFontWeight)
+                Cell(total.value, color, Table.footerFontWeight)
             }
             // Las celdas del pie conservan su línea inferior: solo la última fila del cuerpo la pierde.
             Line(Table.rowBorderColor.current, Table.borderWidth)
         }
+    }
+}
+
+/**
+ * Los tramos apilados, desde la escala de fuente de accesibilidad: un bloque por tramo, con «entrada – salida» en una
+ * línea y la duración debajo, separados con la línea de las filas de la tabla; el total, igual, con el fondo y el borde
+ * del pie. Pinta con los tokens `clock-widget.stack-*`, que heredan los de la tabla `sm`. Sin cabeceras: no hay columnas
+ * que nombrar, y TalkBack lee cada bloque entero.
+ */
+@Composable
+private fun ClockWidgetEntriesStack(rows: ClockWidgetEntryRows, messages: ClockWidgetMessages) {
+    Column(Modifier.fillMaxWidth().semantics { contentDescription = messages.entries }) {
+        rows.rows.forEachIndexed { index, row ->
+            StackBlock(
+                ClockWidgetEntryRows.span(row.start, row.end), row.duration, Table.fontWeight,
+                Modifier.clearAndSetSemantics { contentDescription = row.accessibilityLabel },
+            )
+            // Como en la tabla: el último tramo no lleva línea inferior; la cierra el borde del total (o nada).
+            if (index < rows.rows.lastIndex) Line(T.stackBorderColor.current, T.stackBorderWidth)
+        }
+        rows.total?.let { total ->
+            Line(T.stackTotalBorderColor.current, T.stackTotalBorderWidth)
+            StackBlock(
+                messages.total, total.value, T.stackTotalFontWeight,
+                Modifier
+                    .background(T.stackTotalBg.current)
+                    .clearAndSetSemantics { contentDescription = total.accessibilityLabel },
+            )
+            Line(T.stackBorderColor.current, T.stackBorderWidth)
+        }
+    }
+}
+
+@Composable
+private fun StackBlock(first: String, second: String, fontWeight: FontWeight, modifier: Modifier) {
+    val style = brandBaseTextStyle(T.stackFontSize, fontWeight, T.stackLineHeight, color = T.stackColor.current)
+    Column(modifier.fillMaxWidth().padding(vertical = T.stackPaddingBlock, horizontal = T.stackPaddingInline)) {
+        BrandBasicText(first, style = style)
+        BrandBasicText(second, style = style)
     }
 }
 

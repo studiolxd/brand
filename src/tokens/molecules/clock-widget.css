@@ -3,6 +3,7 @@
  */
 
 :root {
+  --clock-widget-stack-max-width: 17em; /** Ancho del widget por debajo del cual la tabla de tramos pasa a lista apilada (un bloque por tramo). En em del widget, para que el umbral crezca con la letra: con el texto a su tamaño, el widget más estrecho de un móvil (272px a 16px) sigue en tabla; con la letra del usuario más grande o con zoom, se apila. Lo lee la consulta de contenedor de ClockWidget.css, que no admite var(); ClockWidget.css.test.ts vigila que casen. En nativo no se usa: decide el tipo dinámico (iOS) o la escala de fuente (Android) */
   --clock-widget-font-family: var(--font-family-sans); /** Familia tipográfica del fichaje */
   --clock-widget-gap: var(--spacing-4); /** Separación entre los bloques del fichaje */
   --clock-widget-header-gap: var(--spacing-1); /** Separación entre el título y el día */
@@ -26,6 +27,17 @@
   --clock-widget-elapsed-label-color: var(--color-text-muted-on-light); /** Color de la etiqueta del tiempo transcurrido */
   --clock-widget-not-started-font-weight: var(--font-weight-default); /** Peso de «No has fichado aún» — el del cuerpo: no hay cifra que destacar */
   --clock-widget-not-started-color: var(--color-text-on-light); /** Color de «No has fichado aún» — la tinta, no la apagada: es el estado del día, no una nota */
+  --clock-widget-stack-padding-block: var(--table-sm-cell-padding-block); /** Aire vertical de cada tramo de la lista apilada — el de una celda de la tabla sm */
+  --clock-widget-stack-padding-inline: var(--table-sm-cell-padding-inline); /** Aire horizontal de cada tramo de la lista apilada — el de una celda de la tabla sm */
+  --clock-widget-stack-font-size: var(--table-sm-font-size); /** Tamaño del texto de la lista apilada — el de la tabla sm */
+  --clock-widget-stack-line-height: var(--table-line-height); /** Interlineado de la lista apilada — el de la tabla */
+  --clock-widget-stack-color: var(--table-color); /** Tinta de la lista apilada — la de la tabla */
+  --clock-widget-stack-border-width: var(--table-border-width); /** Grosor del separador entre tramos — el de las filas de la tabla */
+  --clock-widget-stack-border-color: var(--table-row-border-color); /** Color del separador entre tramos — el de las filas de la tabla */
+  --clock-widget-stack-total-bg: var(--table-footer-bg); /** Fondo del bloque de total — el del pie de la tabla */
+  --clock-widget-stack-total-border-width: var(--table-footer-border-width); /** Borde superior del bloque de total — el del pie de la tabla */
+  --clock-widget-stack-total-border-color: var(--table-footer-border-color); /** Color del borde superior del bloque de total — el del pie de la tabla */
+  --clock-widget-stack-total-font-weight: var(--table-footer-font-weight); /** Peso del bloque de total — el del pie de la tabla */
 }
 
 .surface-dark,
@@ -38,4 +50,8 @@ html.dark {
   --clock-widget-elapsed-color: var(--color-text-on-dark); /** Color del tiempo transcurrido — surface-dark */
   --clock-widget-elapsed-label-color: var(--color-text-muted-on-dark); /** Color de la etiqueta del tiempo — surface-dark */
   --clock-widget-not-started-color: var(--color-text-on-dark); /** Color de «No has fichado aún» — surface-dark */
+  --clock-widget-stack-color: var(--table-color); /** Tinta de la lista apilada — surface-dark, la de la tabla */
+  --clock-widget-stack-border-color: var(--table-row-border-color); /** Separador entre tramos — surface-dark, el de la tabla */
+  --clock-widget-stack-total-bg: var(--table-footer-bg); /** Fondo del bloque de total — surface-dark, el de la tabla */
+  --clock-widget-stack-total-border-color: var(--table-footer-border-color); /** Borde superior del bloque de total — surface-dark, el de la tabla */
 }

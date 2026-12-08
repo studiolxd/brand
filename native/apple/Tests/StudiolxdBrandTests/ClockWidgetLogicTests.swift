@@ -138,4 +138,86 @@ final class ClockWidgetLogicTests: XCTestCase {
         XCTAssertFalse(layout.showsClock)
         XCTAssertEqual(layout.action, .none, "en un día en el que no se ficha no hay botón de fichar")
     }
+
+    // MARK: Texto grande
+
+    /// Con las tallas de accesibilidad los tramos se apilan; por debajo, la tabla de siempre.
+    func testTheEntriesStackFromTheAccessibilitySizes() {
+        for size in DynamicTypeSize.allCases {
+            XCTAssertEqual(ClockWidgetEntriesArrangement.resolve(size), size.isAccessibilitySize ? .stack : .table,
+                           "\(size)")
+        }
+        XCTAssertEqual(ClockWidgetEntriesArrangement.resolve(.xxxLarge), .table)
+        XCTAssertEqual(ClockWidgetEntriesArrangement.resolve(.accessibility1), .stack)
+        XCTAssertEqual(ClockWidgetEntriesArrangement.resolve(.accessibility5), .stack)
+    }
+
+    private func rows(_ entries: [ClockEntry], now: Date, messages: ClockWidgetMessages = .es) -> ClockWidgetEntryRows {
+        let total = ClockDuration.clockedMinutes(entries, now: now)
+        return ClockWidgetEntryRows(
+            entries: entries, now: now, messages: messages,
+            formatter: ClockDuration.timeFormatter(locale: Locale(identifier: "es_ES"), timeZone: utc),
+            duration: { let (h, m) = ClockDuration.split($0); return messages.durationValue(h, m) }, total: total
+        )
+    }
+
+    /// Cada tramo es un único elemento, que se lee igual en la tabla y apilado: los mismos casos que React.
+    func testEachEntryIsReadAsOneElement() {
+        let r = rows([ClockEntry(id: "1", start: at(8, 0), end: at(9, 30)), ClockEntry(id: "2", start: at(9, 45))], now: at(10, 0))
+        XCTAssertEqual(r.rows.map(\.accessibilityLabel), [
+            "De 08:00 a 09:30, 1 hora 30 minutos",
+            "Desde las 09:45, en curso, 15 minutos",
+        ])
+        XCTAssertEqual(r.rows.map(\.end), ["09:30", "en curso"])
+        XCTAssertEqual(r.rows.map(\.duration), ["1 h 30 min", "15 min"])
+        XCTAssertEqual(r.total?.value, "1 h 45 min")
+        XCTAssertEqual(r.total?.accessibilityLabel, "Total, 1 hora 45 minutos")
+    }
+
+    func testASingleEntryHasNoTotal() {
+        XCTAssertNil(rows([ClockEntry(id: "1", start: at(8, 0), end: at(9, 30))], now: at(10, 0)).total)
+    }
+
+    func testTheArticleAgreesWithOneOClock() {
+        let r = rows([ClockEntry(id: "n", start: at(1, 0))], now: at(1, 30))
+        XCTAssertEqual(r.rows.first?.accessibilityLabel, "Desde la 01:00, en curso, 30 minutos")
+    }
+
+    func testSpokenDurationsComeFromTheCatalogue() {
+        let say = ClockWidgetMessages.es.durationSpoken
+        XCTAssertEqual(say(0, 1), "1 minuto")
+        XCTAssertEqual(say(0, 45), "45 minutos")
+        XCTAssertEqual(say(1, 0), "1 hora")
+        XCTAssertEqual(say(2, 30), "2 horas 30 minutos")
+        XCTAssertEqual(say(1, 12), "1 hora 12 minutos")
+    }
+
+    /// Un catálogo escrito antes de las claves de lectura sigue compilando y las dice en castellano; uno que las trae,
+    /// manda.
+    func testReadingKeysHaveTheirSpanishDefault() {
+        let old = ClockWidgetMessages(
+            title: "Time clock", clockIn: "Clock in", clockOut: "Clock out", pending: "Clocking…", elapsed: "Worked today",
+            entries: "Today's entries", in: "In", out: "Out", duration: "Duration", running: "running", total: "Total",
+            nonWorking: "Non-working day", vacation: "Day off", absence: "Absence",
+            durationValue: { hours, minutes in "\(hours)h \(minutes)min" }
+        )
+        XCTAssertEqual(old.entryLabel("08:00", "09:30", "1 hora"), "De 08:00 a 09:30, 1 hora")
+        var en = old
+        en.durationSpoken = { h, m in "\(h) hours \(m) minutes" }
+        en.entryLabel = { s, e, d in "From \(s) to \(e), \(d)" }
+        en.entryRunningLabel = { s, d in "Since \(s), running, \(d)" }
+        let r = rows([ClockEntry(id: "1", start: at(8, 0), end: at(9, 30)), ClockEntry(id: "2", start: at(9, 45))],
+                     now: at(10, 0), messages: en)
+        XCTAssertEqual(r.rows.map(\.accessibilityLabel), ["From 08:00 to 09:30, 1 hours 30 minutes",
+                                                          "Since 09:45, running, 0 hours 15 minutes"])
+    }
+
+    /// Una hora, o «en curso», no se parte por dentro: espacios duros dentro y el guion pegado a la entrada.
+    func testTheSpanNeverBreaksInsideATime() {
+        XCTAssertEqual(ClockWidgetEntryRows.span("08:00", "10:30"), "08:00\u{00A0}– 10:30")
+        XCTAssertEqual(ClockWidgetEntryRows.span("10:45", "en curso"), "10:45\u{00A0}– en\u{00A0}curso")
+        XCTAssertEqual(ClockWidgetEntryRows.span("08:00 AM", "10:30 AM"), "08:00\u{00A0}AM\u{00A0}– 10:30\u{00A0}AM")
+        XCTAssertEqual(ClockWidgetEntryRows.span("08:00", "10:30").filter { $0 == " " }.count, 1,
+                       "el único sitio por el que se parte la línea es después del guion")
+    }
 }

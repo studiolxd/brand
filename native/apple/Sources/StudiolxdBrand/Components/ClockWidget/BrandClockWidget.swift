@@ -21,11 +21,23 @@ public struct ClockWidgetMessages: Sendable {
     public var vacation: String
     public var absence: String
     public var durationValue: @Sendable (_ hours: Int, _ minutes: Int) -> String
+    /// Cómo se **dice** una duración, para VoiceOver: «2 horas 30 minutos», sin las abreviaturas de `durationValue`.
+    public var durationSpoken: @Sendable (_ hours: Int, _ minutes: Int) -> String
+    /// La lectura de un tramo cerrado, como un solo elemento: «De 08:00 a 10:30, 2 horas 30 minutos». Recibe las dos
+    /// horas ya escritas y la duración ya dicha (`durationSpoken`).
+    public var entryLabel: @Sendable (_ start: String, _ end: String, _ duration: String) -> String
+    /// La lectura del tramo abierto: «Desde las 10:45, en curso, 1 hora 12 minutos».
+    public var entryRunningLabel: @Sendable (_ start: String, _ duration: String) -> String
 
+    /// `durationSpoken`, `entryLabel` y `entryRunningLabel` llevan su castellano por defecto: un catálogo escrito antes
+    /// de que existieran sigue compilando y las dice en castellano, como el respaldo de React.
     public init(
         title: String, clockIn: String, clockOut: String, pending: String, elapsed: String,
         notStarted: String = ClockWidgetMessages.notStartedEs, entries: String, in: String, out: String, duration: String, running: String, total: String, nonWorking: String,
-        vacation: String, absence: String, durationValue: @escaping @Sendable (_ hours: Int, _ minutes: Int) -> String
+        vacation: String, absence: String, durationValue: @escaping @Sendable (_ hours: Int, _ minutes: Int) -> String,
+        durationSpoken: @escaping @Sendable (_ hours: Int, _ minutes: Int) -> String = ClockWidgetMessages.durationSpokenEs,
+        entryLabel: @escaping @Sendable (_ start: String, _ end: String, _ duration: String) -> String = ClockWidgetMessages.entryLabelEs,
+        entryRunningLabel: @escaping @Sendable (_ start: String, _ duration: String) -> String = ClockWidgetMessages.entryRunningLabelEs
     ) {
         self.title = title
         self.clockIn = clockIn
@@ -43,11 +55,33 @@ public struct ClockWidgetMessages: Sendable {
         self.vacation = vacation
         self.absence = absence
         self.durationValue = durationValue
+        self.durationSpoken = durationSpoken
+        self.entryLabel = entryLabel
+        self.entryRunningLabel = entryRunningLabel
     }
 
     /// El castellano de `notStarted`, su valor por defecto: un catálogo escrito antes de que existiera la clave sigue
     /// compilando y la dice en castellano, como el respaldo de React.
     public static let notStartedEs = "No has fichado aún"
+
+    /// El castellano de `durationSpoken`: «2 horas 30 minutos», «1 hora», «45 minutos».
+    public static let durationSpokenEs: @Sendable (Int, Int) -> String = { hours, minutes in
+        let h = "\(hours) \(hours == 1 ? "hora" : "horas")"
+        let m = "\(minutes) \(minutes == 1 ? "minuto" : "minutos")"
+        return hours == 0 ? m : minutes == 0 ? h : "\(h) \(m)"
+    }
+
+    /// El castellano de `entryLabel`: «De 08:00 a 10:30, 2 horas 30 minutos».
+    public static let entryLabelEs: @Sendable (String, String, String) -> String = { start, end, duration in
+        "De \(start) a \(end), \(duration)"
+    }
+
+    /// El castellano de `entryRunningLabel`: «Desde las 10:45, en curso, 1 hora 12 minutos». El artículo concuerda con la
+    /// hora: «desde la 01:00».
+    public static let entryRunningLabelEs: @Sendable (String, String) -> String = { start, duration in
+        let one = start.range(of: #"^0?1\D"#, options: .regularExpression) != nil
+        return "Desde \(one ? "la" : "las") \(start), en curso, \(duration)"
+    }
 
     /// El castellano de respaldo, el mismo que `messages/es/clockWidget.ts`.
     public static let es = ClockWidgetMessages(
@@ -96,8 +130,11 @@ public struct ClockWidgetMessages: Sendable {
 ///   tabla salen en cualquier `dayState`: una interrupción de la desconexión en un día no laborable se cuenta igual.
 /// - La tabla de tramos y el aviso de error son parte del widget: pintan con los tokens `table.*` (talla `sm`) y
 ///   `alert.*` (tono `error`), como el `Table` y el `Alert` de React que el widget compone.
+/// - Con las tallas de accesibilidad del tipo dinámico, los tramos dejan la tabla y se apilan, un bloque por tramo
+///   (`ClockWidgetEntriesArrangement`): «08:00 – 10:30» y debajo la duración, sin partir nunca una hora.
 /// - VoiceOver: el título es un encabezado del nivel `headingLevel`; la cifra se lee con su etiqueta y no se anuncia a
-///   cada tic (el `role="timer"` de la web); cada tramo es una sola lectura; el error se anuncia al aparecer.
+///   cada tic (el `role="timer"` de la web); cada tramo es una sola lectura («De 08:00 a 10:30, 2 horas 30 minutos»),
+///   en la tabla y apilado; el error se anuncia al aparecer.
 public struct BrandClockWidget<Footer: View>: View {
     private let entries: [ClockEntry]
     private let date: String?
@@ -130,6 +167,8 @@ public struct BrandClockWidget<Footer: View>: View {
 
     /// El tamaño del título con el tipo dinámico: de él sale su aire inferior (`text.heading-space-after`, en em).
     @ScaledMetric(relativeTo: .title) private var headingPoints: CGFloat = 0
+    /// Con las tallas de accesibilidad los tramos dejan la tabla y se apilan (`ClockWidgetEntriesArrangement`).
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private typealias T = BrandClockWidgetTokens
 
@@ -241,6 +280,13 @@ public struct BrandClockWidget<Footer: View>: View {
         return formatDuration?(h, m) ?? messages.durationValue(h, m)
     }
 
+    /// Los tramos, ya escritos y con su lectura: lo que comparten la tabla y la lista apilada.
+    private func entryRows(at instant: Date, total: Int) -> ClockWidgetEntryRows {
+        ClockWidgetEntryRows(entries: entries, now: instant, messages: messages,
+                             formatter: ClockDuration.timeFormatter(locale: locale, timeZone: timeZone),
+                             duration: duration, total: total)
+    }
+
     private var layout: ClockWidgetLayout {
         ClockWidgetLayout(entries: entries, dayState: dayState, messages: messages, dayStateLabel: dayStateLabel,
                           statusLabel: statusLabel, statusTone: statusTone, hasPrimaryAction: primaryAction != nil,
@@ -314,11 +360,11 @@ public struct BrandClockWidget<Footer: View>: View {
                 actionButton(layout.action)
 
                 if showEntries && !entries.isEmpty {
-                    ClockWidgetEntriesTable(
-                        entries: entries, instant: instant, messages: messages,
-                        formatter: ClockDuration.timeFormatter(locale: locale, timeZone: timeZone),
-                        duration: duration, total: duration(total)
-                    )
+                    let rows = entryRows(at: instant, total: total)
+                    switch ClockWidgetEntriesArrangement.resolve(dynamicTypeSize) {
+                    case .table: ClockWidgetEntriesTable(rows: rows, messages: messages)
+                    case .stack: ClockWidgetEntriesStack(rows: rows, messages: messages)
+                    }
                 }
             } else {
                 actionButton(layout.action)
@@ -483,15 +529,77 @@ private struct ClockWidgetErrorNotice: View {
     }
 }
 
+/// Cómo se pintan los tramos. Con las tallas de accesibilidad del tipo dinámico (de AX1 a AX5), las tres columnas no
+/// caben en un móvil —las cabeceras se cortan y una hora se parte en dos líneas— y los tramos se **apilan**, un bloque
+/// por tramo («08:00 – 10:30» y debajo «2 h 30 min»). Por debajo, la tabla de siempre.
+///
+/// Lo decide `DynamicTypeSize.isAccessibilitySize` y no `ViewThatFits`, a propósito: la disposición no cambia nunca
+/// fuera de esas tallas (con `ViewThatFits`, un hueco estrecho la cambiaría también con la letra normal), es la misma
+/// en todas las pantallas para una misma talla, y no salta mientras el reloj corre (la duración del tramo abierto
+/// crece cada minuto y podría dejar de caber a mitad de un turno). Es el mismo umbral que ya usa `BrandButton` para
+/// partir su etiqueta, y lo que React hace con su consulta de contenedor en `em`.
+enum ClockWidgetEntriesArrangement: Equatable {
+    case table, stack
+
+    static func resolve(_ size: DynamicTypeSize) -> Self { size.isAccessibilitySize ? .stack : .table }
+}
+
+/// Los tramos ya escritos —entrada, salida, duración— y la lectura de VoiceOver de cada uno, que es la misma en las dos
+/// disposiciones: cada tramo es un único elemento («De 08:00 a 10:30, 2 horas 30 minutos»; abierto, «Desde las 10:45,
+/// en curso, 1 hora 12 minutos»). Aparte de la vista para probarlo sin montar nada.
+struct ClockWidgetEntryRows: Equatable {
+    struct Row: Equatable, Identifiable {
+        let id: String
+        let start: String
+        let end: String
+        let duration: String
+        let accessibilityLabel: String
+    }
+
+    let rows: [Row]
+    /// El total escrito y su lectura; `nil` con un solo tramo (no hay nada que sumar).
+    let total: (value: String, accessibilityLabel: String)?
+
+    init(entries: [ClockEntry], now: Date, messages: ClockWidgetMessages, formatter: DateFormatter,
+         duration: (Int) -> String, total: Int) {
+        let spoken = { (minutes: Int) -> String in
+            let (h, m) = ClockDuration.split(minutes)
+            return messages.durationSpoken(h, m)
+        }
+        rows = entries.map { entry in
+            let start = formatter.string(from: entry.start)
+            let minutes = ClockDuration.entryMinutes(entry, now: now)
+            let end = entry.end.map { formatter.string(from: $0) }
+            return Row(
+                id: entry.id, start: start, end: end ?? messages.running, duration: duration(minutes),
+                accessibilityLabel: end.map { messages.entryLabel(start, $0, spoken(minutes)) }
+                    ?? messages.entryRunningLabel(start, spoken(minutes))
+            )
+        }
+        self.total = entries.count > 1 ? (duration(total), "\(messages.total), \(spoken(total))") : nil
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.rows == rhs.rows && lhs.total?.value == rhs.total?.value
+            && lhs.total?.accessibilityLabel == rhs.total?.accessibilityLabel
+    }
+
+    /// «08:00 – 10:30» sin cortes dentro de una hora: los espacios de cada hora («en curso», «08:00 AM») son duros y el
+    /// guion va pegado a la entrada con otro, así que si la línea no cabe baja la salida entera.
+    static func span(_ start: String, _ end: String) -> String {
+        "\(nonBreaking(start))\u{00A0}– \(nonBreaking(end))"
+    }
+
+    private static func nonBreaking(_ text: String) -> String {
+        text.replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+}
+
 /// La tabla de tramos: el `Table size="sm"` de React con entrada, salida y duración, y una fila de total si hay más
-/// de un tramo. Cada fila se lee como una sola cosa («Entrada 08:02, Salida 09:30, Duración 1 h 28 min»).
+/// de un tramo. Cada fila se lee como una sola cosa (`ClockWidgetEntryRows`).
 private struct ClockWidgetEntriesTable: View {
-    let entries: [ClockEntry]
-    let instant: Date
+    let rows: ClockWidgetEntryRows
     let messages: ClockWidgetMessages
-    let formatter: DateFormatter
-    let duration: (Int) -> String
-    let total: String
 
     private typealias T = BrandTableTokens
 
@@ -506,31 +614,28 @@ private struct ClockWidgetEntriesTable: View {
             .accessibilityAddTraits(.isHeader)
             line(T.headerBorderColor, T.headerBorderWidth)
 
-            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                let start = formatter.string(from: entry.start)
-                let end = entry.end.map { formatter.string(from: $0) } ?? messages.running
-                let minutes = duration(ClockDuration.entryMinutes(entry, now: instant))
+            ForEach(Array(rows.rows.enumerated()), id: \.element.id) { index, row in
                 GridRow {
-                    cell(start)
-                    cell(end)
-                    cell(minutes)
+                    cell(row.start)
+                    cell(row.end)
+                    cell(row.duration)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "\(messages.in) \(start), \(messages.out) \(end), \(messages.duration) \(minutes)"))
+                .accessibilityLabel(Text(verbatim: row.accessibilityLabel))
                 // La última fila del cuerpo no lleva línea inferior: la de arriba del pie (o nada) la cierra.
-                if index < entries.count - 1 { line(T.rowBorderColor, T.borderWidth) }
+                if index < rows.rows.count - 1 { line(T.rowBorderColor, T.borderWidth) }
             }
 
-            if entries.count > 1 {
+            if let total = rows.total {
                 line(T.footerBorderColor, T.footerBorderWidth)
                 GridRow {
                     cell(messages.total, weight: T.footerFontWeight)
                         .gridCellColumns(2)
-                    cell(total, weight: T.footerFontWeight)
+                    cell(total.value, weight: T.footerFontWeight)
                 }
                 .background(T.footerBg)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "\(messages.total), \(total)"))
+                .accessibilityLabel(Text(verbatim: total.accessibilityLabel))
                 // Las celdas del pie conservan su línea inferior: solo la última fila del cuerpo la pierde.
                 line(T.rowBorderColor, T.borderWidth)
             }
@@ -566,6 +671,61 @@ private struct ClockWidgetEntriesTable: View {
             .gridCellColumns(3)
             .gridCellUnsizedAxes(.horizontal)
             .accessibilityHidden(true)
+    }
+}
+
+/// Los tramos apilados, con las tallas de accesibilidad: un bloque por tramo, con «entrada – salida» en una línea y la
+/// duración debajo, separados con la línea de las filas de la tabla; el total, igual, con el fondo y el borde del pie.
+/// Pinta con los tokens `clock-widget.stack-*`, que heredan los de la tabla `sm`. Sin cabeceras: no hay columnas que
+/// nombrar, y VoiceOver lee cada bloque entero.
+private struct ClockWidgetEntriesStack: View {
+    let rows: ClockWidgetEntryRows
+    let messages: ClockWidgetMessages
+
+    private typealias T = BrandClockWidgetTokens
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(rows.rows.enumerated()), id: \.element.id) { index, row in
+                block(ClockWidgetEntryRows.span(row.start, row.end), row.duration, weight: BrandTableTokens.fontWeight)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: row.accessibilityLabel))
+                // Como en la tabla: el último tramo no lleva línea inferior; la cierra el borde del total (o nada).
+                if index < rows.rows.count - 1 { line(T.stackBorderColor, T.stackBorderWidth) }
+            }
+            if let total = rows.total {
+                line(T.stackTotalBorderColor, T.stackTotalBorderWidth)
+                block(messages.total, total.value, weight: T.stackTotalFontWeight)
+                    .background(T.stackTotalBg)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: total.accessibilityLabel))
+                line(T.stackBorderColor, T.stackBorderWidth)
+            }
+        }
+        .foregroundStyle(T.stackColor)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: messages.entries))
+    }
+
+    private func block(_ first: String, _ second: String, weight: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            text(first, weight: weight)
+            text(second, weight: weight)
+        }
+        .padding(.vertical, T.stackPaddingBlock)
+        .padding(.horizontal, T.stackPaddingInline)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func text(_ value: String, weight: Int) -> some View {
+        Text(verbatim: value)
+            .brandLinedFont(size: T.stackFontSize, weight: weight, lineHeight: T.stackLineHeight)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func line(_ color: Color, _ width: CGFloat) -> some View {
+        Rectangle().fill(color).frame(height: width).accessibilityHidden(true)
     }
 }
 

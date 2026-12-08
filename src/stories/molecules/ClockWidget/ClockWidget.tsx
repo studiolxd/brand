@@ -89,6 +89,23 @@ export interface ClockWidgetMessages {
   absence: string;
   /** Cómo se escribe una duración a partir de sus horas y sus minutos. */
   durationValue: (hours: number, minutes: number) => string;
+  /**
+   * Cómo se **dice** una duración, para el lector de pantalla: «2 horas 30
+   * minutos», sin las abreviaturas de `durationValue` («2 h 30 min»), que un
+   * lector deletrea o lee mal.
+   */
+  durationSpoken: (hours: number, minutes: number) => string;
+  /**
+   * La lectura de un tramo cerrado, como un solo elemento: «De 08:00 a 10:30,
+   * 2 horas 30 minutos». Recibe las dos horas ya escritas y la duración ya
+   * dicha (`durationSpoken`).
+   */
+  entryLabel: (start: string, end: string, duration: string) => string;
+  /**
+   * La lectura del tramo abierto: «Desde las 10:45, en curso, 1 hora 12
+   * minutos». Recibe la hora de entrada ya escrita y la duración ya dicha.
+   */
+  entryRunningLabel: (start: string, duration: string) => string;
 }
 
 export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section'>, 'children' | 'onError'> {
@@ -256,6 +273,25 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
   };
 
   const totalMinutes = clockedMinutes(entries, instant);
+  // La duración tal como se lee en voz alta («2 horas 30 minutos»): la escrita
+  // lleva abreviaturas que un lector de pantalla deletrea.
+  const dicha = (minutes: number) => t('durationSpoken')(Math.floor(minutes / 60), minutes % 60);
+  // Cada tramo, ya escrito: lo comparten la tabla y la lista apilada.
+  const tramos = entries.map((entry) => {
+    const inicio = hora.format(entry.start);
+    const minutos = clockEntryMinutes(entry, instant);
+    const fin = entry.end ? hora.format(entry.end) : t('running');
+    return {
+      id: entry.id,
+      inicio,
+      fin,
+      duracion: duracion(minutos),
+      lectura: entry.end
+        ? t('entryLabel')(inicio, fin, dicha(minutos))
+        : t('entryRunningLabel')(inicio, dicha(minutos)),
+    };
+  });
+  const conTotal = entries.length > 1;
   const working = dayState === 'working';
 
   // La línea del punto: lo que la app dice que pasa ahora, y si no, el rótulo
@@ -350,32 +386,70 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
           {accion}
 
           {showEntries && conTramos ? (
-            <Table caption={t('entries')} size="sm">
-              <TableHead>
-                <TableRow>
-                  <TableHeader>{t('in')}</TableHeader>
-                  <TableHeader>{t('out')}</TableHeader>
-                  <TableHeader>{t('duration')}</TableHeader>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {entries.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell>{hora.format(entry.start)}</TableCell>
-                    <TableCell>{entry.end ? hora.format(entry.end) : t('running')}</TableCell>
-                    <TableCell>{duracion(clockEntryMinutes(entry, instant))}</TableCell>
-                  </TableRow>
+            /* Los tramos se pintan de dos maneras y el ancho del widget elige
+               cuál se ve (`@container` en ClockWidget.css): la tabla, con
+               sitio, y la lista apilada —un bloque por tramo—, cuando la
+               letra crece o el hueco se estrecha. Las dos dicen lo mismo, así
+               que el lector de pantalla solo recorre una, la lista: cada tramo
+               es un único elemento que se lee entero («De 08:00 a 10:30, 2
+               horas 30 minutos»), en las dos disposiciones. La tabla queda
+               fuera del árbol de accesibilidad (`aria-hidden`). */
+            <div className="clock-widget__entries">
+              <div className="clock-widget__table">
+                <Table size="sm" aria-hidden="true">
+                  <TableHead>
+                    <TableRow>
+                      <TableHeader>{t('in')}</TableHeader>
+                      <TableHeader>{t('out')}</TableHeader>
+                      <TableHeader>{t('duration')}</TableHeader>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {tramos.map((tramo) => (
+                      <TableRow key={tramo.id}>
+                        <TableCell>{tramo.inicio}</TableCell>
+                        <TableCell>{tramo.fin}</TableCell>
+                        <TableCell>{tramo.duracion}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                  {conTotal ? (
+                    <TableFooter>
+                      <TableRow>
+                        <TableCell colSpan={2}>{t('total')}</TableCell>
+                        <TableCell>{duracion(totalMinutes)}</TableCell>
+                      </TableRow>
+                    </TableFooter>
+                  ) : null}
+                </Table>
+              </div>
+              <ul className="clock-widget__stack" aria-label={t('entries')}>
+                {tramos.map((tramo) => (
+                  <li key={tramo.id} className="clock-widget__stack-item">
+                    {/* Una hora, o «en curso», no se parte por dentro: si la
+                        línea no cabe, baja entera por el guion, que se queda
+                        con la entrada. */}
+                    <span className="clock-widget__stack-visual" aria-hidden="true">
+                      <span>
+                        <span className="clock-widget__stack-time">{tramo.inicio}{'\u00a0–'}</span>{' '}
+                        <span className="clock-widget__stack-time">{tramo.fin}</span>
+                      </span>
+                      <span>{tramo.duracion}</span>
+                    </span>
+                    <VisuallyHidden>{tramo.lectura}</VisuallyHidden>
+                  </li>
                 ))}
-              </TableBody>
-              {entries.length > 1 ? (
-                <TableFooter>
-                  <TableRow>
-                    <TableCell colSpan={2}>{t('total')}</TableCell>
-                    <TableCell>{duracion(totalMinutes)}</TableCell>
-                  </TableRow>
-                </TableFooter>
-              ) : null}
-            </Table>
+                {conTotal ? (
+                  <li className="clock-widget__stack-item clock-widget__stack-item--total">
+                    <span className="clock-widget__stack-visual" aria-hidden="true">
+                      <span>{t('total')}</span>
+                      <span>{duracion(totalMinutes)}</span>
+                    </span>
+                    <VisuallyHidden>{`${t('total')}, ${dicha(totalMinutes)}`}</VisuallyHidden>
+                  </li>
+                ) : null}
+              </ul>
+            </div>
           ) : null}
         </>
       ) : accion}

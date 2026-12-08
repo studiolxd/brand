@@ -1,10 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render as renderRTL, screen, act } from '@testing-library/react';
+import { render as renderRTL, screen, act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { ClockWidget, type ClockEntry } from './ClockWidget';
 import { BrandMessagesProvider } from '../../messages/BrandMessagesProvider';
 import { brandMessagesFixture as ES } from '../../../../.storybook/brandMessagesFixture';
+import { brandMessagesFixtureEn as EN } from '../../../../.storybook/brandMessagesFixtureEn';
 
 const Catalogo = ({ children }: { children: ReactNode }) => (
   <BrandMessagesProvider messages={ES}>{children}</BrandMessagesProvider>
@@ -12,6 +13,13 @@ const Catalogo = ({ children }: { children: ReactNode }) => (
 
 function render(ui: React.ReactElement) {
   return renderRTL(ui, { wrapper: Catalogo });
+}
+
+/** Lo que dice el lector de un tramo: el texto que no está oculto con `aria-hidden`. */
+function accessibleText(el: Element): string {
+  const clon = el.cloneNode(true) as Element;
+  clon.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+  return clon.textContent ?? '';
 }
 
 const a = (hh: number, mm: number) => new Date(Date.UTC(2026, 2, 15, hh, mm));
@@ -76,15 +84,70 @@ describe('ClockWidget', () => {
   });
 
   it('la tabla de tramos pinta la salida pendiente como «en curso»', () => {
-    render(<ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" onClockOut={vi.fn()} />);
-    const tabla = screen.getByRole('table', { name: ES.clockWidget.entries });
-    expect(tabla).toBeInTheDocument();
-    expect(screen.getByText(ES.clockWidget.running)).toBeInTheDocument();
+    const { container } = render(<ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" onClockOut={vi.fn()} />);
+    const celdas = [...container.querySelectorAll('.clock-widget__table td')].map((td) => td.textContent);
+    expect(celdas).toEqual(['08:00', '09:30', '1 h 30 min', '09:45', ES.clockWidget.running, '15 min', ES.clockWidget.total, '1 h 45 min']);
   });
 
   it('con un solo tramo no pinta la fila de total: no hay nada que sumar', () => {
     render(<ClockWidget entries={CERRADO} now={AHORA} timeZone="UTC" onClockIn={vi.fn()} />);
     expect(screen.queryByText(ES.clockWidget.total)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  describe('los tramos, para el lector de pantalla', () => {
+    it('son una lista con el nombre de la tabla: cada tramo, un único elemento que se lee entero', () => {
+      render(<ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" onClockOut={vi.fn()} />);
+      const lista = screen.getByRole('list', { name: ES.clockWidget.entries });
+      const tramos = within(lista).getAllByRole('listitem');
+      expect(tramos.map((li) => accessibleText(li))).toEqual([
+        'De 08:00 a 09:30, 1 hora 30 minutos',
+        'Desde las 09:45, en curso, 15 minutos',
+        'Total, 1 hora 45 minutos',
+      ]);
+    });
+
+    it('la tabla no se recorre: dice lo mismo que la lista, que es la que se lee en las dos disposiciones', () => {
+      const { container } = render(<ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" />);
+      expect(container.querySelector('.clock-widget__table table')).toHaveAttribute('aria-hidden', 'true');
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    });
+
+    it('la parte visible de la lista apilada no se lee dos veces', () => {
+      const { container } = render(<ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" />);
+      const visibles = container.querySelectorAll('.clock-widget__stack-visual');
+      expect(visibles).toHaveLength(3);
+      visibles.forEach((v) => expect(v).toHaveAttribute('aria-hidden', 'true'));
+    });
+
+    it('la lista apilada pinta cada tramo como «entrada – salida» y su duración, sin partir una hora', () => {
+      const { container } = render(<ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" />);
+      const [cerrado, abierto, total] = [...container.querySelectorAll('.clock-widget__stack-visual')];
+      // El guion va pegado a la entrada con un espacio duro: si la línea no
+      // cabe, baja la salida entera.
+      expect(cerrado.textContent).toBe('08:00\u00a0– 09:301 h 30 min');
+      expect([...cerrado.querySelectorAll('.clock-widget__stack-time')].map((t) => t.textContent)).toEqual(['08:00\u00a0–', '09:30']);
+      expect([...abierto.querySelectorAll('.clock-widget__stack-time')].map((t) => t.textContent)).toEqual(['09:45\u00a0–', ES.clockWidget.running]);
+      expect(total.textContent).toBe(`${ES.clockWidget.total}1 h 45 min`);
+    });
+
+    it('a la 01:00 el artículo concuerda: «Desde la 01:00»', () => {
+      render(<ClockWidget entries={[{ id: 'n', start: a(1, 0), end: null }]} now={a(1, 30)} timeZone="UTC" />);
+      expect(accessibleText(screen.getByRole('listitem'))).toBe('Desde la 01:00, en curso, 30 minutos');
+    });
+
+    it('lee las duraciones del catálogo, en el idioma de la app', () => {
+      render(
+        <BrandMessagesProvider messages={EN}>
+          <ClockWidget entries={ABIERTO} now={AHORA} locale="en-GB" timeZone="UTC" />
+        </BrandMessagesProvider>,
+      );
+      expect(screen.getAllByRole('listitem').map(accessibleText)).toEqual([
+        'From 08:00 to 09:30, 1 hour 30 minutes',
+        'Since 09:45, running, 15 minutes',
+        'Total, 1 hour 45 minutes',
+      ]);
+    });
   });
 
   it('un día que no se trabaja dice por qué y no ofrece fichar', () => {
@@ -236,8 +299,8 @@ describe('ClockWidget', () => {
         vi.advanceTimersByTime(60_000);
       });
       expect(screen.getByRole('timer')).toHaveTextContent('35 min');
-      expect(screen.getByRole('table', { name: ES.clockWidget.entries })).toBeInTheDocument();
-      expect(screen.getByText(ES.clockWidget.running)).toBeInTheDocument();
+      expect(screen.getByRole('list', { name: ES.clockWidget.entries })).toBeInTheDocument();
+      expect(accessibleText(screen.getByRole('listitem'))).toBe('Desde las 09:26, en curso, 35 minutos');
       expect(screen.getByRole('button', { name: 'Terminar la interrupción' })).toBeInTheDocument();
     });
 
@@ -245,7 +308,7 @@ describe('ClockWidget', () => {
       render(<ClockWidget entries={[]} dayState="non-working" now={AHORA} />);
       expect(screen.getByRole('status')).toHaveTextContent(ES.clockWidget.nonWorking);
       expect(screen.queryByRole('timer')).not.toBeInTheDocument();
-      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      expect(screen.queryByRole('list')).not.toBeInTheDocument();
       expect(screen.queryByText(ES.clockWidget.notStarted)).not.toBeInTheDocument();
     });
 

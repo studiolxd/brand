@@ -2091,6 +2091,30 @@ object BrandClockWidgetTokens {
     val notStartedColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
     /** Token `clock-widget.footer-margin-block-start` — Aire sobre el pie del fichaje */
     val footerMarginBlockStart: Dp = 8.dp
+    /** Token `clock-widget.stack-max-width` — Ancho del widget por debajo del cual la tabla de tramos pasa a lista apilada (un bloque por tramo). En em del widget, para que el umbral crezca con la letra: con el texto a su tamaño, el widget más estrecho de un móvil (272px a 16px) sigue en tabla; con la letra del usuario más grande o con zoom, se apila. Lo lee la consulta de contenedor de ClockWidget.css, que no admite var(); ClockWidget.css.test.ts vigila que casen. En nativo no se usa: decide el tipo dinámico (iOS) o la escala de fuente (Android) Fracción del tamaño de fuente del propio componente (em). */
+    val stackMaxWidth: Float = 17f
+    /** Token `clock-widget.stack-padding-block` — Aire vertical de cada tramo de la lista apilada — el de una celda de la tabla sm */
+    val stackPaddingBlock: Dp = 8.dp
+    /** Token `clock-widget.stack-padding-inline` — Aire horizontal de cada tramo de la lista apilada — el de una celda de la tabla sm */
+    val stackPaddingInline: Dp = 8.dp
+    /** Token `clock-widget.stack-font-size` — Tamaño del texto de la lista apilada — el de la tabla sm */
+    val stackFontSize: TextUnit = 14.sp
+    /** Token `clock-widget.stack-line-height` — Interlineado de la lista apilada — el de la tabla Factor sin unidad. */
+    val stackLineHeight: Float = 1.5f
+    /** Token `clock-widget.stack-color` — Tinta de la lista apilada — la de la tabla */
+    val stackColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `clock-widget.stack-border-width` — Grosor del separador entre tramos — el de las filas de la tabla */
+    val stackBorderWidth: Dp = 1.dp
+    /** Token `clock-widget.stack-border-color` — Color del separador entre tramos — el de las filas de la tabla */
+    val stackBorderColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `clock-widget.stack-total-bg` — Fondo del bloque de total — el del pie de la tabla */
+    val stackTotalBg: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFFF2F2F2), Color(0xFF4A4A4A))
+    /** Token `clock-widget.stack-total-border-width` — Borde superior del bloque de total — el del pie de la tabla */
+    val stackTotalBorderWidth: Dp = 1.dp
+    /** Token `clock-widget.stack-total-border-color` — Color del borde superior del bloque de total — el del pie de la tabla */
+    val stackTotalBorderColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `clock-widget.stack-total-font-weight` — Peso del bloque de total — el del pie de la tabla */
+    val stackTotalFontWeight: FontWeight = FontWeight(500)
 }
 
 /** Tokens del componente `table` (`tokens/**/table.json`). Todo color es un [BrandSchemeValue]: se resuelve con `.current` (los que no tienen par oscuro valen lo mismo en los dos esquemas). */

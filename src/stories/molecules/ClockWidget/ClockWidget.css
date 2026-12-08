@@ -84,3 +84,86 @@
 .clock-widget__footer {
   margin-block-start: var(--clock-widget-footer-margin-block-start);
 }
+
+/* ── Los tramos: tabla o lista apilada ───────────────────────────────────────
+   Con sitio, los tramos son una tabla de tres columnas (Entrada, Salida,
+   Duración). Cuando el widget se queda estrecho para su letra —el usuario la
+   ha subido, hay zoom, o el hueco es angosto—, las columnas no caben: las
+   cabeceras se cortan y una hora se parte en dos líneas. Entonces la tabla se
+   va y queda la lista apilada, un bloque por tramo:
+
+     08:00 – 10:30
+     2 h 30 min
+
+   Lo decide el ancho del widget medido en `em` del propio widget
+   (`@container`): el umbral crece con la letra, así que el mismo widget pasa a
+   lista con el texto grande aunque no cambie de ancho en píxeles. Con la letra
+   a su tamaño, ningún hueco realista de un móvil lo alcanza: fuera de las
+   tallas grandes la tabla sale idéntica a la de siempre.
+
+   La lista está siempre en el DOM: es lo que recorre el lector de pantalla en
+   las dos disposiciones (cada tramo, un elemento). En la tabla su parte visible
+   no se pinta, y lo que queda son las lecturas ocultas (`VisuallyHidden`), que
+   no ocupan sitio. */
+.clock-widget__entries {
+  container: clock-widget-entries / inline-size;
+}
+
+.clock-widget__stack {
+  margin-block: 0;
+  padding-block: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+
+.clock-widget__stack-visual {
+  display: none;
+}
+
+/* El literal es `clock-widget.stack-max-width` (17em): una consulta de
+   contenedor no admite `var()`. ClockWidget.css.test.ts vigila que casen. */
+@container clock-widget-entries (max-width: 17em) /* --clock-widget-stack-max-width */ {
+  .clock-widget__table {
+    display: none;
+  }
+
+  .clock-widget__stack {
+    font-size: var(--clock-widget-stack-font-size);
+    line-height: var(--clock-widget-stack-line-height);
+    color: var(--clock-widget-stack-color);
+  }
+
+  .clock-widget__stack-item {
+    padding-block: var(--clock-widget-stack-padding-block);
+    padding-inline: var(--clock-widget-stack-padding-inline);
+    border-block-end-width: var(--clock-widget-stack-border-width);
+    border-block-end-style: solid;
+    border-block-end-color: var(--clock-widget-stack-border-color);
+  }
+
+  /* Como la última fila del cuerpo de la tabla: sin línea inferior, que la
+     cierra el borde del total (o nada). */
+  .clock-widget__stack-item:not(.clock-widget__stack-item--total):last-child,
+  .clock-widget__stack-item:has(+ .clock-widget__stack-item--total) {
+    border-block-end-style: none;
+  }
+
+  .clock-widget__stack-item.clock-widget__stack-item--total {
+    border-block-start-width: var(--clock-widget-stack-total-border-width);
+    border-block-start-style: solid;
+    border-block-start-color: var(--clock-widget-stack-total-border-color);
+    background-color: var(--clock-widget-stack-total-bg);
+    font-weight: var(--clock-widget-stack-total-font-weight);
+  }
+
+  .clock-widget__stack-visual {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Una hora (o «en curso») no se parte por dentro. El guion va pegado a la
+     entrada, así que si la línea no cabe baja entera la salida. */
+  .clock-widget__stack-time {
+    white-space: nowrap;
+  }
+}

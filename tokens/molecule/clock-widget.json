@@ -29,11 +29,28 @@
 
     "footer-margin-block-start": { "$value": "{spacing.2}",                  "$type": "dimension", "$description": "Aire sobre el pie del fichaje" },
 
+    "stack-max-width":        { "$value": "17em",                            "$type": "dimension", "$description": "Ancho del widget por debajo del cual la tabla de tramos pasa a lista apilada (un bloque por tramo). En em del widget, para que el umbral crezca con la letra: con el texto a su tamaño, el widget más estrecho de un móvil (272px a 16px) sigue en tabla; con la letra del usuario más grande o con zoom, se apila. Lo lee la consulta de contenedor de ClockWidget.css, que no admite var(); ClockWidget.css.test.ts vigila que casen. En nativo no se usa: decide el tipo dinámico (iOS) o la escala de fuente (Android)" },
+    "stack-padding-block":    { "$value": "{table.sm-cell-padding-block}",   "$type": "dimension", "$description": "Aire vertical de cada tramo de la lista apilada — el de una celda de la tabla sm" },
+    "stack-padding-inline":   { "$value": "{table.sm-cell-padding-inline}",  "$type": "dimension", "$description": "Aire horizontal de cada tramo de la lista apilada — el de una celda de la tabla sm" },
+    "stack-font-size":        { "$value": "{table.sm-font-size}",            "$type": "dimension", "$description": "Tamaño del texto de la lista apilada — el de la tabla sm" },
+    "stack-line-height":      { "$value": "{table.line-height}",             "$type": "number",    "$description": "Interlineado de la lista apilada — el de la tabla" },
+    "stack-color":            { "$value": "{table.color}",                   "$type": "color",     "$description": "Tinta de la lista apilada — la de la tabla" },
+    "stack-border-width":     { "$value": "{table.border-width}",            "$type": "dimension", "$description": "Grosor del separador entre tramos — el de las filas de la tabla" },
+    "stack-border-color":     { "$value": "{table.row-border-color}",        "$type": "color",     "$description": "Color del separador entre tramos — el de las filas de la tabla" },
+    "stack-total-bg":         { "$value": "{table.footer-bg}",               "$type": "color",     "$description": "Fondo del bloque de total — el del pie de la tabla" },
+    "stack-total-border-width":{ "$value": "{table.footer-border-width}",    "$type": "dimension", "$description": "Borde superior del bloque de total — el del pie de la tabla" },
+    "stack-total-border-color":{ "$value": "{table.footer-border-color}",    "$type": "color",     "$description": "Color del borde superior del bloque de total — el del pie de la tabla" },
+    "stack-total-font-weight":{ "$value": "{table.footer-font-weight}",      "$type": "number",    "$description": "Peso del bloque de total — el del pie de la tabla" },
+
     "surface-dark-date-color":           { "$value": "{color.text.muted-on-dark}", "$type": "color", "$description": "Color del día — surface-dark" },
     "surface-dark-status-color":         { "$value": "{color.text.muted-on-dark}", "$type": "color", "$description": "Color del texto de estado — surface-dark" },
     "surface-dark-status-dot-closed-bg": { "$value": "{color.text.on-dark}",       "$type": "color", "$description": "Punto con el turno cerrado — surface-dark" },
     "surface-dark-elapsed-color":        { "$value": "{color.text.on-dark}",       "$type": "color", "$description": "Color del tiempo transcurrido — surface-dark" },
     "surface-dark-elapsed-label-color":  { "$value": "{color.text.muted-on-dark}", "$type": "color", "$description": "Color de la etiqueta del tiempo — surface-dark" },
-    "surface-dark-not-started-color":    { "$value": "{color.text.on-dark}",       "$type": "color", "$description": "Color de «No has fichado aún» — surface-dark" }
+    "surface-dark-not-started-color":    { "$value": "{color.text.on-dark}",       "$type": "color", "$description": "Color de «No has fichado aún» — surface-dark" },
+    "surface-dark-stack-color":          { "$value": "{table.surface-dark-color}",              "$type": "color", "$description": "Tinta de la lista apilada — surface-dark, la de la tabla" },
+    "surface-dark-stack-border-color":   { "$value": "{table.surface-dark-row-border-color}",   "$type": "color", "$description": "Separador entre tramos — surface-dark, el de la tabla" },
+    "surface-dark-stack-total-bg":       { "$value": "{table.surface-dark-footer-bg}",          "$type": "color", "$description": "Fondo del bloque de total — surface-dark, el de la tabla" },
+    "surface-dark-stack-total-border-color": { "$value": "{table.surface-dark-footer-border-color}", "$type": "color", "$description": "Borde superior del bloque de total — surface-dark, el de la tabla" }
   }
 }

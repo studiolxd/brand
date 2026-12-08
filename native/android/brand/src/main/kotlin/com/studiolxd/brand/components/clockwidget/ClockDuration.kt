@@ -1,5 +1,6 @@
 package com.studiolxd.brand.components.clockwidget
 
+import com.studiolxd.brand.components.button.ACCESSIBILITY_FONT_SCALE
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -166,6 +167,12 @@ data class ClockWidgetMessages(
     val vacation: String,
     val absence: String,
     val durationValue: (hours: Int, minutes: Int) -> String,
+    /** Cómo se **dice** una duración, para TalkBack: «2 horas 30 minutos», sin las abreviaturas de [durationValue]. */
+    val durationSpoken: (hours: Int, minutes: Int) -> String = DURATION_SPOKEN_ES,
+    /** La lectura de un tramo cerrado, como un solo elemento: «De 08:00 a 10:30, 2 horas 30 minutos». */
+    val entryLabel: (start: String, end: String, duration: String) -> String = ENTRY_LABEL_ES,
+    /** La lectura del tramo abierto: «Desde las 10:45, en curso, 1 hora 12 minutos». */
+    val entryRunningLabel: (start: String, duration: String) -> String = ENTRY_RUNNING_LABEL_ES,
 ) {
     /** El rótulo de un día en el que no se ficha; `null` en `Working`. */
     fun dayState(state: ClockWidgetDayState): String? = when (state) {
@@ -179,6 +186,21 @@ data class ClockWidgetMessages(
         /** El castellano de [notStarted], su valor por defecto. */
         const val NOT_STARTED_ES = "No has fichado aún"
 
+        /** El castellano de [durationSpoken], su valor por defecto (como [notStarted]): «2 horas 30 minutos». */
+        val DURATION_SPOKEN_ES: (Int, Int) -> String = { h, m ->
+            val hours = "$h ${if (h == 1) "hora" else "horas"}"
+            val minutes = "$m ${if (m == 1) "minuto" else "minutos"}"
+            if (h == 0) minutes else if (m == 0) hours else "$hours $minutes"
+        }
+
+        /** El castellano de [entryLabel]: «De 08:00 a 10:30, 2 horas 30 minutos». */
+        val ENTRY_LABEL_ES: (String, String, String) -> String = { start, end, duration -> "De $start a $end, $duration" }
+
+        /** El castellano de [entryRunningLabel]: «Desde las 10:45, en curso, 1 hora 12 minutos»; «desde la 01:00». */
+        val ENTRY_RUNNING_LABEL_ES: (String, String) -> String = { start, duration ->
+            "Desde ${if (Regex("^0?1\\D").containsMatchIn(start)) "la" else "las"} $start, en curso, $duration"
+        }
+
         /** El castellano de respaldo, el mismo que `messages/es/clockWidget.ts`. */
         val Es = ClockWidgetMessages(
             title = "Fichaje", clockIn = "Fichar entrada", clockOut = "Fichar salida", pending = "Fichando…",
@@ -187,5 +209,68 @@ data class ClockWidgetMessages(
             vacation = "Día de vacaciones", absence = "Día de ausencia",
             durationValue = { h, m -> if (h == 0) "$m min" else if (m == 0) "$h h" else "$h h $m min" },
         )
+    }
+}
+
+/**
+ * Cómo se pintan los tramos. Desde la escala de fuente de accesibilidad ([ACCESSIBILITY_FONT_SCALE], 1,3: la que hace de
+ * las tallas AX de iOS, que Android no tiene como categoría) las tres columnas no caben en un móvil —las cabeceras se
+ * cortan y una hora se parte en dos líneas— y los tramos se **apilan**, un bloque por tramo. Por debajo, la tabla de
+ * siempre. Lo decide la escala y no el ancho, como el `isAccessibilitySize` de SwiftUI: fuera de esas escalas la
+ * disposición no cambia nunca, y no salta mientras el reloj corre.
+ */
+internal enum class ClockWidgetEntriesArrangement {
+    Table, Stack;
+
+    companion object {
+        fun resolve(fontScale: Float): ClockWidgetEntriesArrangement =
+            if (fontScale >= ACCESSIBILITY_FONT_SCALE) Stack else Table
+    }
+}
+
+/**
+ * Los tramos ya escritos —entrada, salida, duración— y la lectura de TalkBack de cada uno, la misma en las dos
+ * disposiciones: cada tramo es un único elemento («De 08:00 a 10:30, 2 horas 30 minutos»; abierto, «Desde las 10:45, en
+ * curso, 1 hora 12 minutos»). Aparte del composable para probarlo sin montar nada.
+ */
+internal data class ClockWidgetEntryRows(val rows: List<Row>, val total: Total?) {
+    data class Row(val id: String, val start: String, val end: String, val duration: String, val accessibilityLabel: String)
+
+    /** El total escrito y su lectura; no hay con un solo tramo. */
+    data class Total(val value: String, val accessibilityLabel: String)
+
+    companion object {
+        fun resolve(
+            entries: List<ClockEntry>,
+            now: Instant,
+            messages: ClockWidgetMessages,
+            formatter: DateTimeFormatter,
+            duration: (Int) -> String,
+        ): ClockWidgetEntryRows {
+            val spoken = { minutes: Int -> ClockDuration.split(minutes).let { (h, m) -> messages.durationSpoken(h, m) } }
+            val rows = entries.map { entry ->
+                val start = formatter.format(entry.start)
+                val minutes = ClockDuration.entryMinutes(entry, now)
+                val end = entry.end?.let { formatter.format(it) }
+                Row(
+                    entry.id, start, end ?: messages.running, duration(minutes),
+                    if (end != null) messages.entryLabel(start, end, spoken(minutes))
+                    else messages.entryRunningLabel(start, spoken(minutes)),
+                )
+            }
+            val total = ClockDuration.clockedMinutes(entries, now)
+            return ClockWidgetEntryRows(
+                rows,
+                if (entries.size > 1) Total(duration(total), "${messages.total}, ${spoken(total)}") else null,
+            )
+        }
+
+        /**
+         * «08:00 – 10:30» sin cortes dentro de una hora: los espacios de cada hora («en curso», «08:00 AM») son duros y
+         * el guion va pegado a la entrada con otro, así que si la línea no cabe baja la salida entera.
+         */
+        fun span(start: String, end: String): String = "${nonBreaking(start)}\u00A0– ${nonBreaking(end)}"
+
+        private fun nonBreaking(text: String) = text.replace(' ', '\u00A0')
     }
 }

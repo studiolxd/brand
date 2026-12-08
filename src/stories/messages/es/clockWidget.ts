@@ -19,4 +19,13 @@ export const clockWidgetEs: CompleteBrandMessages['clockWidget'] = {
   absence: 'Día de ausencia',
   durationValue: (hours, minutes) =>
     hours === 0 ? `${minutes} min` : minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`,
+  durationSpoken: (hours, minutes) => {
+    const h = `${hours} ${hours === 1 ? 'hora' : 'horas'}`;
+    const m = `${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`;
+    return hours === 0 ? m : minutes === 0 ? h : `${h} ${m}`;
+  },
+  entryLabel: (start, end, duration) => `De ${start} a ${end}, ${duration}`,
+  // «desde la 01:00», «desde las 10:45»: el artículo concuerda con la hora.
+  entryRunningLabel: (start, duration) =>
+    `Desde ${/^0?1\D/.test(start) ? 'la' : 'las'} ${start}, en curso, ${duration}`,
 };
