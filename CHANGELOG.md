@@ -7,6 +7,33 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.6.0] — 2026-12-08
+
+### Añadido
+
+- **`ClockWidget` — lo que está en curso se cuenta con las piezas del widget** (React, SwiftUI y Compose). La pausa, la
+  espera, el tiempo a disposición y la interrupción de la desconexión ya no van en texto suelto bajo el widget: la línea
+  del punto dice qué pasa, la cifra cuánto lleva, la tabla desde cuándo, y la acción que lo cierra ocupa el sitio del
+  botón de fichar. Doc nueva, «Lo que está en curso», con la regla de las tres piezas y los tres casos.
+  - **`statusLabel`** (`string`; `String?` en nativo): la línea del punto, desde fuera. Es una **etiqueta corta, sin
+    punto, sin horas** («En pausa», «Interrupción de la desconexión»). Sale en cualquier `dayState`, también en
+    `working`, y gana a `dayStateLabel`. Sin ella, todo sigue igual.
+  - **`statusTone`** (`'active' | 'neutral'`; `ClockWidgetStatusTone` en nativo): el tono del punto. Sin él, el de
+    siempre: encendido con un tramo abierto. Usa los tokens que ya había (`status-dot-open-bg`/`-closed-bg`); ningún
+    color nuevo.
+  - **`primaryAction`** (`{ label, onAction, destructive? }`; `ClockWidgetPrimaryAction` en nativo): la acción principal
+    en el sitio y con el estilo del botón de fichar —`primary`, u `outline` destructivo con `destructive`—, con
+    `blockActions`, `pending` y `disabled`, en cualquier `dayState`. Con ella no se pintan «Fichar entrada» ni «Fichar
+    salida», aunque lleguen `onClockIn`/`onClockOut`.
+  - **La cifra y la tabla salen en cualquier `dayState` con algún tramo**: un día no laborable con la interrupción de la
+    desconexión en curso (un tramo abierto en `entries`) da la cifra viva y la fila «en curso». Sin tramos, los días en
+    los que no se ficha siguen sin reloj.
+  - **La línea de estado se lee como estado**: `role="status"` en la web; en iOS un solo elemento que se anuncia al
+    cambiar el texto; en Android una región viva educada. No lleva datos, así que no se repite con el tic.
+  - Stories «Interrupción de la desconexión», «En pausa» y «En espera» (Chromatic las fotografía en claro y en oscuro) y
+    un test; `#Preview`/`@Preview` «en curso», capturas (iOS, macOS y Paparazzi) y parejas con Storybook de los tres
+    casos; ficha de paridad con `statusTone`.
+
 ## [56.5.0] — 2026-12-04
 
 ### Añadido
