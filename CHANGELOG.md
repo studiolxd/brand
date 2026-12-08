@@ -7,6 +7,29 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.9.0] — 2026-12-08
+
+### Añadido
+
+- **`ClockWidget` — `beforeActions`, un hueco encima de la acción principal** (React, SwiftUI y Compose). Lo que hay
+  que elegir **antes** de pulsar el botón —la modalidad al fichar la entrada, presencial o a distancia— se pinta justo
+  encima del botón de fichar o de `primaryAction`, con la separación de las demás piezas del widget (`clock-widget.gap`,
+  sin token nuevo). Si no hay botón (un día en el que no se ficha, sin manejador), no se pinta. Hasta ahora la app de
+  iPhone y la web de people ponían la modalidad en el `footer`, que va debajo del botón y de la tabla: se leía después
+  de fichar. API:
+  - React: `beforeActions?: ReactNode` (envuelto en `.clock-widget__before-actions`).
+  - SwiftUI: `@ViewBuilder beforeActions: () -> some View`, por dos inicializadores nuevos: con las dos ranuras,
+    `BrandClockWidget(…) { … } footer: { … }`, o sin pie, por su nombre, `BrandClockWidget(…, beforeActions: { … })`.
+    Un cierre al final sin nombre sigue siendo el pie, como hasta ahora. El tipo sigue siendo `BrandClockWidget<Footer>`:
+    la ranura se guarda con el tipo borrado (`AnyView`), para que quien nombra `BrandClockWidget<EmptyView>` siga
+    compilando.
+  - Compose: `beforeActions: (@Composable () -> Unit)? = null`, justo antes de `footer`, que sigue siendo el último
+    parámetro: una lambda al final de la llamada sigue yendo al pie.
+
+  Story «Fichar entrada con modalidad» (un `SelectField` de modalidad encima de «Fichar entrada») y sus tests, `#Preview`
+  / `@Preview`, capturas (iOS, macOS, Paparazzi) y parejas con Storybook; ficha de paridad con `beforeActions` en
+  `excluded` (es un nodo); doc, «Antes de la acción», y «El pie» dice ahora que el `footer` es para lo secundario.
+
 ## [56.8.0] — 2026-12-08
 
 ### Añadido
