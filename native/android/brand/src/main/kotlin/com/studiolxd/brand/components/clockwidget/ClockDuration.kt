@@ -19,6 +19,77 @@ enum class ClockWidgetDayState(val value: String) {
     Absence("absence"),
 }
 
+/**
+ * `ClockWidget` `statusTone`: el tono del punto de la línea de estado. [Active]: algo está en curso (el turno, una pausa,
+ * una espera, una interrupción de la desconexión) y el punto se enciende. [Neutral]: no corre nada (un día no laborable,
+ * unas vacaciones) y el punto va con la línea del sistema. Mismos valores que React.
+ */
+enum class ClockWidgetStatusTone(val value: String) {
+    Active("active"),
+    Neutral("neutral"),
+}
+
+/**
+ * La acción principal que la app pone en el sitio del botón de fichar (`primaryAction` de React): la que cierra lo que
+ * está en curso («Terminar la interrupción», «Reanudar la jornada»). Con ella el widget no pinta «Fichar entrada» ni
+ * «Fichar salida».
+ *
+ * @param label el texto del botón, ya traducido.
+ * @param onAction se llama al pulsar el botón.
+ * @param destructive la acción hace perder algo o lo cierra: el botón va en `Outline` destructivo, como «Fichar salida».
+ */
+data class ClockWidgetPrimaryAction(
+    val label: String,
+    val onAction: () -> Unit,
+    val destructive: Boolean = false,
+)
+
+/**
+ * Lo que pinta el widget, decidido sin vista: la línea del punto, si hay cifra y qué botón ocupa el sitio del de fichar.
+ * Las mismas reglas que `ClockWidget.tsx`, y lo que comprueban las pruebas de lógica.
+ */
+internal data class ClockWidgetLayout(
+    /** El texto de la línea del punto; `null`, sin línea. */
+    val status: String?,
+    /** El punto encendido (`status-dot-open-bg`) o apagado (`status-dot-closed-bg`). */
+    val statusActive: Boolean,
+    /** La cifra (o «No has fichado aún») y la tabla: en `Working`, y en cualquier día con algún tramo. */
+    val showsClock: Boolean,
+    /** El botón que ocupa el sitio del de fichar. */
+    val action: Action,
+) {
+    enum class Action { None, ClockIn, ClockOut, Primary }
+
+    companion object {
+        fun resolve(
+            entries: List<ClockEntry>,
+            dayState: ClockWidgetDayState,
+            messages: ClockWidgetMessages,
+            dayStateLabel: String? = null,
+            statusLabel: String? = null,
+            statusTone: ClockWidgetStatusTone? = null,
+            hasPrimaryAction: Boolean = false,
+            hasClockIn: Boolean = false,
+            hasClockOut: Boolean = false,
+        ): ClockWidgetLayout {
+            val running = ClockDuration.isRunning(entries)
+            val working = dayState == ClockWidgetDayState.Working
+            return ClockWidgetLayout(
+                status = statusLabel?.takeIf { it.isNotEmpty() } ?: dayStateLabel ?: messages.dayState(dayState),
+                statusActive = (statusTone ?: if (running) ClockWidgetStatusTone.Active else ClockWidgetStatusTone.Neutral) ==
+                    ClockWidgetStatusTone.Active,
+                showsClock = working || entries.isNotEmpty(),
+                action = when {
+                    hasPrimaryAction -> Action.Primary
+                    working && running && hasClockOut -> Action.ClockOut
+                    working && !running && hasClockIn -> Action.ClockIn
+                    else -> Action.None
+                },
+            )
+        }
+    }
+}
+
 /** Un tramo fichado (`ClockEntry` de React): la entrada y, si ya se fichó, la salida. Sin [end], es el turno abierto. */
 data class ClockEntry(val id: String, val start: Instant, val end: Instant? = null)
 

@@ -3,6 +3,7 @@ import { expect, userEvent, within } from 'storybook/test';
 import { fn } from 'storybook/test';
 import { ClockWidget, type ClockEntry } from './ClockWidget';
 import { Link } from '../../atoms/Link/Link';
+import { Button } from '../../atoms/Button/Button';
 import { STORY_TODAY } from '../../utils/storyDate';
 import { SOLO_OSCURO } from '../../utils/chromaticModes';
 
@@ -110,6 +111,82 @@ export const SuperficieOscura: Story = {
   name: 'En superficie oscura',
   args: { entries: ABIERTO, date: DIA, now: AHORA, timeZone: 'UTC' },
   parameters: { surface: 'dark', chromatic: SOLO_OSCURO },
+};
+
+/* ── Lo que está en curso ──────────────────────────────────────────────────
+   Las tres piezas: la línea del punto dice qué pasa (`statusLabel`), la cifra
+   cuánto lleva y la tabla desde cuándo. La acción que lo cierra va en el sitio
+   del botón de fichar (`primaryAction`); las secundarias, en el pie. */
+
+/** Fuera de la jornada: la app pasa como `entries` el tramo de la interrupción, abierto. */
+const INTERRUPCION: ClockEntry[] = [{ id: 'i', start: a(9, 26), end: null }];
+
+/** La jornada, parada en la pausa: lo trabajado hasta ahora. */
+const ANTES_DE_LA_PAUSA: ClockEntry[] = [{ id: '1', start: a(7, 30), end: a(10, 0) }];
+
+export const InterrupcionDeLaDesconexion: Story = {
+  name: 'Interrupción de la desconexión',
+  args: {
+    entries: INTERRUPCION,
+    date: DIA,
+    dayState: 'non-working',
+    now: AHORA,
+    timeZone: 'UTC',
+    statusLabel: 'Interrupción de la desconexión',
+    primaryAction: { label: 'Terminar la interrupción', onAction: fn() },
+    blockActions: true,
+  },
+};
+
+export const EnPausa: Story = {
+  name: 'En pausa',
+  args: {
+    entries: ANTES_DE_LA_PAUSA,
+    date: DIA,
+    now: AHORA,
+    timeZone: 'UTC',
+    statusLabel: 'En pausa',
+    statusTone: 'active',
+    primaryAction: { label: 'Reanudar la jornada', onAction: fn() },
+    blockActions: true,
+    footer: (
+      <Button variant="text" destructive onClick={fn()}>
+        Fichar salida
+      </Button>
+    ),
+  },
+};
+
+export const EnEspera: Story = {
+  name: 'En espera',
+  args: {
+    entries: ABIERTO,
+    date: DIA,
+    now: AHORA,
+    timeZone: 'UTC',
+    statusLabel: 'En espera',
+    blockActions: true,
+  },
+};
+
+export const TestEnCurso: Story = {
+  name: 'Test — lo que está en curso manda sobre fichar',
+  tags: ['!dev'],
+  args: {
+    entries: ANTES_DE_LA_PAUSA,
+    now: AHORA,
+    timeZone: 'UTC',
+    statusLabel: 'En pausa',
+    statusTone: 'active',
+    primaryAction: { label: 'Reanudar la jornada', onAction: fn() },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('status')).toHaveTextContent('En pausa');
+    await expect(canvas.queryByRole('button', { name: 'Fichar entrada' })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Reanudar la jornada' }));
+    await expect(args.primaryAction?.onAction).toHaveBeenCalled();
+  },
 };
 
 export const TestEtiquetaOculta: Story = {

@@ -380,6 +380,9 @@ BrandClockWidget(entries: [], dayState: .vacation)                            //
 BrandClockWidget(entries: today, messages: catalan)                           // `ClockWidgetMessages`: el catálogo (`.es` por defecto)
 BrandClockWidget(entries: today, onClockIn: { clockIn() },                    // la pantalla de fichaje de un móvil:
                  elapsedLabelHidden: true, blockActions: true)                //   sin «Trabajado hoy» a la vista y el botón a todo el ancho
+BrandClockWidget(entries: [interruption], dayState: .nonWorking,              // lo que está en curso: la línea del punto,
+                 statusLabel: "Interrupción de la desconexión",               //   una etiqueta corta, sin horas
+                 primaryAction: ClockWidgetPrimaryAction("Terminar la interrupción") { end() })   // en el sitio de fichar
 BrandCard("Fichar", ctaLabel: "Ir al fichaje", tone: .primary) { path.append(.clock) }   // link-card: la flecha va con `ctaLabel`
 BrandCard("Plataformas LMS", description: "Desarrollamos…", ctaLabel: "Ver más") { open() }
 BrandCard("Studio LXD", ctaLabel: "Abrir la web", destination: site, external: true)     // una dirección
@@ -390,7 +393,9 @@ Button("Deshacer") { undo() }.buttonStyle(.brandLink())                       //
 ```
 
 `BrandClockWidget` cuenta solo (`TimelineView`, un tic por segundo) mientras haya un tramo abierto; `now:` lo congela. La
-tabla de tramos y el aviso de error son parte del widget. Sin ningún tramo, en el sitio de la cifra dice
+tabla de tramos y el aviso de error son parte del widget. Lo que está en curso se cuenta con sus piezas: `statusLabel`
+(la línea del punto, con `statusTone`), la cifra y la tabla (con algún tramo salen en cualquier `dayState`), y
+`primaryAction`, que ocupa el sitio del botón de fichar y lo sustituye. Sin ningún tramo, en el sitio de la cifra dice
 `messages.notStarted` («No has fichado aún»; `notStartedLabel` lo anula) en vez de «0 min». `BrandCard` es la
 link-card de React: todo el bloque es un botón (con acción) o un enlace (con `destination`), un solo elemento para
 VoiceOver con todo su texto como etiqueta, y pulsada pasa a `opacity.muted`. `BrandLogo` dibuja los trazados de `logoAssets.ts`
@@ -555,6 +560,11 @@ BrandClockWidget(
     footer = { BrandLink("Ver historial", onClick = { openHistory() }, icon = BrandIconName.Arrow, iconPosition = LinkIconPosition.End) },
 )
 BrandClockWidget(entries = today, onClockIn = { clockIn() }, elapsedLabelHidden = true, blockActions = true)  // la pantalla de un móvil
+BrandClockWidget(                                                             // lo que está en curso
+    entries = beforeBreak, statusLabel = "En pausa", statusTone = ClockWidgetStatusTone.Active,
+    primaryAction = ClockWidgetPrimaryAction("Reanudar la jornada", onAction = { resume() }),   // en el sitio de fichar
+    footer = { BrandButton("Fichar salida", onClick = { clockOut() }, variant = ButtonVariant.Text, destructive = true) },
+)
 BrandCard("Fichar", onClick = { navController.navigate("clock") }, ctaLabel = "Ir al fichaje", tone = CardTone.Primary)
 BrandCard("Studio LXD", href = "https://studiolxd.com", external = true, ctaLabel = "Abrir la web")
 BrandLogo(size = LogoSize.Xl3, contentDescription = "Studio LXD")             // la pantalla de entrada; decorativo sin la descripción
@@ -563,6 +573,9 @@ BrandLink("studiolxd.com", href = "https://studiolxd.com", external = true)  // 
 ```
 
 `BrandClockWidget` cuenta solo (`LaunchedEffect`, un tic por segundo) mientras haya un tramo abierto; `now` lo congela.
+Lo que está en curso (una pausa, una espera, una interrupción de la desconexión) se cuenta con las piezas del widget:
+`statusLabel` en la línea del punto, la cifra y la tabla, y `primaryAction` en el sitio del botón de fichar, que lo
+sustituye. Con algún tramo, la cifra y la tabla salen en cualquier `dayState`.
 
 ## Fuentes
 

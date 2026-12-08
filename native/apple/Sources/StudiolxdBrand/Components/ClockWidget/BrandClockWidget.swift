@@ -89,7 +89,11 @@ public struct ClockWidgetMessages: Sendable {
 ///   cerrarlo. `now` lo congela (pruebas y capturas). La cifra cambia sin animación, así que «Reducir movimiento» no
 ///   tiene nada que quitar.
 /// - Con el turno abierto y `onClockOut`, el botón es «Fichar salida» (`outline` destructivo); cerrado y con
-///   `onClockIn`, «Fichar entrada» (`primary`). Sin el cierre, el botón no se pinta.
+///   `onClockIn`, «Fichar entrada» (`primary`). Sin el cierre, el botón no se pinta. Con `primaryAction`, el botón es
+///   el de la app, en cualquier `dayState`, y no se pinta ninguno de los de fichar.
+/// - Lo que está en curso se cuenta con las tres piezas del widget: la línea del punto (`statusLabel`, qué pasa ahora;
+///   una etiqueta corta, sin horas), la cifra (cuánto lleva) y la tabla (desde cuándo). Con algún tramo, la cifra y la
+///   tabla salen en cualquier `dayState`: una interrupción de la desconexión en un día no laborable se cuenta igual.
 /// - La tabla de tramos y el aviso de error son parte del widget: pintan con los tokens `table.*` (talla `sm`) y
 ///   `alert.*` (tono `error`), como el `Table` y el `Alert` de React que el widget compone.
 /// - VoiceOver: el título es un encabezado del nivel `headingLevel`; la cifra se lee con su etiqueta y no se anuncia a
@@ -118,6 +122,9 @@ public struct BrandClockWidget<Footer: View>: View {
     private let elapsedLabel: String?
     private let notStartedLabel: String?
     private let dayStateLabel: String?
+    private let statusLabel: String?
+    private let statusTone: ClockWidgetStatusTone?
+    private let primaryAction: ClockWidgetPrimaryAction?
     private let formatDuration: ((Int, Int) -> String)?
     private let footer: Footer?
 
@@ -147,6 +154,12 @@ public struct BrandClockWidget<Footer: View>: View {
     ///   - titleLabel, clockInLabel, clockOutLabel, pendingLabel, elapsedLabel, notStartedLabel: anulan el texto de
     ///     `messages`.
     ///   - dayStateLabel: anula el rótulo del estado del día (y lo pinta también en `working`).
+    ///   - statusLabel: lo que pasa ahora, en la línea del punto («En pausa», «Interrupción de la desconexión»). Es una
+    ///     **etiqueta corta, sin punto, sin horas**: la cifra dice cuánto lleva y la tabla desde cuándo. Sale en
+    ///     cualquier `dayState` y gana a `dayStateLabel`.
+    ///   - statusTone: el tono del punto. Sin él, `active` con un tramo abierto y `neutral` sin él.
+    ///   - primaryAction: la acción principal, en el sitio y con el estilo del botón de fichar, en cualquier `dayState`.
+    ///     Con ella no se pintan «Fichar entrada» ni «Fichar salida».
     ///   - formatDuration: cómo se escribe una duración; sin ella, `messages.durationValue`.
     ///   - footer: el pie del widget (el enlace al histórico de fichajes, por ejemplo).
     public init(
@@ -173,6 +186,9 @@ public struct BrandClockWidget<Footer: View>: View {
         elapsedLabel: String? = nil,
         notStartedLabel: String? = nil,
         dayStateLabel: String? = nil,
+        statusLabel: String? = nil,
+        statusTone: ClockWidgetStatusTone? = nil,
+        primaryAction: ClockWidgetPrimaryAction? = nil,
         formatDuration: ((Int, Int) -> String)? = nil,
         @ViewBuilder footer: () -> Footer
     ) {
@@ -199,6 +215,9 @@ public struct BrandClockWidget<Footer: View>: View {
         self.elapsedLabel = elapsedLabel
         self.notStartedLabel = notStartedLabel
         self.dayStateLabel = dayStateLabel
+        self.statusLabel = statusLabel
+        self.statusTone = statusTone
+        self.primaryAction = primaryAction
         self.formatDuration = formatDuration
         self.footer = Footer.self == EmptyView.self ? nil : footer()
         _headingPoints = ScaledMetric(wrappedValue: headingLevel.points, relativeTo: .title)
@@ -222,9 +241,46 @@ public struct BrandClockWidget<Footer: View>: View {
         return formatDuration?(h, m) ?? messages.durationValue(h, m)
     }
 
+    private var layout: ClockWidgetLayout {
+        ClockWidgetLayout(entries: entries, dayState: dayState, messages: messages, dayStateLabel: dayStateLabel,
+                          statusLabel: statusLabel, statusTone: statusTone, hasPrimaryAction: primaryAction != nil,
+                          hasClockIn: onClockIn != nil, hasClockOut: onClockOut != nil)
+    }
+
+    /// El botón es uno: la acción principal de la app, si la hay, y si no, fichar entrada o salida según el turno.
+    @ViewBuilder private func actionButton(_ action: ClockWidgetLayout.Action) -> some View {
+        switch action {
+        case .primary:
+            if let primaryAction {
+                BrandButton(variant: primaryAction.destructive ? .outline : .primary, destructive: primaryAction.destructive,
+                            block: blockActions, action: primaryAction.action) {
+                    Text(verbatim: pending ? pendingLabel ?? messages.pending : primaryAction.label)
+                }
+                .disabled(pending || disabled)
+            }
+        case .clockOut:
+            if let onClockOut {
+                BrandButton(variant: .outline, destructive: true, block: blockActions, action: onClockOut) {
+                    Text(verbatim: pending ? pendingLabel ?? messages.pending : clockOutLabel ?? messages.clockOut)
+                }
+                .disabled(pending || disabled)
+            }
+        case .clockIn:
+            if let onClockIn {
+                BrandButton(variant: .primary, block: blockActions, action: onClockIn) {
+                    Text(verbatim: pending ? pendingLabel ?? messages.pending : clockInLabel ?? messages.clockIn)
+                }
+                .disabled(pending || disabled)
+            }
+        case .none:
+            EmptyView()
+        }
+    }
+
     private func content(at instant: Date) -> some View {
         let total = ClockDuration.clockedMinutes(entries, now: instant)
-        let status = dayStateLabel ?? messages.dayState(dayState)
+        let layout = self.layout
+        let status = layout.status
         return VStack(alignment: .leading, spacing: T.gap) {
             VStack(alignment: .leading, spacing: T.headerGap) {
                 // El título lleva su aire inferior (`text.heading-space-after`, 0,5 em) salvo si es lo último de la
@@ -238,13 +294,15 @@ public struct BrandClockWidget<Footer: View>: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let status {
-                    ClockWidgetStatus(text: status, open: running)
+                    ClockWidgetStatus(text: status, open: layout.statusActive)
                 }
             }
 
             if let error { ClockWidgetErrorNotice(message: error) }
 
-            if dayState == .working {
+            // La cifra y la tabla salen en `working` y en cualquier día con algún tramo (una interrupción de la
+            // desconexión en un día no laborable se cuenta igual que una jornada).
+            if layout.showsClock {
                 // Sin ningún tramo hoy no hay cifra: «0 min» se leería como un dato. Con algún tramo, aunque sume 0, sí.
                 if entries.isEmpty {
                     ClockWidgetNotStarted(text: notStartedLabel ?? messages.notStarted)
@@ -253,18 +311,7 @@ public struct BrandClockWidget<Footer: View>: View {
                                        labelHidden: elapsedLabelHidden)
                 }
 
-                if running, let onClockOut {
-                    BrandButton(variant: .outline, destructive: true, block: blockActions, action: onClockOut) {
-                        Text(verbatim: pending ? pendingLabel ?? messages.pending : clockOutLabel ?? messages.clockOut)
-                    }
-                    .disabled(pending || disabled)
-                }
-                if !running, let onClockIn {
-                    BrandButton(variant: .primary, block: blockActions, action: onClockIn) {
-                        Text(verbatim: pending ? pendingLabel ?? messages.pending : clockInLabel ?? messages.clockIn)
-                    }
-                    .disabled(pending || disabled)
-                }
+                actionButton(layout.action)
 
                 if showEntries && !entries.isEmpty {
                     ClockWidgetEntriesTable(
@@ -273,6 +320,8 @@ public struct BrandClockWidget<Footer: View>: View {
                         duration: duration, total: duration(total)
                     )
                 }
+            } else {
+                actionButton(layout.action)
             }
 
             if let footer {
@@ -310,6 +359,9 @@ extension BrandClockWidget where Footer == EmptyView {
         elapsedLabel: String? = nil,
         notStartedLabel: String? = nil,
         dayStateLabel: String? = nil,
+        statusLabel: String? = nil,
+        statusTone: ClockWidgetStatusTone? = nil,
+        primaryAction: ClockWidgetPrimaryAction? = nil,
         formatDuration: ((Int, Int) -> String)? = nil
     ) {
         self.init(entries: entries, date: date, dayState: dayState, onClockIn: onClockIn, onClockOut: onClockOut,
@@ -317,14 +369,15 @@ extension BrandClockWidget where Footer == EmptyView {
                   headingLevel: headingLevel, showEntries: showEntries, elapsedLabelHidden: elapsedLabelHidden,
                   blockActions: blockActions, messages: messages, titleLabel: titleLabel, clockInLabel: clockInLabel,
                   clockOutLabel: clockOutLabel, pendingLabel: pendingLabel, elapsedLabel: elapsedLabel,
-                  notStartedLabel: notStartedLabel, dayStateLabel: dayStateLabel,
-                  formatDuration: formatDuration) { EmptyView() }
+                  notStartedLabel: notStartedLabel, dayStateLabel: dayStateLabel, statusLabel: statusLabel,
+                  statusTone: statusTone, primaryAction: primaryAction, formatDuration: formatDuration) { EmptyView() }
     }
 }
 
 // MARK: - Partes
 
-/// El estado del día: un punto y su texto. El punto no es la única señal —el texto dice lo mismo—, así que se oculta.
+/// La línea del punto: lo que pasa ahora (`statusLabel`) o el estado del día. El punto no es la única señal —el texto dice
+/// lo mismo—, así que se oculta.
 private struct ClockWidgetStatus: View {
     let text: String
     let open: Bool
@@ -342,6 +395,13 @@ private struct ClockWidgetStatus: View {
                 .brandLinedFont(size: T.statusFontSize, weight: BrandTextTokens.fontWeight, lineHeight: BrandTextTokens.lineHeight)
                 .foregroundStyle(T.statusColor)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        // Se lee como el estado del widget, una sola vez al llegar (el `role="status"` de la web). No lleva datos, así que
+        // no cambia con el tic: solo cuando cambia lo que pasa («Trabajando» → «En pausa»), y entonces se anuncia con la
+        // prioridad por defecto, la de una región viva educada.
+        .accessibilityElement(children: .combine)
+        .onChange(of: text) { _, new in
+            AccessibilityNotification.Announcement(new).post()
         }
     }
 }
@@ -533,6 +593,30 @@ private struct ClockWidgetEntriesTable: View {
             BrandClockWidget(entries: open, onClockOut: {}, now: now, showEntries: false, elapsedLabelHidden: true,
                              blockActions: true)
             BrandClockWidget(entries: open, onClockOut: {})   // el reloj en vivo
+        }
+        .padding()
+    }
+}
+
+/// Lo que está en curso: las stories `Interrupción de la desconexión`, `En pausa` y `En espera`.
+#Preview("ClockWidget — en curso") {
+    let start = Calendar.current.startOfDay(for: Date())
+    let at = { (h: Double, m: Double) in start.addingTimeInterval(h * 3600 + m * 60) }
+    let now = at(10, 0)
+    return ScrollView {
+        VStack(alignment: .leading, spacing: BrandSpacing.s7) {
+            BrandClockWidget(entries: [ClockEntry(id: "i", start: at(9, 26))], date: "domingo, 15 de marzo",
+                             dayState: .nonWorking, now: now, blockActions: true,
+                             statusLabel: "Interrupción de la desconexión",
+                             primaryAction: ClockWidgetPrimaryAction("Terminar la interrupción") {})
+            BrandClockWidget(entries: [ClockEntry(id: "1", start: at(7, 30), end: at(10, 0))], date: "domingo, 15 de marzo",
+                             onClockIn: {}, now: now, blockActions: true, statusLabel: "En pausa", statusTone: .active,
+                             primaryAction: ClockWidgetPrimaryAction("Reanudar la jornada") {}) {
+                BrandButton("Fichar salida", variant: .text, destructive: true) {}
+            }
+            BrandClockWidget(entries: [ClockEntry(id: "1", start: at(8, 2), end: at(9, 30)), ClockEntry(id: "2", start: at(9, 45))],
+                             date: "domingo, 15 de marzo", onClockOut: {}, now: now, blockActions: true,
+                             statusLabel: "En espera")
         }
         .padding()
     }

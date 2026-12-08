@@ -148,4 +148,117 @@ describe('ClockWidget', () => {
     rerender(<ClockWidget entries={ABIERTO} now={AHORA} onClockOut={vi.fn()} />);
     expect(screen.getByRole('button', { name: ES.clockWidget.clockOut })).not.toHaveClass('button--block');
   });
+
+  describe('lo que está en curso', () => {
+    const INTERRUPCION: ClockEntry[] = [{ id: 'i', start: a(9, 26), end: null }];
+    const PAUSA: ClockEntry[] = [{ id: '1', start: a(7, 30), end: a(10, 0) }];
+
+    it('con `statusLabel` en `working` sale la línea del punto, como estado', () => {
+      const { container } = render(
+        <ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" statusLabel="Trabajando" onClockOut={vi.fn()} />,
+      );
+      const linea = screen.getByRole('status');
+      expect(linea).toHaveTextContent('Trabajando');
+      // Con un tramo abierto el punto se enciende solo.
+      expect(container.querySelector('.clock-widget__dot')).toHaveClass('clock-widget__dot--open');
+    });
+
+    it('sin `statusLabel`, en `working` no hay línea: todo sigue como antes', () => {
+      render(<ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" onClockOut={vi.fn()} />);
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('`statusLabel` gana al rótulo del día y `statusTone` decide el punto', () => {
+      const { container } = render(
+        <ClockWidget entries={PAUSA} now={AHORA} timeZone="UTC" statusLabel="En pausa" statusTone="active" />,
+      );
+      expect(screen.getByRole('status')).toHaveTextContent('En pausa');
+      expect(container.querySelector('.clock-widget__dot')).toHaveClass('clock-widget__dot--open');
+    });
+
+    it('`statusTone="neutral"` apaga el punto aunque haya un tramo abierto', () => {
+      const { container } = render(
+        <ClockWidget entries={ABIERTO} now={AHORA} timeZone="UTC" statusLabel="En espera" statusTone="neutral" />,
+      );
+      expect(container.querySelector('.clock-widget__dot')).not.toHaveClass('clock-widget__dot--open');
+    });
+
+    it('con `primaryAction` no sale el botón de fichar, aunque lleguen los manejadores', async () => {
+      const reanudar = vi.fn();
+      const entrar = vi.fn();
+      render(
+        <ClockWidget
+          entries={PAUSA}
+          now={AHORA}
+          timeZone="UTC"
+          onClockIn={entrar}
+          onClockOut={vi.fn()}
+          primaryAction={{ label: 'Reanudar la jornada', onAction: reanudar }}
+        />,
+      );
+      expect(screen.queryByRole('button', { name: ES.clockWidget.clockIn })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: ES.clockWidget.clockOut })).not.toBeInTheDocument();
+      const boton = screen.getByRole('button', { name: 'Reanudar la jornada' });
+      expect(boton).toHaveClass('button--primary');
+      await userEvent.click(boton);
+      expect(reanudar).toHaveBeenCalledTimes(1);
+      expect(entrar).not.toHaveBeenCalled();
+    });
+
+    it('`primaryAction` respeta `pending`, `disabled`, `blockActions` y `destructive`', () => {
+      const accion = { label: 'Terminar la interrupción', onAction: vi.fn(), destructive: true };
+      const { rerender } = render(
+        <ClockWidget entries={INTERRUPCION} now={AHORA} primaryAction={accion} blockActions disabled />,
+      );
+      const boton = screen.getByRole('button', { name: 'Terminar la interrupción' });
+      expect(boton).toBeDisabled();
+      expect(boton).toHaveClass('button--block', 'button--outline', 'button--destructive-intent');
+      rerender(<ClockWidget entries={INTERRUPCION} now={AHORA} primaryAction={accion} pending />);
+      expect(screen.getByRole('button', { name: ES.clockWidget.pending })).toBeDisabled();
+    });
+
+    it('un día no laborable con la interrupción en curso da la cifra viva, la fila «en curso» y la acción', () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.setSystemTime(AHORA);
+      render(
+        <ClockWidget
+          entries={INTERRUPCION}
+          dayState="non-working"
+          timeZone="UTC"
+          statusLabel="Interrupción de la desconexión"
+          primaryAction={{ label: 'Terminar la interrupción', onAction: vi.fn() }}
+        />,
+      );
+      expect(screen.getByRole('status')).toHaveTextContent('Interrupción de la desconexión');
+      expect(screen.queryByText(ES.clockWidget.nonWorking)).not.toBeInTheDocument();
+      expect(screen.getByRole('timer')).toHaveTextContent('34 min');
+      act(() => {
+        vi.advanceTimersByTime(60_000);
+      });
+      expect(screen.getByRole('timer')).toHaveTextContent('35 min');
+      expect(screen.getByRole('table', { name: ES.clockWidget.entries })).toBeInTheDocument();
+      expect(screen.getByText(ES.clockWidget.running)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Terminar la interrupción' })).toBeInTheDocument();
+    });
+
+    it('un día no laborable sin tramos sigue sin cifra ni tabla', () => {
+      render(<ClockWidget entries={[]} dayState="non-working" now={AHORA} />);
+      expect(screen.getByRole('status')).toHaveTextContent(ES.clockWidget.nonWorking);
+      expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      expect(screen.queryByText(ES.clockWidget.notStarted)).not.toBeInTheDocument();
+    });
+
+    it('la acción principal sale también en un día sin tramos', () => {
+      render(
+        <ClockWidget
+          entries={[]}
+          dayState="non-working"
+          now={AHORA}
+          primaryAction={{ label: 'Registrar una interrupción', onAction: vi.fn() }}
+        />,
+      );
+      expect(screen.getByRole('button', { name: 'Registrar una interrupción' })).toBeInTheDocument();
+    });
+  });
 });

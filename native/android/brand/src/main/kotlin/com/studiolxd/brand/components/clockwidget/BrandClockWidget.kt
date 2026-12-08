@@ -77,8 +77,17 @@ import com.studiolxd.brand.tokens.BrandTextTokens as Text
  * - Sin ningún tramo hoy, la cifra no dice «0 min»: dice [ClockWidgetMessages.notStarted] («No has fichado aún»), que
  *   [notStartedLabel] anula. Con algún tramo, aunque sume 0, se ve la duración.
  *
+ * - Lo que está en curso se cuenta con las tres piezas del widget: la línea del punto ([statusLabel], qué pasa ahora;
+ *   una etiqueta corta, sin horas), la cifra (cuánto lleva) y la tabla (desde cuándo). Con algún tramo, la cifra y la
+ *   tabla salen en cualquier [dayState]: una interrupción de la desconexión en un día no laborable se cuenta igual.
+ *
  * @param elapsedLabelHidden no pinta la etiqueta de la cifra («Trabajado hoy»); TalkBack la sigue leyendo.
  * @param blockActions el botón de fichar a todo el ancho del widget.
+ * @param statusLabel lo que pasa ahora, en la línea del punto («En pausa», «Interrupción de la desconexión»). Es una
+ *   **etiqueta corta, sin punto, sin horas**. Sale en cualquier [dayState] y gana a [dayStateLabel].
+ * @param statusTone el tono del punto. Sin él, `Active` con un tramo abierto y `Neutral` sin él.
+ * @param primaryAction la acción principal, en el sitio y con el estilo del botón de fichar, en cualquier [dayState]. Con
+ *   ella no se pintan «Fichar entrada» ni «Fichar salida».
  */
 @Composable
 fun BrandClockWidget(
@@ -106,6 +115,9 @@ fun BrandClockWidget(
     elapsedLabel: String? = null,
     notStartedLabel: String? = null,
     dayStateLabel: String? = null,
+    statusLabel: String? = null,
+    statusTone: ClockWidgetStatusTone? = null,
+    primaryAction: ClockWidgetPrimaryAction? = null,
     formatDuration: ((hours: Int, minutes: Int) -> String)? = null,
     footer: (@Composable () -> Unit)? = null,
 ) {
@@ -127,7 +139,38 @@ fun BrandClockWidget(
         formatDuration?.invoke(h, m) ?: messages.durationValue(h, m)
     }
     val total = ClockDuration.clockedMinutes(entries, instant)
-    val status = dayStateLabel ?: messages.dayState(dayState)
+    val layout = ClockWidgetLayout.resolve(
+        entries, dayState, messages, dayStateLabel, statusLabel, statusTone,
+        hasPrimaryAction = primaryAction != null, hasClockIn = onClockIn != null, hasClockOut = onClockOut != null,
+    )
+    val status = layout.status
+    val enabled = !(pending || disabled)
+    // El botón es uno: la acción principal de la app, si la hay, y si no, fichar entrada o salida según el turno.
+    val action: @Composable () -> Unit = {
+        when (layout.action) {
+            ClockWidgetLayout.Action.Primary -> if (primaryAction != null) {
+                BrandButton(
+                    if (pending) pendingLabel ?: messages.pending else primaryAction.label,
+                    onClick = primaryAction.onAction,
+                    variant = if (primaryAction.destructive) ButtonVariant.Outline else ButtonVariant.Primary,
+                    destructive = primaryAction.destructive, block = blockActions, enabled = enabled,
+                )
+            }
+            ClockWidgetLayout.Action.ClockOut -> if (onClockOut != null) {
+                BrandButton(
+                    if (pending) pendingLabel ?: messages.pending else clockOutLabel ?: messages.clockOut,
+                    onClick = onClockOut, variant = ButtonVariant.Outline, destructive = true, block = blockActions, enabled = enabled,
+                )
+            }
+            ClockWidgetLayout.Action.ClockIn -> if (onClockIn != null) {
+                BrandButton(
+                    if (pending) pendingLabel ?: messages.pending else clockInLabel ?: messages.clockIn,
+                    onClick = onClockIn, variant = ButtonVariant.Primary, block = blockActions, enabled = enabled,
+                )
+            }
+            ClockWidgetLayout.Action.None -> Unit
+        }
+    }
     val formatter = remember(locale, timeZone) { ClockDuration.timeFormatter(locale, timeZone) }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(T.gap)) {
@@ -139,12 +182,14 @@ fun BrandClockWidget(
             if (date != null) {
                 BrandBasicText(date, style = brandBaseTextStyle(T.dateFontSize, Text.fontWeight, Text.lineHeight, color = T.dateColor.current))
             }
-            if (status != null) ClockWidgetStatus(status, running)
+            if (status != null) ClockWidgetStatus(status, layout.statusActive)
         }
 
         if (error != null) ClockWidgetErrorNotice(error)
 
-        if (dayState == ClockWidgetDayState.Working) {
+        // La cifra y la tabla salen en `Working` y en cualquier día con algún tramo (una interrupción de la desconexión
+        // en un día no laborable se cuenta igual que una jornada).
+        if (layout.showsClock) {
             // Sin ningún tramo hoy no hay cifra: «0 min» se leería como un dato. Con algún tramo, aunque sume 0, sí.
             if (entries.isEmpty()) {
                 ClockWidgetNotStarted(notStartedLabel ?: messages.notStarted)
@@ -152,22 +197,13 @@ fun BrandClockWidget(
                 ClockWidgetElapsed(duration(total), elapsedLabel ?: messages.elapsed, elapsedLabelHidden)
             }
 
-            if (running && onClockOut != null) {
-                BrandButton(
-                    if (pending) pendingLabel ?: messages.pending else clockOutLabel ?: messages.clockOut,
-                    onClick = onClockOut, variant = ButtonVariant.Outline, destructive = true, block = blockActions, enabled = !(pending || disabled),
-                )
-            }
-            if (!running && onClockIn != null) {
-                BrandButton(
-                    if (pending) pendingLabel ?: messages.pending else clockInLabel ?: messages.clockIn,
-                    onClick = onClockIn, variant = ButtonVariant.Primary, block = blockActions, enabled = !(pending || disabled),
-                )
-            }
+            action()
 
             if (showEntries && entries.isNotEmpty()) {
                 ClockWidgetEntriesTable(entries, instant, messages, formatter, duration, duration(total))
             }
+        } else {
+            action()
         }
 
         if (footer != null) {
@@ -176,10 +212,19 @@ fun BrandClockWidget(
     }
 }
 
-/** El estado del día: un punto y su texto. El punto no es la única señal —el texto dice lo mismo—, así que se oculta. */
+/**
+ * La línea del punto: lo que pasa ahora ([statusLabel][BrandClockWidget]) o el estado del día. El punto no es la única
+ * señal —el texto dice lo mismo—, así que se oculta. Se lee como el estado del widget: una región viva educada (el
+ * `role="status"` de la web), que TalkBack anuncia solo cuando cambia el texto («Trabajando» → «En pausa»). No lleva
+ * datos, así que no cambia con el tic.
+ */
 @Composable
 private fun ClockWidgetStatus(text: String, open: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(T.statusGap)) {
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(T.statusGap),
+    ) {
         Box(
             Modifier
                 .size(T.statusDotSize.scaledByFontScale())

@@ -20,6 +20,13 @@
       ],
       "default": "working"
     },
+    "statusTone": {
+      "type": "union",
+      "values": [
+        "active",
+        "neutral"
+      ]
+    },
     "headingLevel": {
       "type": "union",
       "values": [
@@ -119,6 +126,14 @@
       "reason": "Es texto (`String?`): anula el rótulo que sale de `messages` según `dayState`."
     },
     {
+      "prop": "statusLabel",
+      "reason": "Es texto (`String?`): la etiqueta corta de lo que está en curso, escrita por la app. Con ella la línea del punto sale en cualquier `dayState` y gana a `dayStateLabel`, como en React."
+    },
+    {
+      "prop": "primaryAction",
+      "reason": "Es un objeto con un cierre, no un caso: `ClockWidgetPrimaryAction(_ label:destructive:action:)` en Swift y `ClockWidgetPrimaryAction(label, onAction, destructive)` en Kotlin. Ocupa el sitio del botón de fichar y lo sustituye, como en React."
+    },
+    {
       "prop": "formatDuration",
       "reason": "Es una función (`(Int, Int) -> String`): anula `messages.durationValue`, que escribe «2 h 14 min»."
     },
@@ -138,6 +153,8 @@
     "Con tipo dinámico y con la escala de fuente de Android crecen el título (con su aire de 0,5 em), la fecha, la cifra, la tabla y el punto de estado; en la web son fijos.",
     "El texto se ve algo más ligero que en la web: el eje `opsz` de Google Sans Flex se queda en su valor por defecto en nativo (Fuentes, en native/README.md).",
     "Sin ningún tramo, la frase de `messages.notStarted` ocupa el sitio de la cifra con los tokens `clock-widget.not-started-*` y se lee sola, sin el rasgo `updatesFrequently` (iOS) ni la etiqueta: no hay nada que contar. Con `elapsedLabelHidden`, la etiqueta no se pinta pero sigue siendo la etiqueta de accesibilidad de la cifra (`accessibilityLabel` en SwiftUI, `contentDescription` en Compose), como el `VisuallyHidden` de la web.",
-    "`blockActions` pasa `block` al `BrandButton` de fichar: a todo el ancho del widget, como `Button block` en React."
+    "`blockActions` pasa `block` al `BrandButton` de fichar: a todo el ancho del widget, como `Button block` en React.",
+    "La línea de estado se lee como estado y no se repite con el tic, como el `role=\"status\"` de la web: en iOS es un solo elemento de accesibilidad (punto y texto combinados) que VoiceOver lee al llegar y que se anuncia, con la prioridad por defecto, solo cuando cambia su texto; en Android, una región viva educada (`LiveRegionMode.Polite`) que TalkBack anuncia solo cuando cambia. El punto, como en React, es decorativo.",
+    "`primaryAction.destructive` pinta el botón en `outline` destructivo, como «Fichar salida»; sin él, `primary`. El texto del botón mientras `pending` es `messages.pending`/`pendingLabel`, igual que el de fichar."
   ]
 }

@@ -14,6 +14,10 @@ import com.studiolxd.brand.components.card.BrandCard
 import com.studiolxd.brand.components.card.CardPreviewContent
 import com.studiolxd.brand.components.card.CardTone
 import com.studiolxd.brand.components.clockwidget.ClockWidgetDayState
+import com.studiolxd.brand.components.clockwidget.ClockWidgetInProgressPreviewContent
+import com.studiolxd.brand.components.clockwidget.PreviewClockInterruptionWidget
+import com.studiolxd.brand.components.clockwidget.PreviewClockPausedWidget
+import com.studiolxd.brand.components.clockwidget.PreviewClockWaitingWidget
 import com.studiolxd.brand.components.clockwidget.ClockWidgetPreviewContent
 import com.studiolxd.brand.components.clockwidget.PreviewClockClosed
 import com.studiolxd.brand.components.clockwidget.PreviewClockFooter
@@ -85,6 +89,21 @@ class R7SnapshotTest {
     fun clockWidgetBlockActionsLikeStory() = paparazzi.brandComparison("boton-ancho-completo", 480, R7Heights.CLOCK_BLOCK_ACTIONS) {
         Story { PreviewClockWidget(emptyList(), blockActions = true) }
     }
+
+    /** Lo que está en curso: la interrupción de la desconexión, la pausa y la espera. */
+    @Test
+    fun clockWidgetInProgressVariants() = paparazzi.brandSnapshots { ClockWidgetInProgressPreviewContent() }
+
+    @Test
+    fun clockWidgetInterruptionLikeStory() = paparazzi.brandComparison("interrupcion", 480, R7Heights.CLOCK_INTERRUPTION) {
+        Story { PreviewClockInterruptionWidget() }
+    }
+
+    @Test
+    fun clockWidgetPausedLikeStory() = paparazzi.brandComparison("en-pausa", 480, R7Heights.CLOCK_PAUSED) { Story { PreviewClockPausedWidget() } }
+
+    @Test
+    fun clockWidgetWaitingLikeStory() = paparazzi.brandComparison("en-espera", 480, R7Heights.CLOCK_WAITING) { Story { PreviewClockWaitingWidget() } }
 
     @Test
     fun logoVariants() = paparazzi.brandComparison("logo", 420, 600) { LogoPreviewContent() }
@@ -177,6 +196,9 @@ class R7SnapshotTest {
 private object R7Heights {
     const val CLOCK_LABEL_HIDDEN = 215
     const val CLOCK_BLOCK_ACTIONS = 211
+    const val CLOCK_INTERRUPTION = 356
+    const val CLOCK_PAUSED = 404
+    const val CLOCK_WAITING = 433
     const val CARD_PRIMARY = 290
     const val CARD_OUTLINE = 292
     const val CARD_ACCENT_2 = 350

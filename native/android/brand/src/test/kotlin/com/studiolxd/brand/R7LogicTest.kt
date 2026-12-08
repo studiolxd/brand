@@ -6,7 +6,9 @@ import com.studiolxd.brand.components.card.cardAccessibilityText
 import com.studiolxd.brand.components.clockwidget.ClockDuration
 import com.studiolxd.brand.components.clockwidget.ClockEntry
 import com.studiolxd.brand.components.clockwidget.ClockWidgetDayState
+import com.studiolxd.brand.components.clockwidget.ClockWidgetLayout
 import com.studiolxd.brand.components.clockwidget.ClockWidgetMessages
+import com.studiolxd.brand.components.clockwidget.ClockWidgetStatusTone
 import androidx.compose.ui.unit.dp
 import com.studiolxd.brand.components.link.LinkIconPosition
 import com.studiolxd.brand.components.link.LinkTone
@@ -85,6 +87,69 @@ class R7LogicTest {
         assertEquals("hh:mm a", ClockDuration.twoDigitHour("h:mm a"))
         assertEquals("HH:mm", ClockDuration.twoDigitHour("HH:mm"))
         assertEquals("HH 'h' mm", ClockDuration.twoDigitHour("H 'h' mm"))
+    }
+
+    // Lo que está en curso (los casos de `ClockWidget.test.tsx`).
+    private val openDay = listOf(ClockEntry("1", at(8, 0), at(9, 30)), ClockEntry("2", at(9, 45)))
+    private val paused = listOf(ClockEntry("1", at(7, 30), at(10, 0)))
+    private val es = ClockWidgetMessages.Es
+
+    @Test
+    fun statusToneMatchesReact() {
+        assertEquals(listOf("active", "neutral"), ClockWidgetStatusTone.entries.map { it.value })
+    }
+
+    @Test
+    fun statusLabelShowsTheLineInWorking() {
+        val layout = ClockWidgetLayout.resolve(openDay, ClockWidgetDayState.Working, es, statusLabel = "Trabajando", hasClockOut = true)
+        assertEquals("Trabajando", layout.status)
+        assertTrue(layout.statusActive, "con un tramo abierto el punto se enciende solo")
+        val without = ClockWidgetLayout.resolve(openDay, ClockWidgetDayState.Working, es, hasClockOut = true)
+        assertNull(without.status)
+        assertEquals(ClockWidgetLayout.Action.ClockOut, without.action)
+    }
+
+    @Test
+    fun statusLabelWinsAndStatusToneDecidesTheDot() {
+        val pausedLayout = ClockWidgetLayout.resolve(
+            paused, ClockWidgetDayState.Working, es, dayStateLabel = "Otro", statusLabel = "En pausa", statusTone = ClockWidgetStatusTone.Active,
+        )
+        assertEquals("En pausa", pausedLayout.status)
+        assertTrue(pausedLayout.statusActive)
+        val waiting = ClockWidgetLayout.resolve(openDay, ClockWidgetDayState.Working, es, statusLabel = "En espera", statusTone = ClockWidgetStatusTone.Neutral)
+        assertFalse(waiting.statusActive)
+    }
+
+    @Test
+    fun primaryActionReplacesTheClockButtons() {
+        for (entries in listOf(paused, openDay)) {
+            val layout = ClockWidgetLayout.resolve(entries, ClockWidgetDayState.Working, es, hasPrimaryAction = true, hasClockIn = true, hasClockOut = true)
+            assertEquals(ClockWidgetLayout.Action.Primary, layout.action)
+        }
+        val nonWorking = ClockWidgetLayout.resolve(emptyList(), ClockWidgetDayState.NonWorking, es, hasPrimaryAction = true)
+        assertEquals(ClockWidgetLayout.Action.Primary, nonWorking.action, "la acción principal sale también en un día sin tramos")
+    }
+
+    @Test
+    fun anInterruptionOnANonWorkingDayShowsTheClock() {
+        val interruption = listOf(ClockEntry("i", at(9, 26)))
+        val layout = ClockWidgetLayout.resolve(
+            interruption, ClockWidgetDayState.NonWorking, es, statusLabel = "Interrupción de la desconexión", hasPrimaryAction = true, hasClockIn = true,
+        )
+        assertEquals("Interrupción de la desconexión", layout.status)
+        assertTrue(layout.statusActive)
+        assertTrue(layout.showsClock)
+        assertEquals(ClockWidgetLayout.Action.Primary, layout.action)
+        assertEquals(34, ClockDuration.clockedMinutes(interruption, now))
+    }
+
+    @Test
+    fun aNonWorkingDayWithoutEntriesStaysAsBefore() {
+        val layout = ClockWidgetLayout.resolve(emptyList(), ClockWidgetDayState.NonWorking, es, hasClockIn = true)
+        assertEquals("Día no laborable", layout.status)
+        assertFalse(layout.statusActive)
+        assertFalse(layout.showsClock)
+        assertEquals(ClockWidgetLayout.Action.None, layout.action, "en un día en el que no se ficha no hay botón de fichar")
     }
 
     @Test

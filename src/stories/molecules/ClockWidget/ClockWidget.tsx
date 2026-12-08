@@ -15,9 +15,36 @@ export type { ClockEntry } from './clockDuration';
 
 /**
  * El estado del día. `working` es el único en el que se ficha: en los otros
- * tres el widget enseña por qué no hay nada que fichar y no pinta el botón.
+ * tres el widget enseña por qué no hay nada que fichar y no pinta el botón de
+ * fichar. Si en uno de ellos llegan tramos (una interrupción de la desconexión
+ * en un día no laborable), la cifra y la tabla salen igual que en `working`.
  */
 export type ClockWidgetDayState = 'working' | 'non-working' | 'vacation' | 'absence';
+
+/**
+ * El tono del punto de la línea de estado. `active`: algo está en curso (el
+ * turno, una pausa, una espera, una interrupción de la desconexión) y el punto
+ * se enciende con el verde de acierto. `neutral`: no pasa nada que corra (un
+ * día no laborable, unas vacaciones) y el punto va con la línea del sistema.
+ */
+export type ClockWidgetStatusTone = 'active' | 'neutral';
+
+/**
+ * La acción principal que la app pone en el sitio del botón de fichar: la que
+ * cierra lo que está en curso («Terminar la interrupción», «Reanudar la
+ * jornada»). Con ella el widget no pinta «Fichar entrada» ni «Fichar salida».
+ */
+export interface ClockWidgetPrimaryAction {
+  /** El texto del botón, ya traducido. */
+  label: string;
+  /** Se llama al pulsar el botón. */
+  onAction: () => void;
+  /**
+   * La acción hace perder algo o lo cierra: el botón va en `outline`
+   * destructivo, como «Fichar salida». Default `false`: botón `primary`.
+   */
+  destructive?: boolean;
+}
 
 /**
  * Los textos del fichaje. Todo es **cromo**: el título del widget, los dos
@@ -133,6 +160,28 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
   notStartedLabel?: string;
   /** Texto del estado del día. Sin él, sale del espacio según `dayState`. */
   dayStateLabel?: ReactNode;
+  /**
+   * Lo que pasa ahora, en la línea del punto: «Trabajando», «En pausa», «En
+   * espera», «A disposición», «Interrupción de la desconexión». Es una
+   * **etiqueta corta, sin punto, sin horas**: la cifra dice cuánto lleva y la
+   * tabla desde cuándo. Con ella la línea sale en cualquier `dayState`, también
+   * en `working`, y gana a `dayStateLabel`. Sin ella, la línea es la de siempre:
+   * solo en los días en los que no se ficha.
+   */
+  statusLabel?: string;
+  /**
+   * El tono del punto de la línea de estado. Sin él, `active` si hay un tramo
+   * abierto y `neutral` si no, como hasta ahora.
+   */
+  statusTone?: ClockWidgetStatusTone;
+  /**
+   * La acción principal, en el sitio y con el estilo del botón de fichar
+   * (`primary`, o `outline` destructivo con `destructive`; con `blockActions`,
+   * `pending` y `disabled`). Se pinta en cualquier `dayState`, y con ella el
+   * widget no pinta «Fichar entrada» ni «Fichar salida» aunque reciba
+   * `onClockIn` u `onClockOut`.
+   */
+  primaryAction?: ClockWidgetPrimaryAction;
   /** Cómo se escribe una duración. Sin ella, sale de `clockWidget.durationValue`. */
   formatDuration?: (hours: number, minutes: number) => string;
 }
@@ -144,6 +193,11 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
  * **No ficha, ni sabe de permisos, ni de husos.** Recibe los tramos y llama a
  * `onClockIn`/`onClockOut`; quien lo usa decide qué pasa después y le vuelve a
  * pasar los tramos. Tampoco decide si hoy se trabaja: eso llega en `dayState`.
+ *
+ * **Lo que está en curso se cuenta con tres piezas**: la línea del punto
+ * (`statusLabel`, qué pasa ahora), la cifra (cuánto lleva) y la tabla (los
+ * tramos y desde cuándo). La acción que lo cierra va en `primaryAction`, en el
+ * sitio del botón de fichar.
  *
  * El reloj corre solo mientras haya un tramo abierto —un tic por segundo— y se
  * para al cerrarlo. `now` lo congela, que es lo que hacen los tests y las
@@ -173,6 +227,9 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
   elapsedLabel,
   notStartedLabel,
   dayStateLabel,
+  statusLabel,
+  statusTone,
+  primaryAction,
   formatDuration,
   className,
   ...rest
@@ -201,9 +258,48 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
   const totalMinutes = clockedMinutes(entries, instant);
   const working = dayState === 'working';
 
-  const estado: ReactNode = dayStateLabel ?? (working
+  // La línea del punto: lo que la app dice que pasa ahora, y si no, el rótulo
+  // del día en el que no se ficha (en `working`, nada).
+  const estado: ReactNode = statusLabel || (dayStateLabel ?? (working
     ? null
-    : t(dayState === 'vacation' ? 'vacation' : dayState === 'absence' ? 'absence' : 'nonWorking'));
+    : t(dayState === 'vacation' ? 'vacation' : dayState === 'absence' ? 'absence' : 'nonWorking')));
+  const activo = (statusTone ?? (running ? 'active' : 'neutral')) === 'active';
+
+  // La cifra y la tabla salen en cualquier día con algún tramo: un día no
+  // laborable con una interrupción de la desconexión la cuenta igual que una
+  // jornada. Sin tramos, solo `working` tiene algo que decir en ese sitio.
+  const conTramos = entries.length > 0;
+  const textoDelBoton = (label: string) => (pending ? t('pending', pendingLabel) : label);
+
+  // El botón es uno. La acción principal de la app, si la hay, ocupa su sitio
+  // en cualquier día y manda sobre fichar; si no, fichar entrada o salida según
+  // el turno, y solo en `working`.
+  const accion: ReactNode = primaryAction ? (
+    <p className="clock-widget__actions">
+      <Button
+        type="button"
+        variant={primaryAction.destructive ? 'outline' : 'primary'}
+        destructive={primaryAction.destructive}
+        block={blockActions}
+        disabled={pending || disabled}
+        onClick={primaryAction.onAction}
+      >
+        {textoDelBoton(primaryAction.label)}
+      </Button>
+    </p>
+  ) : working && running && onClockOut ? (
+    <p className="clock-widget__actions">
+      <Button type="button" variant="outline" destructive block={blockActions} disabled={pending || disabled} onClick={onClockOut}>
+        {textoDelBoton(t('clockOut', clockOutLabel))}
+      </Button>
+    </p>
+  ) : working && !running && onClockIn ? (
+    <p className="clock-widget__actions">
+      <Button type="button" variant="primary" block={blockActions} disabled={pending || disabled} onClick={onClockIn}>
+        {textoDelBoton(t('clockIn', clockInLabel))}
+      </Button>
+    </p>
+  ) : null;
 
   return (
     <section
@@ -214,10 +310,13 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
       <div className="clock-widget__header">
         <Heading level={headingLevel}>{t('title', titleLabel)}</Heading>
         {date ? <p className="clock-widget__date">{date}</p> : null}
+        {/* `role="status"`: la línea dice el estado y, si cambia (de «Trabajando»
+            a «En pausa»), se anuncia con cortesía. No se repite cada segundo
+            porque no lleva datos: lo que corre es la cifra, que es un `timer`. */}
         {estado ? (
-          <p className="clock-widget__status">
+          <p className="clock-widget__status" role="status">
             <span
-              className={['clock-widget__dot', running ? 'clock-widget__dot--open' : ''].filter(Boolean).join(' ')}
+              className={['clock-widget__dot', activo ? 'clock-widget__dot--open' : ''].filter(Boolean).join(' ')}
               aria-hidden="true"
             />
             {estado}
@@ -227,13 +326,13 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 
-      {working ? (
+      {working || conTramos ? (
         <>
           {/* Sin ningún tramo hoy no hay cifra que dar: «0 min» se leería
               como un dato (has trabajado cero minutos) cuando lo que pasa es
               que todavía no se ha empezado. Con algún tramo, aunque sume 0,
               se ve la duración: ese cero sí es un dato. */}
-          {entries.length === 0 ? (
+          {!conTramos ? (
             <p className="clock-widget__not-started">{t('notStarted', notStartedLabel)}</p>
           ) : (
             /* `role="timer"` no anuncia cada segundo: el lector de pantalla lo
@@ -248,23 +347,9 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
             </p>
           )}
 
-          {running && onClockOut ? (
-            <p className="clock-widget__actions">
-              <Button type="button" variant="outline" destructive block={blockActions} disabled={pending || disabled} onClick={onClockOut}>
-                {pending ? t('pending', pendingLabel) : t('clockOut', clockOutLabel)}
-              </Button>
-            </p>
-          ) : null}
+          {accion}
 
-          {!running && onClockIn ? (
-            <p className="clock-widget__actions">
-              <Button type="button" variant="primary" block={blockActions} disabled={pending || disabled} onClick={onClockIn}>
-                {pending ? t('pending', pendingLabel) : t('clockIn', clockInLabel)}
-              </Button>
-            </p>
-          ) : null}
-
-          {showEntries && entries.length > 0 ? (
+          {showEntries && conTramos ? (
             <Table caption={t('entries')} size="sm">
               <TableHead>
                 <TableRow>
@@ -293,7 +378,7 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
             </Table>
           ) : null}
         </>
-      ) : null}
+      ) : accion}
 
       {footer ? <div className="clock-widget__footer">{footer}</div> : null}
     </section>

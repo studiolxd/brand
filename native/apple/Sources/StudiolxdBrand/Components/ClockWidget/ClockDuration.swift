@@ -9,6 +9,65 @@ public enum ClockWidgetDayState: String, CaseIterable, Sendable {
     case absence
 }
 
+/// El tono del punto de la línea de estado (`ClockWidgetStatusTone` de React). `active`: algo está en curso (el turno, una
+/// pausa, una espera, una interrupción de la desconexión) y el punto se enciende. `neutral`: no corre nada (un día no
+/// laborable, unas vacaciones) y el punto va con la línea del sistema.
+public enum ClockWidgetStatusTone: String, CaseIterable, Sendable {
+    case active
+    case neutral
+}
+
+/// La acción principal que la app pone en el sitio del botón de fichar (`primaryAction` de React): la que cierra lo que
+/// está en curso («Terminar la interrupción», «Reanudar la jornada»). Con ella el widget no pinta «Fichar entrada» ni
+/// «Fichar salida».
+public struct ClockWidgetPrimaryAction {
+    /// El texto del botón, ya traducido.
+    public let label: String
+    /// La acción hace perder algo o lo cierra: el botón va en `outline` destructivo, como «Fichar salida». Por defecto
+    /// `false`: botón `primary`.
+    public let destructive: Bool
+    /// Se llama al pulsar el botón.
+    public let action: () -> Void
+
+    public init(_ label: String, destructive: Bool = false, action: @escaping () -> Void) {
+        self.label = label
+        self.destructive = destructive
+        self.action = action
+    }
+}
+
+/// Lo que pinta el widget, decidido sin vista: la línea del punto, si hay cifra y qué botón ocupa el sitio del de
+/// fichar. Las mismas reglas que `ClockWidget.tsx`, y lo que comprueban las pruebas de lógica.
+struct ClockWidgetLayout: Equatable {
+    enum Action: Equatable { case none, clockIn, clockOut, primary }
+
+    /// El texto de la línea del punto; `nil`, sin línea.
+    let status: String?
+    /// El punto encendido (`status-dot-open-bg`) o apagado (`status-dot-closed-bg`).
+    let statusActive: Bool
+    /// La cifra (o «No has fichado aún») y la tabla: en `working`, y en cualquier día con algún tramo.
+    let showsClock: Bool
+    /// El botón que ocupa el sitio del de fichar.
+    let action: Action
+
+    init(
+        entries: [ClockEntry], dayState: ClockWidgetDayState, messages: ClockWidgetMessages,
+        dayStateLabel: String? = nil, statusLabel: String? = nil, statusTone: ClockWidgetStatusTone? = nil,
+        hasPrimaryAction: Bool = false, hasClockIn: Bool = false, hasClockOut: Bool = false
+    ) {
+        let running = ClockDuration.isRunning(entries)
+        let working = dayState == .working
+        let label = statusLabel.flatMap { $0.isEmpty ? nil : $0 }
+        status = label ?? dayStateLabel ?? messages.dayState(dayState)
+        statusActive = (statusTone ?? (running ? .active : .neutral)) == .active
+        showsClock = working || !entries.isEmpty
+        action = hasPrimaryAction ? .primary
+            : working && running && hasClockOut ? .clockOut
+            : working && !running && hasClockIn ? .clockIn
+            : .none
+    }
+}
+
 /// Un tramo fichado: la entrada y, si ya se fichó, la salida (`ClockEntry` de React). Sin `end`, es el turno abierto.
 public struct ClockEntry: Identifiable, Hashable, Sendable {
     public let id: String

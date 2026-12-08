@@ -5,6 +5,7 @@ import StudiolxdBrand
 let r7Parity: [String: [String: [String]]] = [
     "ClockWidget": [
         "dayState": ClockWidgetDayState.allCases.map(\.rawValue),
+        "statusTone": ClockWidgetStatusTone.allCases.map(\.rawValue),
         "headingLevel": HeadingLevel.allCases.map { String($0.rawValue) },
     ],
     "Logo": [

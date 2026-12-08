@@ -25,6 +25,12 @@ internal val PreviewClockFullDay = listOf(
     ClockEntry("3", previewClockAt(12, 40), previewClockAt(15, 5)),
 )
 
+/** Fuera de la jornada: el tramo de la interrupción de la desconexión, abierto. */
+internal val PreviewClockInterruption = listOf(ClockEntry("i", previewClockAt(9, 26)))
+
+/** La jornada, parada en la pausa: lo trabajado hasta ahora. */
+internal val PreviewClockBeforeBreak = listOf(ClockEntry("1", previewClockAt(7, 30), previewClockAt(10, 0)))
+
 /** Un widget con los datos de las stories y el reloj congelado. */
 @Composable
 internal fun PreviewClockWidget(
@@ -35,12 +41,42 @@ internal fun PreviewClockWidget(
     showEntries: Boolean = true,
     elapsedLabelHidden: Boolean = false,
     blockActions: Boolean = false,
+    statusLabel: String? = null,
+    statusTone: ClockWidgetStatusTone? = null,
+    primaryAction: ClockWidgetPrimaryAction? = null,
     footer: (@Composable () -> Unit)? = null,
 ) = BrandClockWidget(
     entries = entries, date = PreviewClockDay, dayState = dayState, onClockIn = {}, onClockOut = {}, pending = pending,
     error = error, now = PreviewClockNow, timeZone = PreviewClockZone, showEntries = showEntries,
-    elapsedLabelHidden = elapsedLabelHidden, blockActions = blockActions, footer = footer,
+    elapsedLabelHidden = elapsedLabelHidden, blockActions = blockActions, statusLabel = statusLabel, statusTone = statusTone,
+    primaryAction = primaryAction, footer = footer,
 )
+
+/** Las stories de lo que está en curso: `Interrupción de la desconexión`, `En pausa` y `En espera`. */
+@Composable
+internal fun PreviewClockInterruptionWidget() = PreviewClockWidget(
+    PreviewClockInterruption, dayState = ClockWidgetDayState.NonWorking, blockActions = true,
+    statusLabel = "Interrupción de la desconexión", primaryAction = ClockWidgetPrimaryAction("Terminar la interrupción", onAction = {}),
+)
+
+@Composable
+internal fun PreviewClockPausedWidget() = PreviewClockWidget(
+    PreviewClockBeforeBreak, blockActions = true, statusLabel = "En pausa", statusTone = ClockWidgetStatusTone.Active,
+    primaryAction = ClockWidgetPrimaryAction("Reanudar la jornada", onAction = {}),
+    footer = { BrandButton("Fichar salida", onClick = {}, variant = ButtonVariant.Text, destructive = true) },
+)
+
+@Composable
+internal fun PreviewClockWaitingWidget() = PreviewClockWidget(PreviewClockOpen, blockActions = true, statusLabel = "En espera")
+
+@Composable
+internal fun ClockWidgetInProgressPreviewContent() {
+    Column(verticalArrangement = Arrangement.spacedBy(BrandSpacing.s7)) {
+        PreviewClockInterruptionWidget()
+        PreviewClockPausedWidget()
+        PreviewClockWaitingWidget()
+    }
+}
 
 @Composable
 internal fun PreviewClockFooter() = BrandButton("Ver mis fichajes", onClick = {}, variant = ButtonVariant.Text, tone = ButtonTone.Ink)
@@ -66,3 +102,11 @@ internal fun ClockWidgetPreviewLight() = BrandPreviewSurface(dark = false) { Clo
 @Preview(name = "ClockWidget — oscuro", showBackground = true, widthDp = 420, heightDp = 2800)
 @Composable
 internal fun ClockWidgetPreviewDark() = BrandPreviewSurface(dark = true) { ClockWidgetPreviewContent() }
+
+@Preview(name = "ClockWidget — en curso, claro", showBackground = true, widthDp = 420, heightDp = 1400)
+@Composable
+internal fun ClockWidgetInProgressPreviewLight() = BrandPreviewSurface(dark = false) { ClockWidgetInProgressPreviewContent() }
+
+@Preview(name = "ClockWidget — en curso, oscuro", showBackground = true, widthDp = 420, heightDp = 1400)
+@Composable
+internal fun ClockWidgetInProgressPreviewDark() = BrandPreviewSurface(dark = true) { ClockWidgetInProgressPreviewContent() }

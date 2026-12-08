@@ -71,6 +71,35 @@ final class ClockWidgetSnapshotTests: XCTestCase {
 
     func testPendingLikeStory() { snap(widget(open, pending: true), height: 408, named: "fichando") }
 
+    // MARK: Lo que está en curso
+
+    /// Fuera de la jornada: el tramo de la interrupción, abierto, en un día no laborable.
+    func testInterruptionLikeStory() {
+        let view = BrandClockWidget(entries: [ClockEntry(id: "i", start: at(9, 26))], date: day, dayState: .nonWorking,
+                                    onClockIn: {}, onClockOut: {}, now: now, timeZone: utc, blockActions: true,
+                                    statusLabel: "Interrupción de la desconexión",
+                                    primaryAction: ClockWidgetPrimaryAction("Terminar la interrupción") {})
+        snap(view, height: ClockWidgetSnapshotHeights.interruption, named: "interrupcion")
+    }
+
+    /// Dentro de la jornada: lo trabajado, parado; «Reanudar la jornada» en el sitio de fichar y «Fichar salida» en el pie.
+    func testPausedLikeStory() {
+        let view = BrandClockWidget(entries: [ClockEntry(id: "1", start: at(7, 30), end: at(10, 0))], date: day,
+                                    onClockIn: {}, onClockOut: {}, now: now, timeZone: utc, blockActions: true,
+                                    statusLabel: "En pausa", statusTone: .active,
+                                    primaryAction: ClockWidgetPrimaryAction("Reanudar la jornada") {}) {
+            BrandButton("Fichar salida", variant: .text, destructive: true) {}
+        }
+        snap(view, height: ClockWidgetSnapshotHeights.paused, named: "en-pausa")
+    }
+
+    /// En espera: la cifra de trabajo corre y el botón es «Fichar salida», como siempre.
+    func testWaitingLikeStory() {
+        let view = BrandClockWidget(entries: open, date: day, onClockIn: {}, onClockOut: {}, now: now, timeZone: utc,
+                                    blockActions: true, statusLabel: "En espera")
+        snap(view, height: ClockWidgetSnapshotHeights.waiting, named: "en-espera")
+    }
+
     /// Con el tipo dinámico más grande de accesibilidad, la cifra y la tabla crecen y nada se corta.
     func testAccessibilityDynamicType() {
         assertBrandSnapshots(widget(open).frame(width: 358, alignment: .leading), width: 390, height: 1100,
@@ -82,4 +111,7 @@ final class ClockWidgetSnapshotTests: XCTestCase {
 enum ClockWidgetSnapshotHeights {
     static let labelHidden: CGFloat = 215
     static let blockActions: CGFloat = 211
+    static let interruption: CGFloat = 356
+    static let paused: CGFloat = 404
+    static let waiting: CGFloat = 433
 }

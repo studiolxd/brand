@@ -23,6 +23,8 @@ Si algún tramo no tiene salida, el turno está **abierto**: se ofrece fichar sa
 
 **Sin manejador no se pinta el botón**, y el widget se queda de solo lectura: es lo que se enseña en la ficha de otra persona, donde se mira el fichaje pero no se ficha.
 
+**Con `primaryAction` el botón es el de la aplicación**, no el de fichar: se ve abajo, en «Lo que está en curso».
+
 <Canvas of={ClockWidgetStories.JornadaCerrada} />
 
 ## El reloj corre solo, y se puede congelar
@@ -51,9 +53,59 @@ Dos props pensadas para el widget que es la pantalla entera:
 
 ## Los días en los que no se ficha
 
-`dayState` tiene cuatro valores: `working` —el de partida, y el único en el que se ficha— y `non-working`, `vacation` y `absence`. En los tres últimos el widget dice por qué y **no pinta ni el botón ni el reloj**: un botón deshabilitado invitaría a pulsarlo y no explicaría nada.
+`dayState` tiene cuatro valores: `working` —el de partida, y el único en el que se ficha— y `non-working`, `vacation` y `absence`. En los tres últimos el widget dice por qué y **no pinta el botón de fichar**: un botón deshabilitado invitaría a pulsarlo y no explicaría nada.
+
+**Sin tramos, tampoco pinta el reloj.** Con tramos —`entries` no vacío—, la cifra y la tabla salen en cualquier `dayState`, igual que en `working`: es lo que pasa con una interrupción de la desconexión en un día no laborable, que la aplicación pasa como un tramo abierto (ver «Lo que está en curso»). La frase de «No has fichado aún» sí es solo de `working`: en un día en el que no se ficha no hay nada que echar en falta.
 
 <Canvas of={ClockWidgetStories.DiaDeVacaciones} />
+
+## Lo que está en curso
+
+Una pausa, una espera, el tiempo a disposición, una interrupción de la desconexión: lo que está pasando ahora **se cuenta con las tres piezas del widget**, y cada una tiene un solo trabajo. Nada va en texto suelto debajo del widget («En curso: Pausa», «Desde las 10:30 · 10 min»): eso no habla el lenguaje del widget y repite lo que ya dicen sus piezas.
+
+- **La línea del punto dice qué pasa ahora** (`statusLabel`): «Trabajando», «En pausa», «En espera», «A disposición», «Interrupción de la desconexión», «Día no laborable». Es una **etiqueta corta, sin punto, sin horas**: no dice «desde las…» ni «lleva…», porque eso lo dicen la tabla y la cifra. Con `statusLabel` la línea sale en **cualquier `dayState`, también en `working`**, y gana a `dayStateLabel`; sin ella, todo sigue como siempre (solo hay línea en los días en los que no se ficha).
+- **El punto dice si algo corre** (`statusTone`): `active` lo enciende con el verde del turno abierto (`clock-widget.status-dot-open-bg`), para lo que está en curso; `neutral` lo deja con la línea del sistema (`clock-widget.status-dot-closed-bg`), para un día no laborable o unas vacaciones. Sin `statusTone`, el punto sigue al turno: encendido con un tramo abierto, apagado sin él. Son los tokens de siempre; no hay color nuevo.
+- **La cifra grande dice cuánto lleva lo que está pasando**, y avanza sola mientras haya un tramo abierto.
+- **La tabla enseña los tramos y desde cuándo.**
+- **La acción principal va en el sitio del botón de fichar** (`primaryAction`: `label`, `onAction` y, si la acción cierra o hace perder algo, `destructive`). Lleva su estilo —`primary`, o `outline` destructivo como «Fichar salida»—, respeta `blockActions`, `pending` y `disabled`, y sale en cualquier `dayState`. Con ella el widget **no pinta «Fichar entrada» ni «Fichar salida»**, aunque le lleguen `onClockIn` u `onClockOut`: el botón es uno. Las acciones secundarias las pone la aplicación en el pie (`footer`).
+
+`clockInLabel` no sirve para esto: cambia el texto de «Fichar entrada», que sigue fichando. `primaryAction` es otra acción, con su propio manejador.
+
+### La interrupción de la desconexión
+
+Fuera de la jornada. La aplicación pasa como `entries` el tramo de la interrupción, abierto, con `dayState="non-working"`: la línea dice «Interrupción de la desconexión» con el punto encendido (el tramo abierto lo enciende solo), la cifra cuenta los minutos que lleva, la tabla enseña desde cuándo («en curso» en la salida) y el botón es «Terminar la interrupción».
+
+```
+Fichaje
+● Interrupción de la desconexión
+34 min
+Entrada  Salida    Duración
+09:26    en curso  34 min
+[  Terminar la interrupción  ]
+```
+
+<Canvas of={ClockWidgetStories.InterrupcionDeLaDesconexion} />
+
+### En pausa
+
+Dentro de la jornada. La línea dice «En pausa» con `statusTone="active"` —la pausa está en curso aunque ningún tramo de trabajo lo esté—, la cifra enseña lo trabajado, parada, y el botón es «Reanudar la jornada». «Fichar salida» lo pone la aplicación en el pie.
+
+```
+● En pausa
+2 h 30 min
+Entrada  Salida  Duración
+07:30    10:00   2 h 30 min
+[  Reanudar la jornada  ]
+Fichar salida
+```
+
+<Canvas of={ClockWidgetStories.EnPausa} />
+
+### En espera o a disposición
+
+El tiempo cuenta como trabajo: la línea dice «En espera» (o «A disposición»), la cifra de trabajo corre y el botón es «Fichar salida», como siempre. No hace falta `primaryAction`.
+
+<Canvas of={ClockWidgetStories.EnEspera} />
 
 ## El error
 
@@ -78,6 +130,7 @@ El punto de estado abierto es `success-fill`, un relleno **universal**: el mismo
 
 - **El tiempo trabajado es un `role="timer"`**, que por definición **no anuncia cada cambio**: el lector de pantalla lo lee cuando el usuario llega, no sesenta veces por minuto. Con `elapsedLabelHidden` la etiqueta se oculta a la vista, no al lector.
 - **Antes del primer fichaje** la frase que ocupa el sitio de la cifra es un párrafo, sin `role="timer"`: no hay nada que contar.
+- **La línea de estado es un `role="status"`**: se lee como el estado del widget y, si cambia (de «Trabajando» a «En pausa»), se anuncia con cortesía. **No se repite cada segundo**, porque no lleva datos: lo que corre es la cifra, que es un `timer` y no se anuncia.
 - **El punto de estado es decorativo** (`aria-hidden`): el texto que tiene al lado dice lo mismo, así que el color no es la única señal.
 - **La tabla de tramos es una tabla de verdad**, con su nombre accesible y sus encabezados de columna.
 - El error va en un `Alert` de variante `error`, que interrumpe (`role="alert"`).
@@ -85,6 +138,8 @@ El punto de estado abierto es `success-fill`, un relleno **universal**: el mismo
 ## Textos
 
 Dieciséis, en el espacio `clockWidget`: el título, los dos botones, el texto de espera, la etiqueta de la cifra, lo que la sustituye antes del primer fichaje (`notStarted`), los cuatro de la tabla, el total, los tres días en los que no se ficha y `durationValue`.
+
+`statusLabel` y el texto de `primaryAction` no son del catálogo: llegan escritos por la aplicación, que es quien sabe qué está pasando y cómo se llama en su idioma.
 
 `durationValue` es una **función** —`(horas, minutos) => string`— porque «2 h 14 min» no se escribe igual en todos los idiomas. `formatDuration` la anula para un uso concreto.
 

@@ -75,4 +75,67 @@ final class ClockWidgetLogicTests: XCTestCase {
     func testDayStatesMatchReact() {
         XCTAssertEqual(ClockWidgetDayState.allCases.map(\.rawValue), ["working", "non-working", "vacation", "absence"])
     }
+
+    // MARK: - Lo que está en curso (los casos de `ClockWidget.test.tsx`)
+
+    private var open: [ClockEntry] { [ClockEntry(id: "1", start: at(8, 0), end: at(9, 30)), ClockEntry(id: "2", start: at(9, 45))] }
+    private var paused: [ClockEntry] { [ClockEntry(id: "1", start: at(7, 30), end: at(10, 0))] }
+
+    func testStatusToneMatchesReact() {
+        XCTAssertEqual(ClockWidgetStatusTone.allCases.map(\.rawValue), ["active", "neutral"])
+    }
+
+    func testStatusLabelShowsTheLineInWorking() {
+        let layout = ClockWidgetLayout(entries: open, dayState: .working, messages: .es, statusLabel: "Trabajando",
+                                       hasClockOut: true)
+        XCTAssertEqual(layout.status, "Trabajando")
+        XCTAssertTrue(layout.statusActive, "con un tramo abierto el punto se enciende solo")
+    }
+
+    func testWithoutStatusLabelWorkingHasNoLine() {
+        let layout = ClockWidgetLayout(entries: open, dayState: .working, messages: .es, hasClockOut: true)
+        XCTAssertNil(layout.status)
+        XCTAssertEqual(layout.action, .clockOut)
+    }
+
+    func testStatusLabelWinsAndStatusToneDecidesTheDot() {
+        let paused = ClockWidgetLayout(entries: paused, dayState: .working, messages: .es, dayStateLabel: "Otro",
+                                       statusLabel: "En pausa", statusTone: .active)
+        XCTAssertEqual(paused.status, "En pausa")
+        XCTAssertTrue(paused.statusActive)
+        let waiting = ClockWidgetLayout(entries: open, dayState: .working, messages: .es, statusLabel: "En espera",
+                                        statusTone: .neutral)
+        XCTAssertFalse(waiting.statusActive)
+    }
+
+    func testPrimaryActionReplacesTheClockButtons() {
+        let closed = ClockWidgetLayout(entries: paused, dayState: .working, messages: .es, hasPrimaryAction: true,
+                                       hasClockIn: true, hasClockOut: true)
+        XCTAssertEqual(closed.action, .primary)
+        let running = ClockWidgetLayout(entries: open, dayState: .working, messages: .es, hasPrimaryAction: true,
+                                        hasClockIn: true, hasClockOut: true)
+        XCTAssertEqual(running.action, .primary)
+        let nonWorking = ClockWidgetLayout(entries: [], dayState: .nonWorking, messages: .es, hasPrimaryAction: true)
+        XCTAssertEqual(nonWorking.action, .primary, "la acción principal sale también en un día sin tramos")
+    }
+
+    func testAnInterruptionOnANonWorkingDayShowsTheClock() {
+        let interruption = [ClockEntry(id: "i", start: at(9, 26))]
+        let layout = ClockWidgetLayout(entries: interruption, dayState: .nonWorking, messages: .es,
+                                       statusLabel: "Interrupción de la desconexión", hasPrimaryAction: true,
+                                       hasClockIn: true)
+        XCTAssertEqual(layout.status, "Interrupción de la desconexión")
+        XCTAssertTrue(layout.statusActive)
+        XCTAssertTrue(layout.showsClock)
+        XCTAssertEqual(layout.action, .primary)
+        XCTAssertEqual(ClockDuration.clockedMinutes(interruption, now: at(10, 0)), 34)
+    }
+
+    func testANonWorkingDayWithoutEntriesStaysAsBefore() {
+        let layout = ClockWidgetLayout(entries: [], dayState: .nonWorking, messages: .es, hasClockIn: true)
+        XCTAssertEqual(layout.status, "Día no laborable")
+        XCTAssertFalse(layout.statusActive)
+        XCTAssertFalse(layout.showsClock)
+        XCTAssertEqual(layout.action, .none, "en un día en el que no se ficha no hay botón de fichar")
+    }
 }
