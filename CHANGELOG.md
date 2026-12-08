@@ -7,6 +7,29 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.8.0] — 2026-12-08
+
+### Añadido
+
+- **`ClockWidget` — `showTitle`** (React, SwiftUI y Compose; por defecto `true`, como `showEntries`). Con `false` el
+  widget no pinta su título ni deja su hueco —si tampoco hay fecha ni línea de estado, no hay cabecera y el widget
+  empieza en la cifra—; lo demás sale igual: la línea de estado, la cifra, la tabla, las acciones y el pie. Es para la
+  pantalla que ya pone su propio título encima (la de fichar del móvil: su `Heading` «Fichar» y, en un día no
+  laborable, un `EmptyState`), donde el título saldría dos veces. API: `showTitle?: boolean` en React,
+  `showTitle: Bool = true` en Swift y `showTitle: Boolean = true` en Kotlin. Story, `#Preview`/`@Preview` y pareja con
+  Storybook nuevos, «Sin título»; doc, «Sin título».
+- **El widget se llama como su título, también sin pintarlo.** React: la `<section>` lleva `aria-labelledby` al título
+  y, con `showTitle={false}`, el mismo texto (`titleLabel` o `clockWidget.title`) en `aria-label`; un `aria-label` o
+  `aria-labelledby` propio gana. SwiftUI: sin el título pintado, es la etiqueta de accesibilidad del grupo del widget.
+  Compose: sin el título pintado, la `contentDescription` de su columna.
+
+### Cambiado
+
+- **`ClockWidget` (React): la `<section>` es ahora una región con nombre** («Fichaje», o `titleLabel`), por el
+  `aria-labelledby` de arriba; antes, sin nombre, no era un punto de referencia. Cambia el árbol de accesibilidad, no la
+  maqueta: el lector de pantalla puede saltar al fichaje por regiones, y una prueba lo encuentra con
+  `getByRole('region', { name: 'Fichaje' })`.
+
 ## [56.7.0] — 2026-12-08
 
 ### Añadido

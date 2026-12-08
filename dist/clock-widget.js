@@ -6,22 +6,22 @@ import { Button as n } from "./button.js";
 import { Heading as r } from "./heading.js";
 import { t as ee } from "./_shared/alert.js";
 import { a as te, i as ne, n as i, o as a, r as o, s, t as c } from "./_shared/table.js";
-import { forwardRef as l, useEffect as u, useState as d } from "react";
-import { Fragment as f, jsx as p, jsxs as m } from "react/jsx-runtime";
+import { forwardRef as l, useEffect as u, useId as d, useState as re } from "react";
+import { Fragment as ie, jsx as f, jsxs as p } from "react/jsx-runtime";
 //#region src/stories/molecules/ClockWidget/clockDuration.ts
-function h(e, t) {
+function m(e, t) {
 	let n = e.end ?? t;
 	return Math.max(0, Math.round((n.getTime() - e.start.getTime()) / 6e4));
 }
-function re(e, t) {
-	return e.reduce((e, n) => e + h(n, t), 0);
+function ae(e, t) {
+	return e.reduce((e, n) => e + m(n, t), 0);
 }
-function ie(e) {
+function oe(e) {
 	return e.some((e) => e.end === null || e.end === void 0);
 }
 //#endregion
 //#region src/stories/messages/es/clockWidget.ts
-var g = {
+var se = {
 	title: "Fichaje",
 	clockIn: "Fichar entrada",
 	clockOut: "Fichar salida",
@@ -44,166 +44,168 @@ var g = {
 	},
 	entryLabel: (e, t, n) => `De ${e} a ${t}, ${n}`,
 	entryRunningLabel: (e, t) => `Desde ${/^0?1\D/.test(e) ? "la" : "las"} ${e}, en curso, ${t}`
-}, _ = l(function({ entries: l, date: _, dayState: v = "working", onClockIn: y, onClockOut: b, pending: x = !1, disabled: S = !1, error: C, now: w, locale: ae = "es-ES", timeZone: oe, headingLevel: se = 2, showEntries: ce = !0, elapsedLabelHidden: le = !1, blockActions: T = !1, footer: E, titleLabel: ue, clockInLabel: de, clockOutLabel: D, pendingLabel: O, elapsedLabel: k, notStartedLabel: A, dayStateLabel: j, statusLabel: M, statusTone: N, primaryAction: P, formatDuration: F, className: I, ...L }, R) {
-	let z = e("clockWidget", g), B = ie(l), V = B && w === void 0, [fe, pe] = d(() => Date.now());
+}, h = l(function({ entries: l, date: h, dayState: g = "working", onClockIn: _, onClockOut: v, pending: y = !1, disabled: b = !1, error: x, now: S, locale: ce = "es-ES", timeZone: le, headingLevel: ue = 2, showTitle: C = !0, showEntries: de = !0, elapsedLabelHidden: fe = !1, blockActions: w = !1, footer: T, titleLabel: pe, clockInLabel: E, clockOutLabel: me, pendingLabel: he, elapsedLabel: D, notStartedLabel: O, dayStateLabel: k, statusLabel: A, statusTone: j, primaryAction: M, formatDuration: N, className: P, ...F }, I) {
+	let L = e("clockWidget", se), R = d(), z = oe(l), B = z && S === void 0, [ge, _e] = re(() => Date.now());
 	u(() => {
-		if (!V) return;
-		let e = setInterval(() => pe(Date.now()), 1e3);
+		if (!B) return;
+		let e = setInterval(() => _e(Date.now()), 1e3);
 		return () => clearInterval(e);
-	}, [V]);
-	let H = w ?? new Date(fe), U = new Intl.DateTimeFormat(ae, {
+	}, [B]);
+	let V = S ?? new Date(ge), H = new Intl.DateTimeFormat(ce, {
 		hour: "2-digit",
 		minute: "2-digit",
-		timeZone: oe
-	}), W = (e) => (F ?? z("durationValue"))(Math.floor(e / 60), e % 60), G = re(l, H), K = (e) => z("durationSpoken")(Math.floor(e / 60), e % 60), q = l.map((e) => {
-		let t = U.format(e.start), n = h(e, H), r = e.end ? U.format(e.end) : z("running");
+		timeZone: le
+	}), U = (e) => (N ?? L("durationValue"))(Math.floor(e / 60), e % 60), W = ae(l, V), G = (e) => L("durationSpoken")(Math.floor(e / 60), e % 60), K = l.map((e) => {
+		let t = H.format(e.start), n = m(e, V), r = e.end ? H.format(e.end) : L("running");
 		return {
 			id: e.id,
 			inicio: t,
 			fin: r,
-			duracion: W(n),
-			lectura: e.end ? z("entryLabel")(t, r, K(n)) : z("entryRunningLabel")(t, K(n))
+			duracion: U(n),
+			lectura: e.end ? L("entryLabel")(t, r, G(n)) : L("entryRunningLabel")(t, G(n))
 		};
-	}), J = l.length > 1, Y = v === "working", X = M || (j ?? (Y ? null : z(v === "vacation" ? "vacation" : v === "absence" ? "absence" : "nonWorking"))), me = (N ?? (B ? "active" : "neutral")) === "active", Z = l.length > 0, Q = (e) => x ? z("pending", O) : e, $ = P ? /* @__PURE__ */ p("p", {
+	}), q = l.length > 1, J = g === "working", Y = A || (k ?? (J ? null : L(g === "vacation" ? "vacation" : g === "absence" ? "absence" : "nonWorking"))), ve = (j ?? (z ? "active" : "neutral")) === "active", X = l.length > 0, Z = (e) => y ? L("pending", he) : e, Q = M ? /* @__PURE__ */ f("p", {
 		className: "clock-widget__actions",
-		children: /* @__PURE__ */ p(n, {
+		children: /* @__PURE__ */ f(n, {
 			type: "button",
-			variant: P.destructive ? "outline" : "primary",
-			destructive: P.destructive,
-			block: T,
-			disabled: x || S,
-			onClick: P.onAction,
-			children: Q(P.label)
+			variant: M.destructive ? "outline" : "primary",
+			destructive: M.destructive,
+			block: w,
+			disabled: y || b,
+			onClick: M.onAction,
+			children: Z(M.label)
 		})
-	}) : Y && B && b ? /* @__PURE__ */ p("p", {
+	}) : J && z && v ? /* @__PURE__ */ f("p", {
 		className: "clock-widget__actions",
-		children: /* @__PURE__ */ p(n, {
+		children: /* @__PURE__ */ f(n, {
 			type: "button",
 			variant: "outline",
 			destructive: !0,
-			block: T,
-			disabled: x || S,
-			onClick: b,
-			children: Q(z("clockOut", D))
+			block: w,
+			disabled: y || b,
+			onClick: v,
+			children: Z(L("clockOut", me))
 		})
-	}) : Y && !B && y ? /* @__PURE__ */ p("p", {
+	}) : J && !z && _ ? /* @__PURE__ */ f("p", {
 		className: "clock-widget__actions",
-		children: /* @__PURE__ */ p(n, {
+		children: /* @__PURE__ */ f(n, {
 			type: "button",
 			variant: "primary",
-			block: T,
-			disabled: x || S,
-			onClick: y,
-			children: Q(z("clockIn", de))
+			block: w,
+			disabled: y || b,
+			onClick: _,
+			children: Z(L("clockIn", E))
 		})
-	}) : null;
-	return /* @__PURE__ */ m("section", {
-		ref: R,
-		className: ["clock-widget", I].filter(Boolean).join(" "),
-		...L,
+	}) : null, $ = L("title", pe), ye = F["aria-label"] !== void 0 || F["aria-labelledby"] !== void 0 ? {} : C ? { "aria-labelledby": R } : { "aria-label": $ }, be = C || !!h || !!Y;
+	return /* @__PURE__ */ p("section", {
+		ref: I,
+		className: ["clock-widget", P].filter(Boolean).join(" "),
+		...ye,
+		...F,
 		children: [
-			/* @__PURE__ */ m("div", {
+			be ? /* @__PURE__ */ p("div", {
 				className: "clock-widget__header",
 				children: [
-					/* @__PURE__ */ p(r, {
-						level: se,
-						children: z("title", ue)
-					}),
-					_ ? /* @__PURE__ */ p("p", {
-						className: "clock-widget__date",
-						children: _
+					C ? /* @__PURE__ */ f(r, {
+						id: R,
+						level: ue,
+						children: $
 					}) : null,
-					X ? /* @__PURE__ */ m("p", {
+					h ? /* @__PURE__ */ f("p", {
+						className: "clock-widget__date",
+						children: h
+					}) : null,
+					Y ? /* @__PURE__ */ p("p", {
 						className: "clock-widget__status",
 						role: "status",
-						children: [/* @__PURE__ */ p("span", {
-							className: ["clock-widget__dot", me ? "clock-widget__dot--open" : ""].filter(Boolean).join(" "),
+						children: [/* @__PURE__ */ f("span", {
+							className: ["clock-widget__dot", ve ? "clock-widget__dot--open" : ""].filter(Boolean).join(" "),
 							"aria-hidden": "true"
-						}), X]
+						}), Y]
 					}) : null
 				]
-			}),
-			C ? /* @__PURE__ */ p(ee, {
-				tone: "error",
-				children: C
 			}) : null,
-			Y || Z ? /* @__PURE__ */ m(f, { children: [
-				Z ? /* @__PURE__ */ m("p", {
+			x ? /* @__PURE__ */ f(ee, {
+				tone: "error",
+				children: x
+			}) : null,
+			J || X ? /* @__PURE__ */ p(ie, { children: [
+				X ? /* @__PURE__ */ p("p", {
 					className: "clock-widget__elapsed",
-					children: [/* @__PURE__ */ p("span", {
+					children: [/* @__PURE__ */ f("span", {
 						className: "clock-widget__elapsed-value",
 						role: "timer",
-						children: W(G)
-					}), le ? /* @__PURE__ */ p(t, { children: z("elapsed", k) }) : /* @__PURE__ */ p("span", {
+						children: U(W)
+					}), fe ? /* @__PURE__ */ f(t, { children: L("elapsed", D) }) : /* @__PURE__ */ f("span", {
 						className: "clock-widget__elapsed-label",
-						children: z("elapsed", k)
+						children: L("elapsed", D)
 					})]
-				}) : /* @__PURE__ */ p("p", {
+				}) : /* @__PURE__ */ f("p", {
 					className: "clock-widget__not-started",
-					children: z("notStarted", A)
+					children: L("notStarted", O)
 				}),
-				$,
-				ce && Z ? /* @__PURE__ */ m("div", {
+				Q,
+				de && X ? /* @__PURE__ */ p("div", {
 					className: "clock-widget__entries",
-					children: [/* @__PURE__ */ p("div", {
+					children: [/* @__PURE__ */ f("div", {
 						className: "clock-widget__table",
-						children: /* @__PURE__ */ m(c, {
+						children: /* @__PURE__ */ p(c, {
 							size: "sm",
 							"aria-hidden": "true",
 							children: [
-								/* @__PURE__ */ p(te, { children: /* @__PURE__ */ m(s, { children: [
-									/* @__PURE__ */ p(a, { children: z("in") }),
-									/* @__PURE__ */ p(a, { children: z("out") }),
-									/* @__PURE__ */ p(a, { children: z("duration") })
+								/* @__PURE__ */ f(te, { children: /* @__PURE__ */ p(s, { children: [
+									/* @__PURE__ */ f(a, { children: L("in") }),
+									/* @__PURE__ */ f(a, { children: L("out") }),
+									/* @__PURE__ */ f(a, { children: L("duration") })
 								] }) }),
-								/* @__PURE__ */ p(i, { children: q.map((e) => /* @__PURE__ */ m(s, { children: [
-									/* @__PURE__ */ p(o, { children: e.inicio }),
-									/* @__PURE__ */ p(o, { children: e.fin }),
-									/* @__PURE__ */ p(o, { children: e.duracion })
+								/* @__PURE__ */ f(i, { children: K.map((e) => /* @__PURE__ */ p(s, { children: [
+									/* @__PURE__ */ f(o, { children: e.inicio }),
+									/* @__PURE__ */ f(o, { children: e.fin }),
+									/* @__PURE__ */ f(o, { children: e.duracion })
 								] }, e.id)) }),
-								J ? /* @__PURE__ */ p(ne, { children: /* @__PURE__ */ m(s, { children: [/* @__PURE__ */ p(o, {
+								q ? /* @__PURE__ */ f(ne, { children: /* @__PURE__ */ p(s, { children: [/* @__PURE__ */ f(o, {
 									colSpan: 2,
-									children: z("total")
-								}), /* @__PURE__ */ p(o, { children: W(G) })] }) }) : null
+									children: L("total")
+								}), /* @__PURE__ */ f(o, { children: U(W) })] }) }) : null
 							]
 						})
-					}), /* @__PURE__ */ m("ul", {
+					}), /* @__PURE__ */ p("ul", {
 						className: "clock-widget__stack",
-						"aria-label": z("entries"),
-						children: [q.map((e) => /* @__PURE__ */ m("li", {
+						"aria-label": L("entries"),
+						children: [K.map((e) => /* @__PURE__ */ p("li", {
 							className: "clock-widget__stack-item",
-							children: [/* @__PURE__ */ m("span", {
+							children: [/* @__PURE__ */ p("span", {
 								className: "clock-widget__stack-visual",
 								"aria-hidden": "true",
-								children: [/* @__PURE__ */ m("span", { children: [
-									/* @__PURE__ */ m("span", {
+								children: [/* @__PURE__ */ p("span", { children: [
+									/* @__PURE__ */ p("span", {
 										className: "clock-widget__stack-time",
 										children: [e.inicio, "\xA0–"]
 									}),
 									" ",
-									/* @__PURE__ */ p("span", {
+									/* @__PURE__ */ f("span", {
 										className: "clock-widget__stack-time",
 										children: e.fin
 									})
-								] }), /* @__PURE__ */ p("span", { children: e.duracion })]
-							}), /* @__PURE__ */ p(t, { children: e.lectura })]
-						}, e.id)), J ? /* @__PURE__ */ m("li", {
+								] }), /* @__PURE__ */ f("span", { children: e.duracion })]
+							}), /* @__PURE__ */ f(t, { children: e.lectura })]
+						}, e.id)), q ? /* @__PURE__ */ p("li", {
 							className: "clock-widget__stack-item clock-widget__stack-item--total",
-							children: [/* @__PURE__ */ m("span", {
+							children: [/* @__PURE__ */ p("span", {
 								className: "clock-widget__stack-visual",
 								"aria-hidden": "true",
-								children: [/* @__PURE__ */ p("span", { children: z("total") }), /* @__PURE__ */ p("span", { children: W(G) })]
-							}), /* @__PURE__ */ p(t, { children: `${z("total")}, ${K(G)}` })]
+								children: [/* @__PURE__ */ f("span", { children: L("total") }), /* @__PURE__ */ f("span", { children: U(W) })]
+							}), /* @__PURE__ */ f(t, { children: `${L("total")}, ${G(W)}` })]
 						}) : null]
 					})]
 				}) : null
-			] }) : $,
-			E ? /* @__PURE__ */ p("div", {
+			] }) : Q,
+			T ? /* @__PURE__ */ f("div", {
 				className: "clock-widget__footer",
-				children: E
+				children: T
 			}) : null
 		]
 	});
 });
 //#endregion
-export { _ as ClockWidget };
+export { h as ClockWidget };

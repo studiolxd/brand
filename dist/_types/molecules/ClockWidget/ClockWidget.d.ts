@@ -125,6 +125,13 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
     timeZone?: string;
     /** Nivel del título del widget. Default 2. */
     headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+    /**
+     * Pinta el título del widget. Default `true`. Con `false` no se pinta ni
+     * deja su hueco —para la pantalla que ya pone su propio título encima—, pero
+     * sigue siendo el nombre accesible de la sección (`aria-label`, de
+     * `titleLabel` o de `clockWidget.title`). Lo demás sale igual.
+     */
+    showTitle?: boolean;
     /** Enseña la tabla de tramos del día. Default `true`. */
     showEntries?: boolean;
     /**
