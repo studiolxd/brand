@@ -152,6 +152,40 @@ class R7LogicTest {
         assertEquals(ClockWidgetLayout.Action.None, layout.action, "en un día en el que no se ficha no hay botón de fichar")
     }
 
+    // Sin título (los casos de `showTitle` de `ClockWidget.test.tsx`).
+    @Test
+    fun theTitleIsPaintedByDefaultAndIsNotRepeatedAsALabel() {
+        val layout = ClockWidgetLayout.resolve(paused, ClockWidgetDayState.Working, es)
+        assertEquals("Fichaje", layout.title)
+        assertNull(layout.accessibilityLabel, "pintado, TalkBack ya lo lee como encabezado")
+        assertTrue(layout.showsHeader)
+    }
+
+    @Test
+    fun withoutTitleItIsStillTheName() {
+        val layout = ClockWidgetLayout.resolve(paused, ClockWidgetDayState.Working, es, showTitle = false)
+        assertNull(layout.title)
+        assertEquals("Fichaje", layout.accessibilityLabel)
+        val custom = ClockWidgetLayout.resolve(paused, ClockWidgetDayState.Working, es, titleLabel = "Mi jornada", showTitle = false)
+        assertEquals("Mi jornada", custom.accessibilityLabel)
+    }
+
+    /** La story `Sin título`: una interrupción terminada, en `Working` y sin acciones. Sin título, fecha ni línea no hay cabecera. */
+    @Test
+    fun withoutTitleNorDateNorStatusThereIsNoHeader() {
+        val finished = listOf(ClockEntry("i", at(9, 26), at(9, 58)))
+        val layout = ClockWidgetLayout.resolve(finished, ClockWidgetDayState.Working, es, showTitle = false)
+        assertFalse(layout.showsHeader)
+        assertTrue(layout.showsClock)
+        assertEquals(ClockWidgetLayout.Action.None, layout.action)
+        assertEquals(32, ClockDuration.clockedMinutes(finished, now))
+        assertTrue(ClockWidgetLayout.resolve(finished, ClockWidgetDayState.Working, es, showTitle = false, hasDate = true).showsHeader)
+        val waiting = ClockWidgetLayout.resolve(openDay, ClockWidgetDayState.Working, es, statusLabel = "En espera", hasClockOut = true, showTitle = false)
+        assertTrue(waiting.showsHeader)
+        assertEquals("En espera", waiting.status)
+        assertEquals(ClockWidgetLayout.Action.ClockOut, waiting.action)
+    }
+
     @Test
     fun logoKeepsTheReactDrawing() {
         assertEquals(listOf("sm", "md", "lg", "xl", "2xl", "3xl"), LogoSize.entries.map { it.value })

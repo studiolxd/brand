@@ -212,6 +212,75 @@ describe('ClockWidget', () => {
     expect(screen.getByRole('button', { name: ES.clockWidget.clockOut })).not.toHaveClass('button--block');
   });
 
+  describe('`showTitle`', () => {
+    /** Una interrupción ya terminada en un día no laborable: la pantalla de fichaje del móvil, sin acciones. */
+    const INTERRUPCION_TERMINADA: ClockEntry[] = [{ id: 'i', start: a(9, 26), end: a(9, 58) }];
+
+    it('por defecto pinta el título, y el título nombra la sección', () => {
+      render(<ClockWidget entries={CERRADO} now={AHORA} timeZone="UTC" />);
+      const titulo = screen.getByRole('heading', { level: 2, name: ES.clockWidget.title });
+      const region = screen.getByRole('region', { name: ES.clockWidget.title });
+      expect(region).toHaveAttribute('aria-labelledby', titulo.id);
+      expect(region).not.toHaveAttribute('aria-label');
+    });
+
+    it('con `false` no pinta el título, pero la sección sigue llamándose igual', () => {
+      render(<ClockWidget entries={CERRADO} now={AHORA} timeZone="UTC" showTitle={false} />);
+      expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+      const region = screen.getByRole('region', { name: ES.clockWidget.title });
+      expect(region).toHaveAttribute('aria-label', ES.clockWidget.title);
+      expect(region).not.toHaveAttribute('aria-labelledby');
+    });
+
+    it('`titleLabel` sigue siendo el nombre sin pintarse', () => {
+      render(<ClockWidget entries={CERRADO} now={AHORA} showTitle={false} titleLabel="Mi jornada" />);
+      expect(screen.queryByText('Mi jornada')).not.toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Mi jornada' })).toBeInTheDocument();
+    });
+
+    it('el nombre que pone quien lo usa gana al del título', () => {
+      render(<ClockWidget entries={CERRADO} now={AHORA} showTitle={false} aria-label="Fichaje de Ana" />);
+      expect(screen.getByRole('region', { name: 'Fichaje de Ana' })).toBeInTheDocument();
+      render(<ClockWidget entries={CERRADO} now={AHORA} aria-label="Fichaje de Luis" />);
+      const region = screen.getByRole('region', { name: 'Fichaje de Luis' });
+      expect(region).not.toHaveAttribute('aria-labelledby');
+    });
+
+    it('sin fecha ni línea de estado no queda cabecera: el título no deja su hueco', () => {
+      const { container } = render(
+        <ClockWidget entries={INTERRUPCION_TERMINADA} now={AHORA} timeZone="UTC" showTitle={false} />,
+      );
+      expect(container.querySelector('.clock-widget__header')).toBeNull();
+      // Lo primero del widget es la cifra.
+      expect(container.querySelector('.clock-widget')!.firstElementChild).toHaveClass('clock-widget__elapsed');
+      expect(screen.getByRole('timer')).toHaveTextContent('32 min');
+      expect(accessibleText(screen.getByRole('listitem'))).toBe('De 09:26 a 09:58, 32 minutos');
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+
+    it('lo demás sale igual: la fecha, la línea de estado, la cifra, la tabla y las acciones', () => {
+      const { container } = render(
+        <ClockWidget
+          entries={ABIERTO}
+          date="domingo, 15 de marzo"
+          now={AHORA}
+          timeZone="UTC"
+          showTitle={false}
+          statusLabel="En espera"
+          onClockOut={vi.fn()}
+        />,
+      );
+      const cabecera = container.querySelector('.clock-widget__header');
+      expect(cabecera).not.toBeNull();
+      expect(cabecera!.firstElementChild).toHaveClass('clock-widget__date');
+      expect(screen.getByRole('status')).toHaveTextContent('En espera');
+      expect(screen.getByRole('timer')).toBeInTheDocument();
+      expect(screen.getByRole('list', { name: ES.clockWidget.entries })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: ES.clockWidget.clockOut })).toBeInTheDocument();
+    });
+  });
+
   describe('lo que está en curso', () => {
     const INTERRUPCION: ClockEntry[] = [{ id: 'i', start: a(9, 26), end: null }];
     const PAUSA: ClockEntry[] = [{ id: '1', start: a(7, 30), end: a(10, 0) }];

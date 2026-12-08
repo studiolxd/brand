@@ -84,6 +84,9 @@ import com.studiolxd.brand.tokens.BrandTextTokens as Text
  *   una etiqueta corta, sin horas), la cifra (cuánto lleva) y la tabla (desde cuándo). Con algún tramo, la cifra y la
  *   tabla salen en cualquier [dayState]: una interrupción de la desconexión en un día no laborable se cuenta igual.
  *
+ * @param showTitle pinta el título. Con `false` no se pinta ni deja su hueco —para la pantalla que ya pone su propio título
+ *   encima—, pero su texto ([titleLabel] o [ClockWidgetMessages.title]) sigue siendo el nombre del widget para TalkBack.
+ *   Lo demás sale igual.
  * @param elapsedLabelHidden no pinta la etiqueta de la cifra («Trabajado hoy»); TalkBack la sigue leyendo.
  * @param blockActions el botón de fichar a todo el ancho del widget.
  * @param statusLabel lo que pasa ahora, en la línea del punto («En pausa», «Interrupción de la desconexión»). Es una
@@ -107,6 +110,7 @@ fun BrandClockWidget(
     locale: Locale = Locale.forLanguageTag("es-ES"),
     timeZone: ZoneId? = null,
     headingLevel: HeadingLevel = HeadingLevel.H2,
+    showTitle: Boolean = true,
     showEntries: Boolean = true,
     elapsedLabelHidden: Boolean = false,
     blockActions: Boolean = false,
@@ -145,6 +149,7 @@ fun BrandClockWidget(
     val layout = ClockWidgetLayout.resolve(
         entries, dayState, messages, dayStateLabel, statusLabel, statusTone,
         hasPrimaryAction = primaryAction != null, hasClockIn = onClockIn != null, hasClockOut = onClockOut != null,
+        titleLabel = titleLabel, showTitle = showTitle, hasDate = date != null,
     )
     val status = layout.status
     val enabled = !(pending || disabled)
@@ -176,16 +181,25 @@ fun BrandClockWidget(
     }
     val formatter = remember(locale, timeZone) { ClockDuration.timeFormatter(locale, timeZone) }
 
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(T.gap)) {
-        Column(verticalArrangement = Arrangement.spacedBy(T.headerGap)) {
-            // El título lleva su aire inferior (`text.heading-space-after`, 0,5 em) salvo si es lo último de la cabecera,
-            // como el margen del `<h2>` en la web.
-            val headingGap = if (date != null || status != null) (headingFontSize(headingLevel, null) * Text.headingSpaceAfter).toScaledDp() else 0.dp
-            BrandHeading(titleLabel ?: messages.title, modifier = Modifier.padding(bottom = headingGap), level = headingLevel)
-            if (date != null) {
-                BrandBasicText(date, style = brandBaseTextStyle(T.dateFontSize, Text.fontWeight, Text.lineHeight, color = T.dateColor.current))
+    // Sin el título pintado, el widget lleva su texto como nombre (el `aria-label` de la `<section>` en React), con el
+    // mismo patrón que el nombre de la tabla de tramos. Pintado, TalkBack ya lo lee como encabezado y no se repite.
+    val groupLabel = layout.accessibilityLabel
+    val named = if (groupLabel != null) Modifier.semantics { contentDescription = groupLabel } else Modifier
+    Column(modifier.fillMaxWidth().then(named), verticalArrangement = Arrangement.spacedBy(T.gap)) {
+        // Sin título, ni fecha, ni línea del punto no hay cabecera: ni su hueco.
+        if (layout.showsHeader) {
+            Column(verticalArrangement = Arrangement.spacedBy(T.headerGap)) {
+                // El título lleva su aire inferior (`text.heading-space-after`, 0,5 em) salvo si es lo último de la
+                // cabecera, como el margen del `<h2>` en la web.
+                if (layout.title != null) {
+                    val headingGap = if (date != null || status != null) (headingFontSize(headingLevel, null) * Text.headingSpaceAfter).toScaledDp() else 0.dp
+                    BrandHeading(layout.title, modifier = Modifier.padding(bottom = headingGap), level = headingLevel)
+                }
+                if (date != null) {
+                    BrandBasicText(date, style = brandBaseTextStyle(T.dateFontSize, Text.fontWeight, Text.lineHeight, color = T.dateColor.current))
+                }
+                if (status != null) ClockWidgetStatus(status, layout.statusActive)
             }
-            if (status != null) ClockWidgetStatus(status, layout.statusActive)
         }
 
         if (error != null) ClockWidgetErrorNotice(error)

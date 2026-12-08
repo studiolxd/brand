@@ -24,6 +24,7 @@ import com.studiolxd.brand.components.clockwidget.PreviewClockFooter
 import com.studiolxd.brand.components.clockwidget.PreviewClockFullDay
 import com.studiolxd.brand.components.clockwidget.PreviewClockOpen
 import com.studiolxd.brand.components.clockwidget.PreviewClockWidget
+import com.studiolxd.brand.components.clockwidget.PreviewClockWithoutTitleWidget
 import com.studiolxd.brand.components.link.BrandLink
 import com.studiolxd.brand.components.link.LinkIconPosition
 import com.studiolxd.brand.components.link.LinkPreviewContent
@@ -104,6 +105,11 @@ class R7SnapshotTest {
 
     @Test
     fun clockWidgetWaitingLikeStory() = paparazzi.brandComparison("en-espera", 480, R7Heights.CLOCK_WAITING) { Story { PreviewClockWaitingWidget() } }
+
+    @Test
+    fun clockWidgetWithoutTitleLikeStory() = paparazzi.brandComparison("sin-titulo", 480, R7Heights.CLOCK_WITHOUT_TITLE) {
+        Story { PreviewClockWithoutTitleWidget() }
+    }
 
     @Test
     fun logoVariants() = paparazzi.brandComparison("logo", 420, 600) { LogoPreviewContent() }
@@ -199,6 +205,7 @@ private object R7Heights {
     const val CLOCK_INTERRUPTION = 356
     const val CLOCK_PAUSED = 404
     const val CLOCK_WAITING = 433
+    const val CLOCK_WITHOUT_TITLE = 183
     const val CARD_PRIMARY = 290
     const val CARD_OUTLINE = 292
     const val CARD_ACCENT_2 = 350

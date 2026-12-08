@@ -46,10 +46,20 @@ data class ClockWidgetPrimaryAction(
 )
 
 /**
- * Lo que pinta el widget, decidido sin vista: la línea del punto, si hay cifra y qué botón ocupa el sitio del de fichar.
+ * Lo que pinta el widget, decidido sin vista: el título y el nombre del widget, la línea del punto, si hay cifra y qué
+ * botón ocupa el sitio del de fichar.
  * Las mismas reglas que `ClockWidget.tsx`, y lo que comprueban las pruebas de lógica.
  */
 internal data class ClockWidgetLayout(
+    /** El título que se pinta; `null` con `showTitle = false`. */
+    val title: String?,
+    /**
+     * El nombre del widget para TalkBack: el título sin pintar, solo cuando no se pinta (pintado, ya se lee como
+     * encabezado). El `aria-label` de la `<section>` en React.
+     */
+    val accessibilityLabel: String?,
+    /** La cabecera (título, fecha y línea del punto) existe: sin ninguna de las tres no se pinta, ni su hueco. */
+    val showsHeader: Boolean,
     /** El texto de la línea del punto; `null`, sin línea. */
     val status: String?,
     /** El punto encendido (`status-dot-open-bg`) o apagado (`status-dot-closed-bg`). */
@@ -72,11 +82,19 @@ internal data class ClockWidgetLayout(
             hasPrimaryAction: Boolean = false,
             hasClockIn: Boolean = false,
             hasClockOut: Boolean = false,
+            titleLabel: String? = null,
+            showTitle: Boolean = true,
+            hasDate: Boolean = false,
         ): ClockWidgetLayout {
             val running = ClockDuration.isRunning(entries)
             val working = dayState == ClockWidgetDayState.Working
+            val title = titleLabel ?: messages.title
+            val status = statusLabel?.takeIf { it.isNotEmpty() } ?: dayStateLabel ?: messages.dayState(dayState)
             return ClockWidgetLayout(
-                status = statusLabel?.takeIf { it.isNotEmpty() } ?: dayStateLabel ?: messages.dayState(dayState),
+                title = if (showTitle) title else null,
+                accessibilityLabel = if (showTitle) null else title,
+                showsHeader = showTitle || hasDate || status != null,
+                status = status,
                 statusActive = (statusTone ?: if (running) ClockWidgetStatusTone.Active else ClockWidgetStatusTone.Neutral) ==
                     ClockWidgetStatusTone.Active,
                 showsClock = working || entries.isNotEmpty(),

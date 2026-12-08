@@ -139,6 +139,42 @@ final class ClockWidgetLogicTests: XCTestCase {
         XCTAssertEqual(layout.action, .none, "en un día en el que no se ficha no hay botón de fichar")
     }
 
+    // MARK: Sin título
+
+    func testTheTitleIsPaintedByDefaultAndIsNotRepeatedAsALabel() {
+        let layout = ClockWidgetLayout(entries: paused, dayState: .working, messages: .es)
+        XCTAssertEqual(layout.title, "Fichaje")
+        XCTAssertNil(layout.accessibilityLabel, "pintado, VoiceOver ya lo lee como encabezado")
+        XCTAssertTrue(layout.showsHeader)
+    }
+
+    func testWithoutTitleItIsStillTheLabel() {
+        let layout = ClockWidgetLayout(entries: paused, dayState: .working, messages: .es, showTitle: false)
+        XCTAssertNil(layout.title)
+        XCTAssertEqual(layout.accessibilityLabel, "Fichaje")
+        let custom = ClockWidgetLayout(entries: paused, dayState: .working, messages: .es, titleLabel: "Mi jornada",
+                                       showTitle: false)
+        XCTAssertEqual(custom.accessibilityLabel, "Mi jornada")
+    }
+
+    /// La story `Sin título`: una interrupción terminada, en `working` y sin acciones. Sin título, fecha ni línea del
+    /// punto no queda cabecera; lo demás, igual.
+    func testWithoutTitleNorDateNorStatusThereIsNoHeader() {
+        let finished = [ClockEntry(id: "i", start: at(9, 26), end: at(9, 58))]
+        let layout = ClockWidgetLayout(entries: finished, dayState: .working, messages: .es, showTitle: false)
+        XCTAssertFalse(layout.showsHeader)
+        XCTAssertTrue(layout.showsClock)
+        XCTAssertEqual(layout.action, .none)
+        XCTAssertEqual(ClockDuration.clockedMinutes(finished, now: at(10, 0)), 32)
+        XCTAssertTrue(ClockWidgetLayout(entries: finished, dayState: .working, messages: .es, showTitle: false,
+                                        hasDate: true).showsHeader)
+        let waiting = ClockWidgetLayout(entries: open, dayState: .working, messages: .es, statusLabel: "En espera",
+                                        hasClockOut: true, showTitle: false)
+        XCTAssertTrue(waiting.showsHeader)
+        XCTAssertEqual(waiting.status, "En espera")
+        XCTAssertEqual(waiting.action, .clockOut)
+    }
+
     // MARK: Texto grande
 
     /// Con las tallas de accesibilidad los tramos se apilan; por debajo, la tabla de siempre.

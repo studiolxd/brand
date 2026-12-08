@@ -36,11 +36,18 @@ public struct ClockWidgetPrimaryAction {
     }
 }
 
-/// Lo que pinta el widget, decidido sin vista: la línea del punto, si hay cifra y qué botón ocupa el sitio del de
-/// fichar. Las mismas reglas que `ClockWidget.tsx`, y lo que comprueban las pruebas de lógica.
+/// Lo que pinta el widget, decidido sin vista: el título y el nombre del widget, la línea del punto, si hay cifra y qué
+/// botón ocupa el sitio del de fichar. Las mismas reglas que `ClockWidget.tsx`, y lo que comprueban las pruebas de lógica.
 struct ClockWidgetLayout: Equatable {
     enum Action: Equatable { case none, clockIn, clockOut, primary }
 
+    /// El título que se pinta; `nil` con `showTitle: false`.
+    let title: String?
+    /// La etiqueta de accesibilidad del widget: el título sin pintar, solo cuando no se pinta (pintado, ya lo lee
+    /// VoiceOver como encabezado). El `aria-label` de la `<section>` en React.
+    let accessibilityLabel: String?
+    /// La cabecera (título, fecha y línea del punto) existe: sin ninguna de las tres no se pinta, ni su hueco.
+    let showsHeader: Bool
     /// El texto de la línea del punto; `nil`, sin línea.
     let status: String?
     /// El punto encendido (`status-dot-open-bg`) o apagado (`status-dot-closed-bg`).
@@ -53,12 +60,17 @@ struct ClockWidgetLayout: Equatable {
     init(
         entries: [ClockEntry], dayState: ClockWidgetDayState, messages: ClockWidgetMessages,
         dayStateLabel: String? = nil, statusLabel: String? = nil, statusTone: ClockWidgetStatusTone? = nil,
-        hasPrimaryAction: Bool = false, hasClockIn: Bool = false, hasClockOut: Bool = false
+        hasPrimaryAction: Bool = false, hasClockIn: Bool = false, hasClockOut: Bool = false,
+        titleLabel: String? = nil, showTitle: Bool = true, hasDate: Bool = false
     ) {
         let running = ClockDuration.isRunning(entries)
         let working = dayState == .working
         let label = statusLabel.flatMap { $0.isEmpty ? nil : $0 }
+        let resolvedTitle = titleLabel ?? messages.title
+        title = showTitle ? resolvedTitle : nil
+        accessibilityLabel = showTitle ? nil : resolvedTitle
         status = label ?? dayStateLabel ?? messages.dayState(dayState)
+        showsHeader = showTitle || hasDate || status != nil
         statusActive = (statusTone ?? (running ? .active : .neutral)) == .active
         showsClock = working || !entries.isEmpty
         action = hasPrimaryAction ? .primary

@@ -78,6 +78,26 @@ internal fun ClockWidgetInProgressPreviewContent() {
     }
 }
 
+/** Una interrupción de la desconexión ya terminada. */
+internal val PreviewClockFinishedInterruption = listOf(ClockEntry("i", previewClockAt(9, 26), previewClockAt(9, 58)))
+
+/**
+ * La story `Sin título`: la pantalla de fichaje del móvil pone su título («Fichar») y, en un día no laborable, su
+ * `BrandEmptyState` encima; el widget, debajo, sin título ni acciones, solo da la cifra y la interrupción ya terminada.
+ */
+@Composable
+internal fun PreviewClockWithoutTitleWidget() = BrandClockWidget(
+    entries = PreviewClockFinishedInterruption, now = PreviewClockNow, timeZone = PreviewClockZone, showTitle = false,
+)
+
+@Preview(name = "ClockWidget — sin título, claro", showBackground = true, widthDp = 420, heightDp = 400)
+@Composable
+internal fun ClockWidgetWithoutTitlePreviewLight() = BrandPreviewSurface(dark = false) { PreviewClockWithoutTitleWidget() }
+
+@Preview(name = "ClockWidget — sin título, oscuro", showBackground = true, widthDp = 420, heightDp = 400)
+@Composable
+internal fun ClockWidgetWithoutTitlePreviewDark() = BrandPreviewSurface(dark = true) { PreviewClockWithoutTitleWidget() }
+
 @Composable
 internal fun PreviewClockFooter() = BrandButton("Ver mis fichajes", onClick = {}, variant = ButtonVariant.Text, tone = ButtonTone.Ink)
 

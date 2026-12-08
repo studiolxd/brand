@@ -51,6 +51,16 @@ Dos props pensadas para el widget que es la pantalla entera:
 <Canvas of={ClockWidgetStories.SinEtiquetaDeLaCifra} />
 <Canvas of={ClockWidgetStories.BotonAnchoCompleto} />
 
+## Sin título
+
+`showTitle={false}` quita el título del widget («Fichaje») **cuando la pantalla ya pone su propio título encima**: la pantalla de fichaje del móvil abre con su `Heading` («Fichar») y, en un día no laborable, con un `EmptyState` («Hoy no es día laborable»); el widget va debajo y solo da la cifra y los tramos. Con el título del widget, el de la pantalla saldría dos veces.
+
+- **No deja su hueco.** Si tampoco hay fecha ni línea de estado, la cabecera no se pinta y el widget empieza en la cifra. Lo demás sale igual: la fecha, la línea de estado, la cifra, la tabla, las acciones y el pie.
+- **La sección no pierde el nombre.** Con el título pintado, la `<section>` se llama como él (`aria-labelledby`); sin él, lleva ese mismo texto en `aria-label` —`titleLabel` o `clockWidget.title`—, así que el lector de pantalla sigue anunciando la región «Fichaje». Un `aria-label` o `aria-labelledby` propio gana a los dos.
+- **No es para quitar el título sin más.** Si encima del widget no hay nada que diga qué es, el título se queda: es el único que lo dice a la vista.
+
+<Canvas of={ClockWidgetStories.SinTitulo} />
+
 ## Los días en los que no se ficha
 
 `dayState` tiene cuatro valores: `working` —el de partida, y el único en el que se ficha— y `non-working`, `vacation` y `absence`. En los tres últimos el widget dice por qué y **no pinta el botón de fichar**: un botón deshabilitado invitaría a pulsarlo y no explicaría nada.
@@ -141,6 +151,7 @@ El punto de estado abierto es `success-fill`, un relleno **universal**: el mismo
 
 ## Accesibilidad
 
+- **La sección se llama como su título** (`aria-labelledby`), y con `showTitle={false}` lleva ese texto en `aria-label`: el nombre no depende de que el título se vea.
 - **El tiempo trabajado es un `role="timer"`**, que por definición **no anuncia cada cambio**: el lector de pantalla lo lee cuando el usuario llega, no sesenta veces por minuto. Con `elapsedLabelHidden` la etiqueta se oculta a la vista, no al lector.
 - **Antes del primer fichaje** la frase que ocupa el sitio de la cifra es un párrafo, sin `role="timer"`: no hay nada que contar.
 - **La línea de estado es un `role="status"`**: se lee como el estado del widget y, si cambia (de «Trabajando» a «En pausa»), se anuncia con cortesía. **No se repite cada segundo**, porque no lleva datos: lo que corre es la cifra, que es un `timer` y no se anuncia.

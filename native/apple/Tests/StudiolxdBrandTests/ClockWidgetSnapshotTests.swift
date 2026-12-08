@@ -100,6 +100,13 @@ final class ClockWidgetSnapshotTests: XCTestCase {
         snap(view, height: ClockWidgetSnapshotHeights.waiting, named: "en-espera")
     }
 
+    /// Sin título y sin acciones: una interrupción terminada, debajo del título de la pantalla.
+    func testWithoutTitleLikeStory() {
+        let view = BrandClockWidget(entries: [ClockEntry(id: "i", start: at(9, 26), end: at(9, 58))], now: now,
+                                    timeZone: utc, showTitle: false)
+        snap(view, height: ClockWidgetSnapshotHeights.withoutTitle, named: "sin-titulo")
+    }
+
     /// Con una talla de accesibilidad intermedia (AX3) los tramos ya van apilados y nada se corta.
     func testAccessibilityDynamicType() {
         assertBrandSnapshots(widget(open).frame(width: 358, alignment: .leading), width: 390, height: 1100,
@@ -134,6 +141,7 @@ enum ClockWidgetSnapshotHeights {
     static let interruption: CGFloat = 356
     static let paused: CGFloat = 404
     static let waiting: CGFloat = 433
+    static let withoutTitle: CGFloat = 183
     /// iPhone SE con AX5: el widget entero, más alto que la pantalla (667 pt), como el contenido de un `ScrollView`.
     /// `largeText` es más alto que la story de React (433): en nativo la letra crece con la talla y en la web no.
     static let ax5: CGFloat = 990

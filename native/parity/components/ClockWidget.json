@@ -39,6 +39,10 @@
       ],
       "default": "2"
     },
+    "showTitle": {
+      "type": "boolean",
+      "default": true
+    },
     "pending": {
       "type": "boolean",
       "default": false
@@ -156,6 +160,7 @@
     "Sin ningún tramo, la frase de `messages.notStarted` ocupa el sitio de la cifra con los tokens `clock-widget.not-started-*` y se lee sola, sin el rasgo `updatesFrequently` (iOS) ni la etiqueta: no hay nada que contar. Con `elapsedLabelHidden`, la etiqueta no se pinta pero sigue siendo la etiqueta de accesibilidad de la cifra (`accessibilityLabel` en SwiftUI, `contentDescription` en Compose), como el `VisuallyHidden` de la web.",
     "`blockActions` pasa `block` al `BrandButton` de fichar: a todo el ancho del widget, como `Button block` en React.",
     "La línea de estado se lee como estado y no se repite con el tic, como el `role=\"status\"` de la web: en iOS es un solo elemento de accesibilidad (punto y texto combinados) que VoiceOver lee al llegar y que se anuncia, con la prioridad por defecto, solo cuando cambia su texto; en Android, una región viva educada (`LiveRegionMode.Polite`) que TalkBack anuncia solo cuando cambia. El punto, como en React, es decorativo.",
-    "`primaryAction.destructive` pinta el botón en `outline` destructivo, como «Fichar salida»; sin él, `primary`. El texto del botón mientras `pending` es `messages.pending`/`pendingLabel`, igual que el de fichar."
+    "`primaryAction.destructive` pinta el botón en `outline` destructivo, como «Fichar salida»; sin él, `primary`. El texto del botón mientras `pending` es `messages.pending`/`pendingLabel`, igual que el de fichar.",
+    "`showTitle: false` no pinta el título ni deja su hueco: sin fecha ni línea del punto, la cabecera no existe y el widget empieza en la cifra. El nombre sigue siendo el título (`titleLabel` o `messages.title`): en React, el `aria-label` de la `<section>` (con el título pintado, `aria-labelledby` lo apunta); en iOS, la etiqueta de accesibilidad del grupo del widget (`accessibilityElement(children: .contain)`), que VoiceOver nombra al entrar; en Android, la `contentDescription` de la columna del widget, como el nombre de la tabla de tramos. En nativo solo se pone sin el título pintado: pintado, ya se lee como encabezado y no se repite."
   ]
 }

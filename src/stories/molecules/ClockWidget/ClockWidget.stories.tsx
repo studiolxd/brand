@@ -87,6 +87,46 @@ export const BotonAnchoCompleto: Story = {
   args: { entries: [], date: DIA, now: AHORA, timeZone: 'UTC', blockActions: true },
 };
 
+/* ── Sin título ────────────────────────────────────────────────────────────
+   La pantalla de fichaje del móvil pone su propio título («Fichar») y, en un
+   día no laborable, su `EmptyState` encima; el widget, debajo, solo da la
+   cifra y los tramos. `showTitle={false}` quita el título sin dejar su hueco:
+   la sección sigue llamándose «Fichaje» para el lector de pantalla. */
+
+/** Una interrupción de la desconexión ya terminada. */
+const INTERRUPCION_TERMINADA: ClockEntry[] = [{ id: 'i', start: a(9, 26), end: a(9, 58) }];
+
+/**
+ * Sin título y sin acciones: la pantalla ya dice dónde se está («Fichar») y
+ * que hoy no se trabaja; el widget solo enseña lo que se ha fichado.
+ */
+export const SinTitulo: Story = {
+  name: 'Sin título',
+  args: {
+    entries: INTERRUPCION_TERMINADA,
+    now: AHORA,
+    timeZone: 'UTC',
+    showTitle: false,
+    onClockIn: undefined,
+    onClockOut: undefined,
+  },
+};
+
+export const TestSinTitulo: Story = {
+  name: 'Test — sin título no queda hueco y la sección conserva su nombre',
+  tags: ['!dev'],
+  args: SinTitulo.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('heading')).not.toBeInTheDocument();
+    const region = canvas.getByRole('region', { name: 'Fichaje' });
+    // La cifra es lo primero: empieza donde empieza el widget.
+    const cifra = canvasElement.querySelector('.clock-widget__elapsed')!;
+    await expect(cifra.getBoundingClientRect().top).toBe(region.getBoundingClientRect().top);
+    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+  },
+};
+
 export const DiaDeVacaciones: Story = {
   name: 'Día de vacaciones',
   args: { entries: [], date: DIA, dayState: 'vacation', now: AHORA, timeZone: 'UTC' },

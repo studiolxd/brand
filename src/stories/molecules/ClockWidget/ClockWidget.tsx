@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useEffect, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { forwardRef, useEffect, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { Button } from '../../atoms/Button/Button';
 import { Heading } from '../../atoms/Heading/Heading';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '../Table/Table';
@@ -140,6 +140,13 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
   timeZone?: string;
   /** Nivel del título del widget. Default 2. */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * Pinta el título del widget. Default `true`. Con `false` no se pinta ni
+   * deja su hueco —para la pantalla que ya pone su propio título encima—, pero
+   * sigue siendo el nombre accesible de la sección (`aria-label`, de
+   * `titleLabel` o de `clockWidget.title`). Lo demás sale igual.
+   */
+  showTitle?: boolean;
   /** Enseña la tabla de tramos del día. Default `true`. */
   showEntries?: boolean;
   /**
@@ -233,6 +240,7 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
   locale = 'es-ES',
   timeZone,
   headingLevel = 2,
+  showTitle = true,
   showEntries = true,
   elapsedLabelHidden = false,
   blockActions = false,
@@ -252,6 +260,7 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
   ...rest
 }, ref) {
   const t = useBrandMessages('clockWidget', clockWidgetEs);
+  const titleId = useId();
   const running = isClockRunning(entries);
 
   // Un tic por segundo, y solo mientras el turno esté abierto y nadie haya
@@ -337,28 +346,41 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
     </p>
   ) : null;
 
+  // El nombre de la sección es el título: el que se pinta (`aria-labelledby`)
+  // o, con `showTitle={false}`, el mismo texto sin pintar (`aria-label`). Si
+  // quien lo usa le da su propio nombre, gana el suyo.
+  const titulo = t('title', titleLabel);
+  const nombrePropio = rest['aria-label'] !== undefined || rest['aria-labelledby'] !== undefined;
+  const nombre = nombrePropio ? {} : showTitle ? { 'aria-labelledby': titleId } : { 'aria-label': titulo };
+  // Sin título, la cabecera solo existe si lleva la fecha o la línea de estado:
+  // vacía, el `gap` del widget dejaría su hueco.
+  const conCabecera = showTitle || Boolean(date) || Boolean(estado);
+
   return (
     <section
       ref={ref}
       className={['clock-widget', className].filter(Boolean).join(' ')}
+      {...nombre}
       {...rest}
     >
-      <div className="clock-widget__header">
-        <Heading level={headingLevel}>{t('title', titleLabel)}</Heading>
-        {date ? <p className="clock-widget__date">{date}</p> : null}
-        {/* `role="status"`: la línea dice el estado y, si cambia (de «Trabajando»
-            a «En pausa»), se anuncia con cortesía. No se repite cada segundo
-            porque no lleva datos: lo que corre es la cifra, que es un `timer`. */}
-        {estado ? (
-          <p className="clock-widget__status" role="status">
-            <span
-              className={['clock-widget__dot', activo ? 'clock-widget__dot--open' : ''].filter(Boolean).join(' ')}
-              aria-hidden="true"
-            />
-            {estado}
-          </p>
-        ) : null}
-      </div>
+      {conCabecera ? (
+        <div className="clock-widget__header">
+          {showTitle ? <Heading id={titleId} level={headingLevel}>{titulo}</Heading> : null}
+          {date ? <p className="clock-widget__date">{date}</p> : null}
+          {/* `role="status"`: la línea dice el estado y, si cambia (de «Trabajando»
+              a «En pausa»), se anuncia con cortesía. No se repite cada segundo
+              porque no lleva datos: lo que corre es la cifra, que es un `timer`. */}
+          {estado ? (
+            <p className="clock-widget__status" role="status">
+              <span
+                className={['clock-widget__dot', activo ? 'clock-widget__dot--open' : ''].filter(Boolean).join(' ')}
+                aria-hidden="true"
+              />
+              {estado}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {error ? <Alert tone="error">{error}</Alert> : null}
 

@@ -132,6 +132,8 @@ public struct ClockWidgetMessages: Sendable {
 ///   `alert.*` (tono `error`), como el `Table` y el `Alert` de React que el widget compone.
 /// - Con las tallas de accesibilidad del tipo dinámico, los tramos dejan la tabla y se apilan, un bloque por tramo
 ///   (`ClockWidgetEntriesArrangement`): «08:00 – 10:30» y debajo la duración, sin partir nunca una hora.
+/// - Con `showTitle: false` el título no se pinta ni deja su hueco —la pantalla ya pone el suyo encima— y su texto pasa a
+///   ser la etiqueta de accesibilidad del widget.
 /// - VoiceOver: el título es un encabezado del nivel `headingLevel`; la cifra se lee con su etiqueta y no se anuncia a
 ///   cada tic (el `role="timer"` de la web); cada tramo es una sola lectura («De 08:00 a 10:30, 2 horas 30 minutos»),
 ///   en la tabla y apilado; el error se anuncia al aparecer.
@@ -148,6 +150,7 @@ public struct BrandClockWidget<Footer: View>: View {
     private let locale: Locale
     private let timeZone: TimeZone?
     private let headingLevel: HeadingLevel
+    private let showTitle: Bool
     private let showEntries: Bool
     private let elapsedLabelHidden: Bool
     private let blockActions: Bool
@@ -185,6 +188,9 @@ public struct BrandClockWidget<Footer: View>: View {
     ///   - locale: el idioma de la hora de cada tramo. Por defecto `es_ES`.
     ///   - timeZone: el huso de la hora de cada tramo. Sin él, el del dispositivo.
     ///   - headingLevel: el nivel del título. Por defecto `h2`.
+    ///   - showTitle: pinta el título. Por defecto `true`. Con `false` no se pinta ni deja su hueco —para la pantalla que
+    ///     ya pone su propio título encima—, pero sigue siendo la etiqueta de accesibilidad del widget (`titleLabel` o
+    ///     `messages.title`). Lo demás sale igual.
     ///   - showEntries: enseña la tabla de tramos del día. Por defecto `true`.
     ///   - elapsedLabelHidden: no pinta la etiqueta de la cifra («Trabajado hoy»); VoiceOver la sigue leyendo como su
     ///     etiqueta. Por defecto `false`.
@@ -214,6 +220,7 @@ public struct BrandClockWidget<Footer: View>: View {
         locale: Locale = Locale(identifier: "es_ES"),
         timeZone: TimeZone? = nil,
         headingLevel: HeadingLevel = .h2,
+        showTitle: Bool = true,
         showEntries: Bool = true,
         elapsedLabelHidden: Bool = false,
         blockActions: Bool = false,
@@ -243,6 +250,7 @@ public struct BrandClockWidget<Footer: View>: View {
         self.locale = locale
         self.timeZone = timeZone
         self.headingLevel = headingLevel
+        self.showTitle = showTitle
         self.showEntries = showEntries
         self.elapsedLabelHidden = elapsedLabelHidden
         self.blockActions = blockActions
@@ -290,7 +298,8 @@ public struct BrandClockWidget<Footer: View>: View {
     private var layout: ClockWidgetLayout {
         ClockWidgetLayout(entries: entries, dayState: dayState, messages: messages, dayStateLabel: dayStateLabel,
                           statusLabel: statusLabel, statusTone: statusTone, hasPrimaryAction: primaryAction != nil,
-                          hasClockIn: onClockIn != nil, hasClockOut: onClockOut != nil)
+                          hasClockIn: onClockIn != nil, hasClockOut: onClockOut != nil, titleLabel: titleLabel,
+                          showTitle: showTitle, hasDate: date != nil)
     }
 
     /// El botón es uno: la acción principal de la app, si la hay, y si no, fichar entrada o salida según el turno.
@@ -328,19 +337,24 @@ public struct BrandClockWidget<Footer: View>: View {
         let layout = self.layout
         let status = layout.status
         return VStack(alignment: .leading, spacing: T.gap) {
-            VStack(alignment: .leading, spacing: T.headerGap) {
-                // El título lleva su aire inferior (`text.heading-space-after`, 0,5 em) salvo si es lo último de la
-                // cabecera, como el margen del `<h2>` en la web.
-                BrandHeading(verbatim: titleLabel ?? messages.title, level: headingLevel)
-                    .padding(.bottom, date != nil || status != nil ? BrandTextTokens.headingSpaceAfter * headingPoints : 0)
-                if let date {
-                    Text(verbatim: date)
-                        .brandLinedFont(size: T.dateFontSize, weight: BrandTextTokens.fontWeight, lineHeight: BrandTextTokens.lineHeight)
-                        .foregroundStyle(T.dateColor)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let status {
-                    ClockWidgetStatus(text: status, open: layout.statusActive)
+            // Sin título, ni fecha, ni línea del punto no hay cabecera: ni su hueco.
+            if layout.showsHeader {
+                VStack(alignment: .leading, spacing: T.headerGap) {
+                    // El título lleva su aire inferior (`text.heading-space-after`, 0,5 em) salvo si es lo último de la
+                    // cabecera, como el margen del `<h2>` en la web.
+                    if let title = layout.title {
+                        BrandHeading(verbatim: title, level: headingLevel)
+                            .padding(.bottom, date != nil || status != nil ? BrandTextTokens.headingSpaceAfter * headingPoints : 0)
+                    }
+                    if let date {
+                        Text(verbatim: date)
+                            .brandLinedFont(size: T.dateFontSize, weight: BrandTextTokens.fontWeight, lineHeight: BrandTextTokens.lineHeight)
+                            .foregroundStyle(T.dateColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let status {
+                        ClockWidgetStatus(text: status, open: layout.statusActive)
+                    }
                 }
             }
 
@@ -376,6 +390,9 @@ public struct BrandClockWidget<Footer: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
+        // Sin el título pintado, el grupo lleva su texto como etiqueta: VoiceOver lo nombra al entrar, como la región
+        // con `aria-label` de la web. Pintado, ya se lee como encabezado y no se repite.
+        .modifier(ClockWidgetGroupLabel(label: layout.accessibilityLabel))
     }
 }
 
@@ -394,6 +411,7 @@ extension BrandClockWidget where Footer == EmptyView {
         locale: Locale = Locale(identifier: "es_ES"),
         timeZone: TimeZone? = nil,
         headingLevel: HeadingLevel = .h2,
+        showTitle: Bool = true,
         showEntries: Bool = true,
         elapsedLabelHidden: Bool = false,
         blockActions: Bool = false,
@@ -412,7 +430,7 @@ extension BrandClockWidget where Footer == EmptyView {
     ) {
         self.init(entries: entries, date: date, dayState: dayState, onClockIn: onClockIn, onClockOut: onClockOut,
                   pending: pending, disabled: disabled, error: error, now: now, locale: locale, timeZone: timeZone,
-                  headingLevel: headingLevel, showEntries: showEntries, elapsedLabelHidden: elapsedLabelHidden,
+                  headingLevel: headingLevel, showTitle: showTitle, showEntries: showEntries, elapsedLabelHidden: elapsedLabelHidden,
                   blockActions: blockActions, messages: messages, titleLabel: titleLabel, clockInLabel: clockInLabel,
                   clockOutLabel: clockOutLabel, pendingLabel: pendingLabel, elapsedLabel: elapsedLabel,
                   notStartedLabel: notStartedLabel, dayStateLabel: dayStateLabel, statusLabel: statusLabel,
@@ -421,6 +439,19 @@ extension BrandClockWidget where Footer == EmptyView {
 }
 
 // MARK: - Partes
+
+/// La etiqueta del grupo del widget, solo cuando la hay: un `accessibilityLabel` vacío no es lo mismo que ninguno.
+private struct ClockWidgetGroupLabel: ViewModifier {
+    let label: String?
+
+    func body(content: Content) -> some View {
+        if let label {
+            content.accessibilityLabel(Text(verbatim: label))
+        } else {
+            content
+        }
+    }
+}
 
 /// La línea del punto: lo que pasa ahora (`statusLabel`) o el estado del día. El punto no es la única señal —el texto dice
 /// lo mismo—, así que se oculta.
@@ -777,6 +808,20 @@ private struct ClockWidgetEntriesStack: View {
             BrandClockWidget(entries: [ClockEntry(id: "1", start: at(8, 2), end: at(9, 30)), ClockEntry(id: "2", start: at(9, 45))],
                              date: "domingo, 15 de marzo", onClockOut: {}, now: now, blockActions: true,
                              statusLabel: "En espera")
+        }
+        .padding()
+    }
+}
+
+/// La story `Sin título`: la pantalla de fichaje del móvil pone su título («Fichar») y, en un día no laborable, su
+/// `BrandEmptyState` encima; el widget, debajo, sin título ni acciones, solo da la cifra y la interrupción ya terminada.
+#Preview("ClockWidget — sin título") {
+    let start = Calendar.current.startOfDay(for: Date())
+    let at = { (h: Double, m: Double) in start.addingTimeInterval(h * 3600 + m * 60) }
+    return ScrollView {
+        VStack(alignment: .leading, spacing: BrandSpacing.s7) {
+            BrandClockWidget(entries: [ClockEntry(id: "i", start: at(9, 26), end: at(9, 58))], now: at(10, 0),
+                             showTitle: false)
         }
         .padding()
     }
