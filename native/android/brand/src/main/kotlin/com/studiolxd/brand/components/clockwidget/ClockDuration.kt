@@ -68,6 +68,8 @@ internal data class ClockWidgetLayout(
     val showsClock: Boolean,
     /** El botón que ocupa el sitio del de fichar. */
     val action: Action,
+    /** Lo que se elige antes de la acción (`beforeActions`) se pinta, encima del botón: solo si llega y hay botón. */
+    val showsBeforeActions: Boolean = false,
 ) {
     enum class Action { None, ClockIn, ClockOut, Primary }
 
@@ -85,11 +87,18 @@ internal data class ClockWidgetLayout(
             titleLabel: String? = null,
             showTitle: Boolean = true,
             hasDate: Boolean = false,
+            hasBeforeActions: Boolean = false,
         ): ClockWidgetLayout {
             val running = ClockDuration.isRunning(entries)
             val working = dayState == ClockWidgetDayState.Working
             val title = titleLabel ?: messages.title
             val status = statusLabel?.takeIf { it.isNotEmpty() } ?: dayStateLabel ?: messages.dayState(dayState)
+            val action = when {
+                hasPrimaryAction -> Action.Primary
+                working && running && hasClockOut -> Action.ClockOut
+                working && !running && hasClockIn -> Action.ClockIn
+                else -> Action.None
+            }
             return ClockWidgetLayout(
                 title = if (showTitle) title else null,
                 accessibilityLabel = if (showTitle) null else title,
@@ -98,12 +107,9 @@ internal data class ClockWidgetLayout(
                 statusActive = (statusTone ?: if (running) ClockWidgetStatusTone.Active else ClockWidgetStatusTone.Neutral) ==
                     ClockWidgetStatusTone.Active,
                 showsClock = working || entries.isNotEmpty(),
-                action = when {
-                    hasPrimaryAction -> Action.Primary
-                    working && running && hasClockOut -> Action.ClockOut
-                    working && !running && hasClockIn -> Action.ClockIn
-                    else -> Action.None
-                },
+                action = action,
+                // Sin botón no hay nada que preparar: el hueco de encima no se pinta.
+                showsBeforeActions = hasBeforeActions && action != Action.None,
             )
         }
     }

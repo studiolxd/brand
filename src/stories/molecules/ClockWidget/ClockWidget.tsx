@@ -161,7 +161,19 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
    * un móvil. Default `false`: el botón mide su texto.
    */
   blockActions?: boolean;
-  /** El pie del widget: el enlace al histórico de fichajes, por ejemplo. */
+  /**
+   * Lo que hay que elegir **antes** de la acción —la modalidad (presencial o a
+   * distancia) al fichar la entrada, por ejemplo—: se pinta justo encima del
+   * botón de fichar o de `primaryAction`, con la separación de las demás piezas
+   * del widget. Si no hay botón, no se pinta. Lo secundario, que se mira
+   * después (el enlace al histórico), va en `footer`.
+   */
+  beforeActions?: ReactNode;
+  /**
+   * El pie del widget, debajo de todo: lo secundario, como el enlace al
+   * histórico de fichajes. Lo que haga falta para la acción va en
+   * `beforeActions`, encima del botón.
+   */
   footer?: ReactNode;
   /**
    * Título del widget. Sin él, sale de `clockWidget.title`. Se llama
@@ -223,6 +235,10 @@ export interface ClockWidgetProps extends Omit<ComponentPropsWithoutRef<'section
  * tramos y desde cuándo). La acción que lo cierra va en `primaryAction`, en el
  * sitio del botón de fichar.
  *
+ * **Lo que se elige antes de fichar va encima del botón** (`beforeActions`: la
+ * modalidad, presencial o a distancia); lo secundario, debajo de todo
+ * (`footer`).
+ *
  * El reloj corre solo mientras haya un tramo abierto —un tic por segundo— y se
  * para al cerrarlo. `now` lo congela, que es lo que hacen los tests y las
  * capturas de regresión visual.
@@ -244,6 +260,7 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
   showEntries = true,
   elapsedLabelHidden = false,
   blockActions = false,
+  beforeActions,
   footer,
   titleLabel,
   clockInLabel,
@@ -346,6 +363,16 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
     </p>
   ) : null;
 
+  // Lo que se elige antes de la acción va encima del botón, como una pieza
+  // más del widget (el `gap` de la columna la separa). Sin botón no hay nada
+  // que preparar, así que no se pinta.
+  const acciones: ReactNode = accion ? (
+    <>
+      {beforeActions ? <div className="clock-widget__before-actions">{beforeActions}</div> : null}
+      {accion}
+    </>
+  ) : null;
+
   // El nombre de la sección es el título: el que se pinta (`aria-labelledby`)
   // o, con `showTitle={false}`, el mismo texto sin pintar (`aria-label`). Si
   // quien lo usa le da su propio nombre, gana el suyo.
@@ -405,7 +432,7 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
             </p>
           )}
 
-          {accion}
+          {acciones}
 
           {showEntries && conTramos ? (
             /* Los tramos se pintan de dos maneras y el ancho del widget elige
@@ -474,7 +501,7 @@ export const ClockWidget = forwardRef<HTMLElement, ClockWidgetProps>(function Cl
             </div>
           ) : null}
         </>
-      ) : accion}
+      ) : acciones}
 
       {footer ? <div className="clock-widget__footer">{footer}</div> : null}
     </section>

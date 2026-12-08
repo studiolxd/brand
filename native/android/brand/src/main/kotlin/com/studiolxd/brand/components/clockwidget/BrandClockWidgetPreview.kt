@@ -3,10 +3,18 @@ package com.studiolxd.brand.components.clockwidget
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import com.studiolxd.brand.components.button.BrandButton
 import com.studiolxd.brand.components.button.ButtonTone
 import com.studiolxd.brand.components.button.ButtonVariant
+import com.studiolxd.brand.components.link.BrandLink
+import com.studiolxd.brand.components.link.LinkTone
+import com.studiolxd.brand.components.selectfield.BrandSelectEntry
+import com.studiolxd.brand.components.selectfield.BrandSelectField
 import com.studiolxd.brand.support.BrandPreviewSurface
 import com.studiolxd.brand.tokens.BrandSpacing
 import java.time.Instant
@@ -97,6 +105,32 @@ internal fun ClockWidgetWithoutTitlePreviewLight() = BrandPreviewSurface(dark = 
 @Preview(name = "ClockWidget — sin título, oscuro", showBackground = true, widthDp = 420, heightDp = 400)
 @Composable
 internal fun ClockWidgetWithoutTitlePreviewDark() = BrandPreviewSurface(dark = true) { PreviewClockWithoutTitleWidget() }
+
+/** Las modalidades de la story `Fichar entrada con modalidad`. */
+internal val PreviewClockModes = listOf(BrandSelectEntry.option("presencial", "Presencial"), BrandSelectEntry.option("remota", "A distancia"))
+
+/**
+ * La story `Fichar entrada con modalidad`: la modalidad se elige **antes** de fichar, así que va encima del botón
+ * (`beforeActions`); el enlace al histórico, que se mira después, en el pie.
+ */
+@Composable
+internal fun PreviewClockBeforeActionsWidget() {
+    var mode by remember { mutableStateOf("presencial") }
+    BrandClockWidget(
+        entries = emptyList(), date = PreviewClockDay, onClockIn = {}, onClockOut = {}, now = PreviewClockNow,
+        timeZone = PreviewClockZone, blockActions = true,
+        beforeActions = { BrandSelectField("Modalidad", mode, { mode = it }, PreviewClockModes) },
+        footer = { BrandLink("Ver mis fichajes", onClick = {}, tone = LinkTone.Ink) },
+    )
+}
+
+@Preview(name = "ClockWidget — fichar entrada con modalidad, claro", showBackground = true, widthDp = 420, heightDp = 400)
+@Composable
+internal fun ClockWidgetBeforeActionsPreviewLight() = BrandPreviewSurface(dark = false) { PreviewClockBeforeActionsWidget() }
+
+@Preview(name = "ClockWidget — fichar entrada con modalidad, oscuro", showBackground = true, widthDp = 420, heightDp = 400)
+@Composable
+internal fun ClockWidgetBeforeActionsPreviewDark() = BrandPreviewSurface(dark = true) { PreviewClockBeforeActionsWidget() }
 
 @Composable
 internal fun PreviewClockFooter() = BrandButton("Ver mis fichajes", onClick = {}, variant = ButtonVariant.Text, tone = ButtonTone.Ink)

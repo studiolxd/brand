@@ -175,6 +175,29 @@ final class ClockWidgetLogicTests: XCTestCase {
         XCTAssertEqual(waiting.action, .clockOut)
     }
 
+    // MARK: Antes de la acción
+
+    /// `beforeActions` va encima del botón: se pinta si llega y hay botón, sea el de fichar o `primaryAction`.
+    func testBeforeActionsIsPaintedOnlyWithAnAction() {
+        XCTAssertTrue(ClockWidgetLayout(entries: [], dayState: .working, messages: .es, hasClockIn: true,
+                                        hasBeforeActions: true).showsBeforeActions)
+        XCTAssertTrue(ClockWidgetLayout(entries: open, dayState: .working, messages: .es, hasClockOut: true,
+                                        hasBeforeActions: true).showsBeforeActions)
+        XCTAssertTrue(ClockWidgetLayout(entries: [], dayState: .nonWorking, messages: .es, hasPrimaryAction: true,
+                                        hasBeforeActions: true).showsBeforeActions)
+        XCTAssertFalse(ClockWidgetLayout(entries: [], dayState: .working, messages: .es, hasClockIn: true).showsBeforeActions,
+                       "sin `beforeActions` no queda hueco")
+    }
+
+    func testWithoutAnActionBeforeActionsIsNotPainted() {
+        // Sin manejador, en un día en el que no se ficha y con el turno cerrado sin `onClockIn`: no hay botón.
+        XCTAssertFalse(ClockWidgetLayout(entries: [], dayState: .working, messages: .es, hasBeforeActions: true).showsBeforeActions)
+        XCTAssertFalse(ClockWidgetLayout(entries: [], dayState: .vacation, messages: .es, hasClockIn: true,
+                                         hasBeforeActions: true).showsBeforeActions)
+        XCTAssertFalse(ClockWidgetLayout(entries: open, dayState: .working, messages: .es, hasClockIn: true,
+                                         hasBeforeActions: true).showsBeforeActions)
+    }
+
     // MARK: Texto grande
 
     /// Con las tallas de accesibilidad los tramos se apilan; por debajo, la tabla de siempre.

@@ -77,7 +77,7 @@ Una pausa, una espera, el tiempo a disposición, una interrupción de la descone
 - **El punto dice si algo corre** (`statusTone`): `active` lo enciende con el verde del turno abierto (`clock-widget.status-dot-open-bg`), para lo que está en curso; `neutral` lo deja con la línea del sistema (`clock-widget.status-dot-closed-bg`), para un día no laborable o unas vacaciones. Sin `statusTone`, el punto sigue al turno: encendido con un tramo abierto, apagado sin él. Son los tokens de siempre; no hay color nuevo.
 - **La cifra grande dice cuánto lleva lo que está pasando**, y avanza sola mientras haya un tramo abierto.
 - **La tabla enseña los tramos y desde cuándo.**
-- **La acción principal va en el sitio del botón de fichar** (`primaryAction`: `label`, `onAction` y, si la acción cierra o hace perder algo, `destructive`). Lleva su estilo —`primary`, o `outline` destructivo como «Fichar salida»—, respeta `blockActions`, `pending` y `disabled`, y sale en cualquier `dayState`. Con ella el widget **no pinta «Fichar entrada» ni «Fichar salida»**, aunque le lleguen `onClockIn` u `onClockOut`: el botón es uno. Las acciones secundarias las pone la aplicación en el pie (`footer`).
+- **La acción principal va en el sitio del botón de fichar** (`primaryAction`: `label`, `onAction` y, si la acción cierra o hace perder algo, `destructive`). Lleva su estilo —`primary`, o `outline` destructivo como «Fichar salida»—, respeta `blockActions`, `pending` y `disabled`, y sale en cualquier `dayState`. Con ella el widget **no pinta «Fichar entrada» ni «Fichar salida»**, aunque le lleguen `onClockIn` u `onClockOut`: el botón es uno. Las acciones secundarias las pone la aplicación en el pie (`footer`); lo que haya que elegir antes de pulsarla, encima, en `beforeActions` (ver «Antes de la acción»).
 
 `clockInLabel` no sirve para esto: cambia el texto de «Fichar entrada», que sigue fichando. `primaryAction` es otra acción, con su propio manejador.
 
@@ -124,9 +124,28 @@ Lo que falla al fichar llega en `error` y se pinta como `Alert` de error, que ya
 <Canvas of={ClockWidgetStories.ConError} />
 <Canvas of={ClockWidgetStories.Fichando} />
 
+## Antes de la acción
+
+Lo que hay que elegir **antes** de pulsar el botón va en `beforeActions`, que se pinta **justo encima** del botón de fichar o de `primaryAction`. El caso de partida es la **modalidad** al fichar la entrada —presencial o a distancia—: se elige y después se ficha, en ese orden, a la vista y en el orden de lectura. Cualquier otro dato que la acción necesite va en el mismo sitio.
+
+- **La misma separación que las demás piezas**: es un bloque más de la columna del widget y lo separa su `gap` (`clock-widget.gap`), sin margen ni token propio.
+- **Sin botón no se pinta.** En un día en el que no se ficha, sin manejador o con el turno en un estado sin acción, no hay nada que preparar: el hueco desaparece entero.
+- **Es un nodo**: el campo lo monta la aplicación (un `SelectField`, por ejemplo) y es ella quien guarda lo elegido y lo usa al fichar. El widget no sabe de modalidades.
+
+```
+Fichaje
+No has fichado aún
+Modalidad
+[ Presencial          ▾ ]
+[     Fichar entrada     ]
+Ver mis fichajes
+```
+
+<Canvas of={ClockWidgetStories.FicharEntradaConModalidad} />
+
 ## El pie
 
-`footer` es la ranura del enlace al histórico («Ver mis fichajes»). No es una prop de texto ni de `href`: es un nodo, porque el enlace lo monta el router de la aplicación.
+`footer` es la ranura de **lo secundario**, lo que se mira después de la acción y no la prepara: el enlace al histórico («Ver mis fichajes»), una acción de otro nivel. Va debajo de todo —del botón y de la tabla—, así que **lo que haga falta para fichar no va aquí sino en `beforeActions`**: en el pie se leería después del botón. No es una prop de texto ni de `href`: es un nodo, porque el enlace lo monta el router de la aplicación.
 
 <Canvas of={ClockWidgetStories.ConPie} />
 

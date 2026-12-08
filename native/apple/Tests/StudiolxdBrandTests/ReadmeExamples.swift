@@ -102,6 +102,15 @@ private enum ReadmeExamples {
             BrandClockWidget(entries: [], dayState: .vacation)
             BrandClockWidget(entries: today, messages: catalan)
             BrandClockWidget(entries: today, onClockIn: { save() }, elapsedLabelHidden: true, blockActions: true)
+            BrandClockWidget(entries: [], onClockIn: { save() }, blockActions: true) {
+                BrandSelectField("Modalidad", selection: .constant("presencial"),
+                                 options: [.option("presencial", "Presencial"), .option("remota", "A distancia")])
+            } footer: {
+                BrandLink("Ver historial") { save() }
+            }
+            BrandClockWidget(entries: [], onClockIn: { save() }, beforeActions: {
+                BrandSelectField("Modalidad", selection: .constant("presencial"), options: [.option("presencial", "Presencial")])
+            })
             BrandCard("Fichar", ctaLabel: "Ir al fichaje", tone: .primary) { save() }
             BrandCard("Plataformas LMS", description: "Desarrollamos plataformas…", ctaLabel: "Ver más") { save() }
             BrandCard("Studio LXD", ctaLabel: "Abrir la web", destination: URL(string: "https://studiolxd.com")!, external: true)

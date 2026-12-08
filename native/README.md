@@ -384,6 +384,11 @@ BrandClockWidget(entries: [interruption], dayState: .nonWorking,              //
                  statusLabel: "Interrupción de la desconexión",               //   una etiqueta corta, sin horas
                  primaryAction: ClockWidgetPrimaryAction("Terminar la interrupción") { end() })   // en el sitio de fichar
 BrandClockWidget(entries: today, showTitle: false)                            // la pantalla ya pone su título encima: sin el del widget
+BrandClockWidget(entries: [], onClockIn: { clockIn(mode) }, blockActions: true) {   // lo que se elige ANTES de fichar,
+    BrandSelectField("Modalidad", selection: $mode, options: modes)          //   encima del botón (`beforeActions`)
+} footer: {
+    BrandLink("Ver historial") { openHistory() }                              //   y lo secundario, en el pie
+}
 BrandCard("Fichar", ctaLabel: "Ir al fichaje", tone: .primary) { path.append(.clock) }   // link-card: la flecha va con `ctaLabel`
 BrandCard("Plataformas LMS", description: "Desarrollamos…", ctaLabel: "Ver más") { open() }
 BrandCard("Studio LXD", ctaLabel: "Abrir la web", destination: site, external: true)     // una dirección
@@ -397,7 +402,11 @@ Button("Deshacer") { undo() }.buttonStyle(.brandLink())                       //
 tabla de tramos y el aviso de error son parte del widget. Lo que está en curso se cuenta con sus piezas: `statusLabel`
 (la línea del punto, con `statusTone`), la cifra y la tabla (con algún tramo salen en cualquier `dayState`), y
 `primaryAction`, que ocupa el sitio del botón de fichar y lo sustituye. `showTitle: false` quita el título sin dejar su
-hueco, para la pantalla que ya pone el suyo encima; su texto queda como etiqueta de accesibilidad del widget. Sin ningún tramo, en el sitio de la cifra dice
+hueco, para la pantalla que ya pone el suyo encima; su texto queda como etiqueta de accesibilidad del widget.
+`beforeActions` es lo que se elige **antes** de la acción (la modalidad al fichar la entrada): va justo encima del botón
+de fichar o de `primaryAction`, con la separación de las demás piezas, y solo si hay botón; el pie es para lo secundario.
+Sin pie, se pasa con su nombre (`BrandClockWidget(entries:…, beforeActions: { … })`): un cierre al final sin nombre sigue
+siendo el pie. Sin ningún tramo, en el sitio de la cifra dice
 `messages.notStarted` («No has fichado aún»; `notStartedLabel` lo anula) en vez de «0 min». `BrandCard` es la
 link-card de React: todo el bloque es un botón (con acción) o un enlace (con `destination`), un solo elemento para
 VoiceOver con todo su texto como etiqueta, y pulsada pasa a `opacity.muted`. `BrandLogo` dibuja los trazados de `logoAssets.ts`
@@ -568,6 +577,11 @@ BrandClockWidget(                                                             //
     footer = { BrandButton("Fichar salida", onClick = { clockOut() }, variant = ButtonVariant.Text, destructive = true) },
 )
 BrandClockWidget(entries = today, showTitle = false)                          // la pantalla ya pone su título encima
+BrandClockWidget(                                                             // lo que se elige ANTES de fichar
+    entries = emptyList(), onClockIn = { clockIn(mode) }, blockActions = true,
+    beforeActions = { BrandSelectField("Modalidad", mode, { mode = it }, modes) },   // encima del botón
+    footer = { BrandLink("Ver historial", onClick = { openHistory() }) },     // lo secundario, en el pie
+)
 BrandCard("Fichar", onClick = { navController.navigate("clock") }, ctaLabel = "Ir al fichaje", tone = CardTone.Primary)
 BrandCard("Studio LXD", href = "https://studiolxd.com", external = true, ctaLabel = "Abrir la web")
 BrandLogo(size = LogoSize.Xl3, contentDescription = "Studio LXD")             // la pantalla de entrada; decorativo sin la descripción
@@ -580,6 +594,8 @@ Lo que está en curso (una pausa, una espera, una interrupción de la desconexi�
 `statusLabel` en la línea del punto, la cifra y la tabla, y `primaryAction` en el sitio del botón de fichar, que lo
 sustituye. Con algún tramo, la cifra y la tabla salen en cualquier `dayState`. `showTitle = false` quita el título sin
 dejar su hueco, para la pantalla que ya pone el suyo encima; su texto queda como nombre del widget para TalkBack.
+`beforeActions` es lo que se elige **antes** de la acción (la modalidad al fichar la entrada): va justo encima del botón
+de fichar o de `primaryAction`, con la separación de las demás piezas, y solo si hay botón; `footer` es para lo secundario.
 
 ## Fuentes
 

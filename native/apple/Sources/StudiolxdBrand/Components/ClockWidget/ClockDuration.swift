@@ -56,12 +56,14 @@ struct ClockWidgetLayout: Equatable {
     let showsClock: Bool
     /// El botón que ocupa el sitio del de fichar.
     let action: Action
+    /// Lo que se elige antes de la acción (`beforeActions`) se pinta, encima del botón: solo si llega y hay botón.
+    let showsBeforeActions: Bool
 
     init(
         entries: [ClockEntry], dayState: ClockWidgetDayState, messages: ClockWidgetMessages,
         dayStateLabel: String? = nil, statusLabel: String? = nil, statusTone: ClockWidgetStatusTone? = nil,
         hasPrimaryAction: Bool = false, hasClockIn: Bool = false, hasClockOut: Bool = false,
-        titleLabel: String? = nil, showTitle: Bool = true, hasDate: Bool = false
+        titleLabel: String? = nil, showTitle: Bool = true, hasDate: Bool = false, hasBeforeActions: Bool = false
     ) {
         let running = ClockDuration.isRunning(entries)
         let working = dayState == .working
@@ -77,6 +79,8 @@ struct ClockWidgetLayout: Equatable {
             : working && running && hasClockOut ? .clockOut
             : working && !running && hasClockIn ? .clockIn
             : .none
+        // Sin botón no hay nada que preparar: el hueco de encima no se pinta.
+        showsBeforeActions = hasBeforeActions && action != .none
     }
 }
 

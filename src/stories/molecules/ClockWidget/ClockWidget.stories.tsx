@@ -4,6 +4,7 @@ import { fn } from 'storybook/test';
 import { ClockWidget, type ClockEntry } from './ClockWidget';
 import { Link } from '../../atoms/Link/Link';
 import { Button } from '../../atoms/Button/Button';
+import { SelectField } from '../SelectField/SelectField';
 import { STORY_TODAY } from '../../utils/storyDate';
 import { SOLO_OSCURO } from '../../utils/chromaticModes';
 
@@ -72,6 +73,65 @@ export const ConPie: Story = {
     now: AHORA,
     timeZone: 'UTC',
     footer: <Link href="#mis-fichajes" tone="ink">Ver mis fichajes</Link>,
+  },
+};
+
+/* ── Antes de la acción ─────────────────────────────────────────────────────
+   Lo que hay que elegir para fichar —la modalidad, presencial o a distancia—
+   va en `beforeActions`, encima del botón: se elige antes de pulsar. El pie
+   (`footer`) queda para lo secundario, que se mira después. */
+
+const MODALIDADES = [
+  { value: 'presencial', label: 'Presencial' },
+  { value: 'remota', label: 'A distancia' },
+];
+
+export const FicharEntradaConModalidad: Story = {
+  name: 'Fichar entrada con modalidad',
+  args: {
+    entries: [],
+    date: DIA,
+    now: AHORA,
+    timeZone: 'UTC',
+    blockActions: true,
+    beforeActions: <SelectField id="clock-widget-modalidad" label="Modalidad" options={MODALIDADES} defaultValue="presencial" />,
+    footer: <Link href="#mis-fichajes" tone="ink">Ver mis fichajes</Link>,
+  },
+};
+
+export const TestFicharEntradaConModalidad: Story = {
+  name: 'Test — la modalidad va encima del botón, con la separación del widget',
+  tags: ['!dev'],
+  args: FicharEntradaConModalidad.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const widget = canvasElement.querySelector('.clock-widget')!;
+    const antes = canvasElement.querySelector('.clock-widget__before-actions')!;
+    const acciones = canvasElement.querySelector('.clock-widget__actions')!;
+    const pie = canvasElement.querySelector('.clock-widget__footer')!;
+    // En el orden de lectura: la modalidad, el botón y, al final, el pie.
+    await expect(antes.nextElementSibling).toBe(acciones);
+    await expect(antes).toContainElement(canvas.getByRole('combobox', { name: 'Modalidad' }));
+    await expect(antes.compareDocumentPosition(pie) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // La misma separación que las demás piezas: el `gap` del widget, sin margen propio.
+    const gap = parseFloat(getComputedStyle(widget).rowGap);
+    await expect(gap).toBeGreaterThan(0);
+    await expect(acciones.getBoundingClientRect().top - antes.getBoundingClientRect().bottom).toBeCloseTo(gap, 0);
+  },
+};
+
+export const TestSinAccionesNoHayAntes: Story = {
+  name: 'Test — sin botón, lo de antes de la acción no se pinta',
+  tags: ['!dev'],
+  args: {
+    ...FicharEntradaConModalidad.args,
+    dayState: 'vacation',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+    await expect(canvasElement.querySelector('.clock-widget__before-actions')).toBeNull();
+    await expect(canvas.queryByRole('combobox')).not.toBeInTheDocument();
   },
 };
 

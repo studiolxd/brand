@@ -98,6 +98,10 @@
       "reason": "Es un `TimeZone?` (Swift) o un `ZoneId?` (Kotlin); sin él, el huso del dispositivo, como el del navegador en React."
     },
     {
+      "prop": "beforeActions",
+      "reason": "Es un nodo de React: en nativo, el `@ViewBuilder beforeActions` (SwiftUI) o la lambda `beforeActions` (Compose). Se pinta encima del botón de fichar o de `primaryAction`, solo si hay botón."
+    },
+    {
       "prop": "footer",
       "reason": "Es un nodo de React: en nativo, el `@ViewBuilder footer` (SwiftUI) o la lambda `footer` (Compose)."
     },
@@ -161,6 +165,7 @@
     "`blockActions` pasa `block` al `BrandButton` de fichar: a todo el ancho del widget, como `Button block` en React.",
     "La línea de estado se lee como estado y no se repite con el tic, como el `role=\"status\"` de la web: en iOS es un solo elemento de accesibilidad (punto y texto combinados) que VoiceOver lee al llegar y que se anuncia, con la prioridad por defecto, solo cuando cambia su texto; en Android, una región viva educada (`LiveRegionMode.Polite`) que TalkBack anuncia solo cuando cambia. El punto, como en React, es decorativo.",
     "`primaryAction.destructive` pinta el botón en `outline` destructivo, como «Fichar salida»; sin él, `primary`. El texto del botón mientras `pending` es `messages.pending`/`pendingLabel`, igual que el de fichar.",
-    "`showTitle: false` no pinta el título ni deja su hueco: sin fecha ni línea del punto, la cabecera no existe y el widget empieza en la cifra. El nombre sigue siendo el título (`titleLabel` o `messages.title`): en React, el `aria-label` de la `<section>` (con el título pintado, `aria-labelledby` lo apunta); en iOS, la etiqueta de accesibilidad del grupo del widget (`accessibilityElement(children: .contain)`), que VoiceOver nombra al entrar; en Android, la `contentDescription` de la columna del widget, como el nombre de la tabla de tramos. En nativo solo se pone sin el título pintado: pintado, ya se lee como encabezado y no se repite."
+    "`showTitle: false` no pinta el título ni deja su hueco: sin fecha ni línea del punto, la cabecera no existe y el widget empieza en la cifra. El nombre sigue siendo el título (`titleLabel` o `messages.title`): en React, el `aria-label` de la `<section>` (con el título pintado, `aria-labelledby` lo apunta); en iOS, la etiqueta de accesibilidad del grupo del widget (`accessibilityElement(children: .contain)`), que VoiceOver nombra al entrar; en Android, la `contentDescription` de la columna del widget, como el nombre de la tabla de tramos. En nativo solo se pone sin el título pintado: pintado, ya se lee como encabezado y no se repite.",
+    "`beforeActions` (lo que se elige antes de la acción, como la modalidad al fichar la entrada) va justo encima del botón, separado por el `gap` del widget, y no se pinta sin botón, en las tres. En SwiftUI se guarda con el tipo borrado (`AnyView`) para no añadir un segundo parámetro genérico a `BrandClockWidget<Footer>`, y llega por dos inicializadores: con las dos ranuras (`{ … } footer: { … }`) o solo con ella, por su nombre (`beforeActions: { … }`); un cierre al final sin nombre sigue siendo el pie. En Compose es el penúltimo parámetro, antes de `footer`, para que una lambda al final siga yendo al pie."
   ]
 }

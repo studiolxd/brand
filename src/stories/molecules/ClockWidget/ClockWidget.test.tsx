@@ -393,4 +393,51 @@ describe('ClockWidget', () => {
       expect(screen.getByRole('button', { name: 'Registrar una interrupción' })).toBeInTheDocument();
     });
   });
+
+  describe('beforeActions', () => {
+    const modalidad = <label>Modalidad <select defaultValue="presencial"><option value="presencial">Presencial</option></select></label>;
+
+    /** Los hijos de la sección que se pintan, por su clase BEM. */
+    const piezas = (container: HTMLElement) =>
+      [...container.querySelector('.clock-widget')!.children].map((el) => el.className.replace('clock-widget__', ''));
+
+    it('va justo encima del botón de fichar entrada, y el pie debajo de todo', () => {
+      const { container } = render(
+        <ClockWidget entries={[]} now={AHORA} onClockIn={vi.fn()} beforeActions={modalidad} footer={<a href="#h">Histórico</a>} />,
+      );
+      expect(piezas(container)).toEqual(['header', 'not-started', 'before-actions', 'actions', 'footer']);
+      expect(screen.getByRole('combobox', { name: 'Modalidad' }).closest('.clock-widget__before-actions')).not.toBeNull();
+    });
+
+    it('va encima de «Fichar salida» y encima de la tabla', () => {
+      const { container } = render(<ClockWidget entries={ABIERTO} now={AHORA} onClockOut={vi.fn()} beforeActions={modalidad} />);
+      expect(piezas(container)).toEqual(['header', 'elapsed', 'before-actions', 'actions', 'entries']);
+    });
+
+    it('va encima de `primaryAction`, también en un día en el que no se ficha', () => {
+      const { container } = render(
+        <ClockWidget
+          entries={[]}
+          dayState="non-working"
+          now={AHORA}
+          beforeActions={modalidad}
+          primaryAction={{ label: 'Registrar una interrupción', onAction: vi.fn() }}
+        />,
+      );
+      expect(piezas(container)).toEqual(['header', 'before-actions', 'actions']);
+    });
+
+    it('sin botón no se pinta: ni sin manejadores ni en un día en el que no se ficha', () => {
+      const { container, rerender } = render(<ClockWidget entries={CERRADO} now={AHORA} beforeActions={modalidad} />);
+      expect(container.querySelector('.clock-widget__before-actions')).toBeNull();
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      rerender(<ClockWidget entries={[]} dayState="vacation" now={AHORA} onClockIn={vi.fn()} beforeActions={modalidad} />);
+      expect(container.querySelector('.clock-widget__before-actions')).toBeNull();
+    });
+
+    it('sin `beforeActions` no deja hueco', () => {
+      const { container } = render(<ClockWidget entries={[]} now={AHORA} onClockIn={vi.fn()} />);
+      expect(container.querySelector('.clock-widget__before-actions')).toBeNull();
+    });
+  });
 });

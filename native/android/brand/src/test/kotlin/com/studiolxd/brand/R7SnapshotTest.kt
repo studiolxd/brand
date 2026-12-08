@@ -25,6 +25,7 @@ import com.studiolxd.brand.components.clockwidget.PreviewClockFullDay
 import com.studiolxd.brand.components.clockwidget.PreviewClockOpen
 import com.studiolxd.brand.components.clockwidget.PreviewClockWidget
 import com.studiolxd.brand.components.clockwidget.PreviewClockWithoutTitleWidget
+import com.studiolxd.brand.components.clockwidget.PreviewClockBeforeActionsWidget
 import com.studiolxd.brand.components.link.BrandLink
 import com.studiolxd.brand.components.link.LinkIconPosition
 import com.studiolxd.brand.components.link.LinkPreviewContent
@@ -109,6 +110,12 @@ class R7SnapshotTest {
     @Test
     fun clockWidgetWithoutTitleLikeStory() = paparazzi.brandComparison("sin-titulo", 480, R7Heights.CLOCK_WITHOUT_TITLE) {
         Story { PreviewClockWithoutTitleWidget() }
+    }
+
+    /** La modalidad, encima de «Fichar entrada» (`beforeActions`); el enlace al histórico, en el pie. */
+    @Test
+    fun clockWidgetBeforeActionsLikeStory() = paparazzi.brandComparison("con-modalidad", 480, R7Heights.CLOCK_BEFORE_ACTIONS) {
+        Story { PreviewClockBeforeActionsWidget() }
     }
 
     @Test
@@ -206,6 +213,7 @@ private object R7Heights {
     const val CLOCK_PAUSED = 404
     const val CLOCK_WAITING = 433
     const val CLOCK_WITHOUT_TITLE = 183
+    const val CLOCK_BEFORE_ACTIONS = 344
     const val CARD_PRIMARY = 290
     const val CARD_OUTLINE = 292
     const val CARD_ACCENT_2 = 350

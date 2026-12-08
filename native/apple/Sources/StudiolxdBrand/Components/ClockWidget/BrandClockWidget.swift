@@ -114,6 +114,13 @@ public struct ClockWidgetMessages: Sendable {
 ///                  pending: isSaving) {
 ///     BrandButton("Ver mis fichajes", variant: .text) { openHistory() }
 /// }
+///
+/// // Lo que se elige antes de fichar, encima del botón; lo secundario, en el pie.
+/// BrandClockWidget(entries: today, onClockIn: { clockIn(mode) }) {
+///     BrandSelectField("Modalidad", selection: $mode, options: modes)
+/// } footer: {
+///     BrandButton("Ver mis fichajes", variant: .text) { openHistory() }
+/// }
 /// ```
 ///
 /// **No ficha, ni sabe de permisos, ni de husos.** Recibe los tramos y llama a `onClockIn`/`onClockOut`; la app decide
@@ -132,6 +139,9 @@ public struct ClockWidgetMessages: Sendable {
 ///   `alert.*` (tono `error`), como el `Table` y el `Alert` de React que el widget compone.
 /// - Con las tallas de accesibilidad del tipo dinámico, los tramos dejan la tabla y se apilan, un bloque por tramo
 ///   (`ClockWidgetEntriesArrangement`): «08:00 – 10:30» y debajo la duración, sin partir nunca una hora.
+/// - `beforeActions` es lo que se elige **antes** de la acción (la modalidad al fichar la entrada): se pinta justo encima
+///   del botón de fichar o de `primaryAction`, con la separación de las demás piezas (`clock-widget.gap`), y solo si hay
+///   botón. El pie (`footer`) es para lo secundario, que va debajo de todo.
 /// - Con `showTitle: false` el título no se pinta ni deja su hueco —la pantalla ya pone el suyo encima— y su texto pasa a
 ///   ser la etiqueta de accesibilidad del widget.
 /// - VoiceOver: el título es un encabezado del nivel `headingLevel`; la cifra se lee con su etiqueta y no se anuncia a
@@ -166,6 +176,9 @@ public struct BrandClockWidget<Footer: View>: View {
     private let statusTone: ClockWidgetStatusTone?
     private let primaryAction: ClockWidgetPrimaryAction?
     private let formatDuration: ((Int, Int) -> String)?
+    /// Borrado de tipo a propósito: un segundo parámetro genérico cambiaría `BrandClockWidget<Footer>`, y quien lo nombra
+    /// (`BrandClockWidget<EmptyView>`) dejaría de compilar en una versión menor.
+    private let beforeActions: AnyView?
     private let footer: Footer?
 
     /// El tamaño del título con el tipo dinámico: de él sale su aire inferior (`text.heading-space-after`, en em).
@@ -174,6 +187,72 @@ public struct BrandClockWidget<Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private typealias T = BrandClockWidgetTokens
+
+    /// El inicializador de fondo, con las ranuras ya construidas (`nil` = no hay). Los públicos lo envuelven.
+    private init(
+        entries: [ClockEntry],
+        date: String? = nil,
+        dayState: ClockWidgetDayState = .working,
+        onClockIn: (() -> Void)? = nil,
+        onClockOut: (() -> Void)? = nil,
+        pending: Bool = false,
+        disabled: Bool = false,
+        error: String? = nil,
+        now: Date? = nil,
+        locale: Locale = Locale(identifier: "es_ES"),
+        timeZone: TimeZone? = nil,
+        headingLevel: HeadingLevel = .h2,
+        showTitle: Bool = true,
+        showEntries: Bool = true,
+        elapsedLabelHidden: Bool = false,
+        blockActions: Bool = false,
+        messages: ClockWidgetMessages = .es,
+        titleLabel: String? = nil,
+        clockInLabel: String? = nil,
+        clockOutLabel: String? = nil,
+        pendingLabel: String? = nil,
+        elapsedLabel: String? = nil,
+        notStartedLabel: String? = nil,
+        dayStateLabel: String? = nil,
+        statusLabel: String? = nil,
+        statusTone: ClockWidgetStatusTone? = nil,
+        primaryAction: ClockWidgetPrimaryAction? = nil,
+        formatDuration: ((Int, Int) -> String)? = nil,
+        beforeActionsView: AnyView?,
+        footerView: Footer?
+    ) {
+        self.entries = entries
+        self.date = date
+        self.dayState = dayState
+        self.onClockIn = onClockIn
+        self.onClockOut = onClockOut
+        self.pending = pending
+        self.disabled = disabled
+        self.error = error
+        self.now = now
+        self.locale = locale
+        self.timeZone = timeZone
+        self.headingLevel = headingLevel
+        self.showTitle = showTitle
+        self.showEntries = showEntries
+        self.elapsedLabelHidden = elapsedLabelHidden
+        self.blockActions = blockActions
+        self.messages = messages
+        self.titleLabel = titleLabel
+        self.clockInLabel = clockInLabel
+        self.clockOutLabel = clockOutLabel
+        self.pendingLabel = pendingLabel
+        self.elapsedLabel = elapsedLabel
+        self.notStartedLabel = notStartedLabel
+        self.dayStateLabel = dayStateLabel
+        self.statusLabel = statusLabel
+        self.statusTone = statusTone
+        self.primaryAction = primaryAction
+        self.formatDuration = formatDuration
+        self.beforeActions = beforeActionsView
+        self.footer = footerView
+        _headingPoints = ScaledMetric(wrappedValue: headingLevel.points, relativeTo: .title)
+    }
 
     /// - Parameters:
     ///   - entries: los tramos del día, en orden. El que no tenga `end` es el turno abierto.
@@ -206,7 +285,8 @@ public struct BrandClockWidget<Footer: View>: View {
     ///   - primaryAction: la acción principal, en el sitio y con el estilo del botón de fichar, en cualquier `dayState`.
     ///     Con ella no se pintan «Fichar entrada» ni «Fichar salida».
     ///   - formatDuration: cómo se escribe una duración; sin ella, `messages.durationValue`.
-    ///   - footer: el pie del widget (el enlace al histórico de fichajes, por ejemplo).
+    ///   - footer: el pie del widget, debajo de todo: lo secundario, como el enlace al histórico de fichajes. Lo que haga
+    ///     falta para la acción va en `beforeActions` (el inicializador con las dos ranuras).
     public init(
         entries: [ClockEntry],
         date: String? = nil,
@@ -238,36 +318,74 @@ public struct BrandClockWidget<Footer: View>: View {
         formatDuration: ((Int, Int) -> String)? = nil,
         @ViewBuilder footer: () -> Footer
     ) {
-        self.entries = entries
-        self.date = date
-        self.dayState = dayState
-        self.onClockIn = onClockIn
-        self.onClockOut = onClockOut
-        self.pending = pending
-        self.disabled = disabled
-        self.error = error
-        self.now = now
-        self.locale = locale
-        self.timeZone = timeZone
-        self.headingLevel = headingLevel
-        self.showTitle = showTitle
-        self.showEntries = showEntries
-        self.elapsedLabelHidden = elapsedLabelHidden
-        self.blockActions = blockActions
-        self.messages = messages
-        self.titleLabel = titleLabel
-        self.clockInLabel = clockInLabel
-        self.clockOutLabel = clockOutLabel
-        self.pendingLabel = pendingLabel
-        self.elapsedLabel = elapsedLabel
-        self.notStartedLabel = notStartedLabel
-        self.dayStateLabel = dayStateLabel
-        self.statusLabel = statusLabel
-        self.statusTone = statusTone
-        self.primaryAction = primaryAction
-        self.formatDuration = formatDuration
-        self.footer = Footer.self == EmptyView.self ? nil : footer()
-        _headingPoints = ScaledMetric(wrappedValue: headingLevel.points, relativeTo: .title)
+        self.init(entries: entries, date: date, dayState: dayState, onClockIn: onClockIn, onClockOut: onClockOut,
+                  pending: pending, disabled: disabled, error: error, now: now, locale: locale, timeZone: timeZone,
+                  headingLevel: headingLevel, showTitle: showTitle, showEntries: showEntries,
+                  elapsedLabelHidden: elapsedLabelHidden, blockActions: blockActions, messages: messages,
+                  titleLabel: titleLabel, clockInLabel: clockInLabel, clockOutLabel: clockOutLabel,
+                  pendingLabel: pendingLabel, elapsedLabel: elapsedLabel, notStartedLabel: notStartedLabel,
+                  dayStateLabel: dayStateLabel, statusLabel: statusLabel, statusTone: statusTone,
+                  primaryAction: primaryAction, formatDuration: formatDuration,
+                  beforeActionsView: nil, footerView: Footer.self == EmptyView.self ? nil : footer())
+    }
+
+    /// Con las dos ranuras: lo que se elige antes de la acción, encima del botón, y el pie, debajo de todo.
+    ///
+    /// ```swift
+    /// BrandClockWidget(entries: today, onClockIn: { clockIn(mode) }) {
+    ///     BrandSelectField("Modalidad", selection: $mode, options: modes)
+    /// } footer: {
+    ///     BrandButton("Ver mis fichajes", variant: .text) { openHistory() }
+    /// }
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - beforeActions: lo que hay que elegir **antes** de la acción —la modalidad al fichar la entrada, por ejemplo—.
+    ///     Se pinta justo encima del botón de fichar o de `primaryAction`, con la separación de las demás piezas del
+    ///     widget (`clock-widget.gap`). Si no hay botón, no se pinta.
+    ///   - footer: el pie, para lo secundario.
+    public init<BeforeActions: View>(
+        entries: [ClockEntry],
+        date: String? = nil,
+        dayState: ClockWidgetDayState = .working,
+        onClockIn: (() -> Void)? = nil,
+        onClockOut: (() -> Void)? = nil,
+        pending: Bool = false,
+        disabled: Bool = false,
+        error: String? = nil,
+        now: Date? = nil,
+        locale: Locale = Locale(identifier: "es_ES"),
+        timeZone: TimeZone? = nil,
+        headingLevel: HeadingLevel = .h2,
+        showTitle: Bool = true,
+        showEntries: Bool = true,
+        elapsedLabelHidden: Bool = false,
+        blockActions: Bool = false,
+        messages: ClockWidgetMessages = .es,
+        titleLabel: String? = nil,
+        clockInLabel: String? = nil,
+        clockOutLabel: String? = nil,
+        pendingLabel: String? = nil,
+        elapsedLabel: String? = nil,
+        notStartedLabel: String? = nil,
+        dayStateLabel: String? = nil,
+        statusLabel: String? = nil,
+        statusTone: ClockWidgetStatusTone? = nil,
+        primaryAction: ClockWidgetPrimaryAction? = nil,
+        formatDuration: ((Int, Int) -> String)? = nil,
+        @ViewBuilder beforeActions: () -> BeforeActions,
+        @ViewBuilder footer: () -> Footer
+    ) {
+        self.init(entries: entries, date: date, dayState: dayState, onClockIn: onClockIn, onClockOut: onClockOut,
+                  pending: pending, disabled: disabled, error: error, now: now, locale: locale, timeZone: timeZone,
+                  headingLevel: headingLevel, showTitle: showTitle, showEntries: showEntries,
+                  elapsedLabelHidden: elapsedLabelHidden, blockActions: blockActions, messages: messages,
+                  titleLabel: titleLabel, clockInLabel: clockInLabel, clockOutLabel: clockOutLabel,
+                  pendingLabel: pendingLabel, elapsedLabel: elapsedLabel, notStartedLabel: notStartedLabel,
+                  dayStateLabel: dayStateLabel, statusLabel: statusLabel, statusTone: statusTone,
+                  primaryAction: primaryAction, formatDuration: formatDuration,
+                  beforeActionsView: BeforeActions.self == EmptyView.self ? nil : AnyView(beforeActions()),
+                  footerView: Footer.self == EmptyView.self ? nil : footer())
     }
 
     private var running: Bool { ClockDuration.isRunning(entries) }
@@ -299,7 +417,17 @@ public struct BrandClockWidget<Footer: View>: View {
         ClockWidgetLayout(entries: entries, dayState: dayState, messages: messages, dayStateLabel: dayStateLabel,
                           statusLabel: statusLabel, statusTone: statusTone, hasPrimaryAction: primaryAction != nil,
                           hasClockIn: onClockIn != nil, hasClockOut: onClockOut != nil, titleLabel: titleLabel,
-                          showTitle: showTitle, hasDate: date != nil)
+                          showTitle: showTitle, hasDate: date != nil, hasBeforeActions: beforeActions != nil)
+    }
+
+    /// Lo que se elige antes de la acción, encima del botón —si lo hay—, y el botón.
+    @ViewBuilder private func actions(_ layout: ClockWidgetLayout) -> some View {
+        // Un solo bloque, como el `<div>` de React: lo que traiga dentro va seguido, sin el espaciado del widget.
+        if layout.showsBeforeActions, let beforeActions {
+            VStack(alignment: .leading, spacing: 0) { beforeActions }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        actionButton(layout.action)
     }
 
     /// El botón es uno: la acción principal de la app, si la hay, y si no, fichar entrada o salida según el turno.
@@ -371,7 +499,7 @@ public struct BrandClockWidget<Footer: View>: View {
                                        labelHidden: elapsedLabelHidden)
                 }
 
-                actionButton(layout.action)
+                actions(layout)
 
                 if showEntries && !entries.isEmpty {
                     let rows = entryRows(at: instant, total: total)
@@ -381,7 +509,7 @@ public struct BrandClockWidget<Footer: View>: View {
                     }
                 }
             } else {
-                actionButton(layout.action)
+                actions(layout)
             }
 
             if let footer {
@@ -435,6 +563,52 @@ extension BrandClockWidget where Footer == EmptyView {
                   clockOutLabel: clockOutLabel, pendingLabel: pendingLabel, elapsedLabel: elapsedLabel,
                   notStartedLabel: notStartedLabel, dayStateLabel: dayStateLabel, statusLabel: statusLabel,
                   statusTone: statusTone, primaryAction: primaryAction, formatDuration: formatDuration) { EmptyView() }
+    }
+
+    /// Sin pie y con lo que se elige antes de la acción, encima del botón (`beforeActions`); se pasa con su nombre:
+    /// `BrandClockWidget(entries: today, onClockIn: { clockIn(mode) }, beforeActions: { … })`. Un cierre al final sin
+    /// nombre sigue siendo el pie, como siempre (por eso este inicializador cede en la resolución de sobrecargas).
+    @_disfavoredOverload
+    public init<BeforeActions: View>(
+        entries: [ClockEntry],
+        date: String? = nil,
+        dayState: ClockWidgetDayState = .working,
+        onClockIn: (() -> Void)? = nil,
+        onClockOut: (() -> Void)? = nil,
+        pending: Bool = false,
+        disabled: Bool = false,
+        error: String? = nil,
+        now: Date? = nil,
+        locale: Locale = Locale(identifier: "es_ES"),
+        timeZone: TimeZone? = nil,
+        headingLevel: HeadingLevel = .h2,
+        showTitle: Bool = true,
+        showEntries: Bool = true,
+        elapsedLabelHidden: Bool = false,
+        blockActions: Bool = false,
+        messages: ClockWidgetMessages = .es,
+        titleLabel: String? = nil,
+        clockInLabel: String? = nil,
+        clockOutLabel: String? = nil,
+        pendingLabel: String? = nil,
+        elapsedLabel: String? = nil,
+        notStartedLabel: String? = nil,
+        dayStateLabel: String? = nil,
+        statusLabel: String? = nil,
+        statusTone: ClockWidgetStatusTone? = nil,
+        primaryAction: ClockWidgetPrimaryAction? = nil,
+        formatDuration: ((Int, Int) -> String)? = nil,
+        @ViewBuilder beforeActions: () -> BeforeActions
+    ) {
+        self.init(entries: entries, date: date, dayState: dayState, onClockIn: onClockIn, onClockOut: onClockOut,
+                  pending: pending, disabled: disabled, error: error, now: now, locale: locale, timeZone: timeZone,
+                  headingLevel: headingLevel, showTitle: showTitle, showEntries: showEntries,
+                  elapsedLabelHidden: elapsedLabelHidden, blockActions: blockActions, messages: messages,
+                  titleLabel: titleLabel, clockInLabel: clockInLabel, clockOutLabel: clockOutLabel,
+                  pendingLabel: pendingLabel, elapsedLabel: elapsedLabel, notStartedLabel: notStartedLabel,
+                  dayStateLabel: dayStateLabel, statusLabel: statusLabel, statusTone: statusTone,
+                  primaryAction: primaryAction, formatDuration: formatDuration,
+                  beforeActionsView: BeforeActions.self == EmptyView.self ? nil : AnyView(beforeActions()), footerView: nil)
     }
 }
 
@@ -822,6 +996,25 @@ private struct ClockWidgetEntriesStack: View {
         VStack(alignment: .leading, spacing: BrandSpacing.s7) {
             BrandClockWidget(entries: [ClockEntry(id: "i", start: at(9, 26), end: at(9, 58))], now: at(10, 0),
                              showTitle: false)
+        }
+        .padding()
+    }
+}
+
+/// La story `Fichar entrada con modalidad`: la modalidad se elige **antes** de fichar, así que va encima del botón
+/// (`beforeActions`); el enlace al histórico, que se mira después, en el pie.
+#Preview("ClockWidget — fichar entrada con modalidad") {
+    @Previewable @State var mode = "presencial"
+    let modes: [BrandSelectEntry] = [.option("presencial", "Presencial"), .option("remota", "A distancia")]
+    let start = Calendar.current.startOfDay(for: Date())
+    return ScrollView {
+        VStack(alignment: .leading, spacing: BrandSpacing.s7) {
+            BrandClockWidget(entries: [], date: "domingo, 15 de marzo", onClockIn: {}, now: start.addingTimeInterval(10 * 3600),
+                             blockActions: true) {
+                BrandSelectField("Modalidad", selection: $mode, options: modes)
+            } footer: {
+                BrandLink("Ver mis fichajes", tone: .ink) {}
+            }
         }
         .padding()
     }

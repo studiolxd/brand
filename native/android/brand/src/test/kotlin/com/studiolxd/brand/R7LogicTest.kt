@@ -186,6 +186,30 @@ class R7LogicTest {
         assertEquals(ClockWidgetLayout.Action.ClockOut, waiting.action)
     }
 
+    // Antes de la acción (los casos de `beforeActions` de `ClockWidget.test.tsx`).
+    @Test
+    fun beforeActionsIsPaintedOnlyWithAnAction() {
+        assertTrue(ClockWidgetLayout.resolve(emptyList(), ClockWidgetDayState.Working, es, hasClockIn = true, hasBeforeActions = true).showsBeforeActions)
+        assertTrue(ClockWidgetLayout.resolve(openDay, ClockWidgetDayState.Working, es, hasClockOut = true, hasBeforeActions = true).showsBeforeActions)
+        assertTrue(
+            ClockWidgetLayout.resolve(emptyList(), ClockWidgetDayState.NonWorking, es, hasPrimaryAction = true, hasBeforeActions = true).showsBeforeActions,
+        )
+        assertFalse(
+            ClockWidgetLayout.resolve(emptyList(), ClockWidgetDayState.Working, es, hasClockIn = true).showsBeforeActions,
+            "sin `beforeActions` no queda hueco",
+        )
+    }
+
+    @Test
+    fun withoutAnActionBeforeActionsIsNotPainted() {
+        // Sin manejador, en un día en el que no se ficha y con el turno abierto sin `onClockOut`: no hay botón.
+        assertFalse(ClockWidgetLayout.resolve(emptyList(), ClockWidgetDayState.Working, es, hasBeforeActions = true).showsBeforeActions)
+        assertFalse(
+            ClockWidgetLayout.resolve(emptyList(), ClockWidgetDayState.Vacation, es, hasClockIn = true, hasBeforeActions = true).showsBeforeActions,
+        )
+        assertFalse(ClockWidgetLayout.resolve(openDay, ClockWidgetDayState.Working, es, hasClockIn = true, hasBeforeActions = true).showsBeforeActions)
+    }
+
     @Test
     fun logoKeepsTheReactDrawing() {
         assertEquals(listOf("sm", "md", "lg", "xl", "2xl", "3xl"), LogoSize.entries.map { it.value })

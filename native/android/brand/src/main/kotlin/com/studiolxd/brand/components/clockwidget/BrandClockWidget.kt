@@ -64,6 +64,14 @@ import com.studiolxd.brand.tokens.BrandTextTokens as Text
  *     pending = saving,
  *     footer = { BrandButton("Ver mis fichajes", onClick = { openHistory() }, variant = ButtonVariant.Text) },
  * )
+ *
+ * // Lo que se elige antes de fichar, encima del botón; lo secundario, en el pie.
+ * BrandClockWidget(
+ *     entries = today,
+ *     onClockIn = { clockIn(mode) },
+ *     beforeActions = { BrandSelectField("Modalidad", mode, { mode = it }, modes) },
+ *     footer = { BrandButton("Ver mis fichajes", onClick = { openHistory() }, variant = ButtonVariant.Text) },
+ * )
  * ```
  *
  * **No ficha, ni sabe de permisos, ni de husos.** Recibe los tramos y llama a [onClockIn]/[onClockOut]; la app decide qué
@@ -94,6 +102,11 @@ import com.studiolxd.brand.tokens.BrandTextTokens as Text
  * @param statusTone el tono del punto. Sin él, `Active` con un tramo abierto y `Neutral` sin él.
  * @param primaryAction la acción principal, en el sitio y con el estilo del botón de fichar, en cualquier [dayState]. Con
  *   ella no se pintan «Fichar entrada» ni «Fichar salida».
+ * @param beforeActions lo que hay que elegir **antes** de la acción —la modalidad al fichar la entrada, por ejemplo—. Se
+ *   pinta justo encima del botón de fichar o de [primaryAction], con la separación de las demás piezas del widget
+ *   (`clock-widget.gap`). Si no hay botón, no se pinta.
+ * @param footer el pie del widget, debajo de todo: lo secundario, como el enlace al histórico de fichajes. Lo que haga
+ *   falta para la acción va en [beforeActions].
  */
 @Composable
 fun BrandClockWidget(
@@ -126,6 +139,8 @@ fun BrandClockWidget(
     statusTone: ClockWidgetStatusTone? = null,
     primaryAction: ClockWidgetPrimaryAction? = null,
     formatDuration: ((hours: Int, minutes: Int) -> String)? = null,
+    // Antes de `footer`, que sigue siendo el último: una lambda al final de la llamada sigue yendo al pie.
+    beforeActions: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
 ) {
     val running = ClockDuration.isRunning(entries)
@@ -150,6 +165,7 @@ fun BrandClockWidget(
         entries, dayState, messages, dayStateLabel, statusLabel, statusTone,
         hasPrimaryAction = primaryAction != null, hasClockIn = onClockIn != null, hasClockOut = onClockOut != null,
         titleLabel = titleLabel, showTitle = showTitle, hasDate = date != null,
+        hasBeforeActions = beforeActions != null,
     )
     val status = layout.status
     val enabled = !(pending || disabled)
@@ -178,6 +194,13 @@ fun BrandClockWidget(
             }
             ClockWidgetLayout.Action.None -> Unit
         }
+    }
+    // Lo que se elige antes de la acción, encima del botón —si lo hay—, y el botón: dos piezas de la columna, separadas por
+    // su `gap`.
+    val actions: @Composable () -> Unit = {
+        // Un solo bloque, como el `<div>` de React: lo que traiga dentro va seguido, sin el `gap` del widget.
+        if (layout.showsBeforeActions && beforeActions != null) Column { beforeActions() }
+        action()
     }
     val formatter = remember(locale, timeZone) { ClockDuration.timeFormatter(locale, timeZone) }
 
@@ -214,7 +237,7 @@ fun BrandClockWidget(
                 ClockWidgetElapsed(duration(total), elapsedLabel ?: messages.elapsed, elapsedLabelHidden)
             }
 
-            action()
+            actions()
 
             if (showEntries && entries.isNotEmpty()) {
                 val rows = ClockWidgetEntryRows.resolve(entries, instant, messages, formatter, duration)
@@ -224,7 +247,7 @@ fun BrandClockWidget(
                 }
             }
         } else {
-            action()
+            actions()
         }
 
         if (footer != null) {
