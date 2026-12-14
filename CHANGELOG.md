@@ -7,6 +7,42 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.11.0] — Sin publicar
+
+### Cambiado
+
+- **El subrayado de un texto de varias líneas se queda con su renglón.** Con interlineado de título (1,3 o menos) la
+  línea iba, como en un párrafo, bajo los descendentes y 4px más abajo. Ahí eso ya es el renglón siguiente: en un
+  título de dos líneas la línea de la primera montaba sobre las mayúsculas de la segunda y parecía subrayarla (una
+  `ProjectCard` de 24px a 390px: 9px bajo su base y −0,8px hasta la mayúscula de abajo). Ahora, en ese texto, la línea
+  se refiere a la **línea base** (`text-underline-position: auto`) y deja con su texto un cuarto del aire real entre
+  renglones (`round(down, (1lh - 1cap) / 4, 1px)`): la misma tarjeta queda a 2px de su base y a 6,2px de la línea
+  siguiente. Cruza los descendentes, que `skip-ink` salta, y cae dentro de la caja de línea: el hueco no cambia y
+  nada se mueve. Sigue siendo `text-decoration` real (D64). Sin `lh`/`cap`/`round()` el desplazamiento cae a `auto`,
+  pegado a la base.
+  - Enlaces de la base dentro de `h1`–`h6` (también el contenido de un CMS), `Paragraph size="lg"` y los títulos de
+    `Alert`, `NotificationList` y `Timeline`, por dos alias locales heredables (`--link-context-*`), que leen también
+    los tonos `ink`/`accent-1` y los enlaces de `Alert`.
+  - La línea de hover de `ProjectCard`, del título de resultado de `SiteSearch`, de los ítems y la cabecera de grupo
+    de `SiteNav` y de la etiqueta de `Stepper`.
+  - **`Breadcrumb`** (interlineado 1, donde no cabe ninguna línea) y **`Button` `text` en talla `sm`** leen con el
+    interlineado de la letra menor (1,65) y un margen negativo que lo devuelve: con una línea miden exactamente lo
+    mismo; con varias, la línea ya no pisa la siguiente (la miga montaba 4px sobre ella).
+  - Los párrafos y el resto del texto de lectura no cambian. La regla, con los dos criterios y las medidas, en
+    Fundamentos › Bordes § «En un título, desde la línea base».
+
+### Añadido
+
+- Tokens `link.underline-position` (`under`), `link.title-underline-position` (`auto`) y
+  `link.title-underline-baseline-offset`; `project-card.title-hover-line-position|baseline-offset`,
+  `site-search.result-link-hover-line-position|baseline-offset`, `site-nav.item-hover-line-position|baseline-offset`,
+  `stepper.label-hover-line-position|baseline-offset`; `breadcrumb.multiline-line-height` y
+  `button.text.sm-multiline-line-height`. Los `string` no salen a nativo; los dos interlineados sí, sin uso.
+- Stories «Título en varias líneas» (`ProjectCard`), «Con un enlace en varias líneas» (`Heading`) y «Miga en varias
+  líneas» (`Breadcrumb`), con sus `Test — …`, que miden la línea en el navegador
+  (`src/stories/utils/underlineGeometry.ts`). `underline.test.ts` vigila que la referencia sea solo `under` o la de
+  título con su distancia desde la base.
+
 ## [56.10.0] — Sin publicar
 
 ### Cambiado
