@@ -15,7 +15,7 @@ export type StepMarkerTone =
   | 'success'
   | 'neutral';
 
-export type StepMarkerSize = 'sm' | 'md';
+export type StepMarkerSize = 'sm' | 'md' | 'lg';
 
 export interface StepMarkerProps {
   /**
@@ -27,7 +27,10 @@ export interface StepMarkerProps {
   state?: StepMarkerState;
   /** Color del relleno en los estados rellenos (`done`, `current`, `neutral`). Sin efecto en `pending`. Default `primary`. */
   tone?: StepMarkerTone;
-  /** Talla de la marca. Default `md` (32px, la de `Stepper`). */
+  /**
+   * Talla de la marca: `sm` (24px), `md` (32px, la de `Stepper`) o `lg` (48px,
+   * para la superficie pública: portadas con texto de 20px). Default `md`.
+   */
   size?: StepMarkerSize;
   /** La cifra del paso. Se ignora si hay `icon` o si `state` es `done`. */
   count?: number;

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 import { StepMarker } from './StepMarker';
 import type { StepMarkerState, StepMarkerTone } from './StepMarker';
 import { SOLO_OSCURO } from '../../utils/chromaticModes';
@@ -51,6 +51,7 @@ export const Tallas: Story = {
     <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
       <StepMarker {...args} size="sm" />
       <StepMarker {...args} size="md" />
+      <StepMarker {...args} size="lg" />
     </div>
   ),
 };
@@ -82,6 +83,31 @@ export const Contrato: Story = {
     await expect(done?.querySelector('svg')).not.toBeNull();
     const pending = canvasElement.querySelector('.step-marker--state-pending');
     await expect(pending?.textContent).toBe('2');
+  },
+};
+
+export const ContratoTallaLg: Story = {
+  name: 'Test — talla lg: 48 × 48, cifra de 20px e icono de 24px',
+  tags: ['!dev'],
+  render: () => (
+    <div style={{ display: 'flex', gap: '0.75rem' }}>
+      <StepMarker size="lg" state="neutral" count={3} />
+      <StepMarker size="lg" state="done" count={1} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const markers = canvasElement.querySelectorAll<HTMLElement>('.step-marker--lg');
+      expect(markers.length).toBe(2);
+      for (const marker of markers) {
+        const r = marker.getBoundingClientRect();
+        expect(Math.round(r.width)).toBe(48);
+        expect(Math.round(r.height)).toBe(48);
+        expect(getComputedStyle(marker).fontSize).toBe('20px');
+      }
+      const icono = canvasElement.querySelector('.step-marker--state-done svg')!.getBoundingClientRect();
+      expect(Math.round(icono.width)).toBe(24);
+    });
   },
 };
 

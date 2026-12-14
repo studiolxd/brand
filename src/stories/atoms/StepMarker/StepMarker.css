@@ -24,6 +24,14 @@
   font-size: var(--step-font-size-md);
 }
 
+/* Superficie pública: el alto de la talla `lg` de botones y campos, con la
+   cifra al cuerpo de 20px. */
+.step-marker--lg {
+  inline-size: var(--step-size-lg);
+  block-size: var(--step-size-lg);
+  font-size: var(--step-font-size-lg);
+}
+
 /* ── Rellena (done / current / neutral), por tono ───────────────────────── */
 
 .step-marker--tone-primary   { background-color: var(--step-tone-primary-bg);   color: var(--step-tone-primary-color); }
@@ -48,4 +56,9 @@
 .step-marker__icon {
   inline-size: var(--step-icon-size);
   block-size: var(--step-icon-size);
+}
+
+.step-marker--lg .step-marker__icon {
+  inline-size: var(--step-icon-size-lg);
+  block-size: var(--step-icon-size-lg);
 }
