@@ -1041,7 +1041,7 @@
     "jsdom": "^30.0.1",
     "libphonenumber-js": "^1.12.41",
     "mockdate": "^3.0.5",
-    "playwright": "^1.58.2",
+    "playwright": "1.62.1",
     "postcss-cli": "^11.0.1",
     "postcss-import": "^16.1.1",
     "react": "^19.2.4",
