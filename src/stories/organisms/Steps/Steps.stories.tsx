@@ -188,44 +188,93 @@ const pasosAlturaVariable = [
   { id: 'cuatro', title: 'Cuatro' },
 ];
 
+type Eje = 'vertical' | 'horizontal';
+
 /**
- * El tramo entre dos marcas consecutivas —el conector es un `::after` fuera
- * de flujo, así que no se puede tomar su propio `getBoundingClientRect`—: se
- * reconstruye su rectángulo a partir del `top`/`left`/`width`/`height` ya
- * resueltos que da `getComputedStyle` sobre `.steps__marker` (position:
- * absolute con valores explícitos, nunca `auto`) más la posición de esa
- * celda, y se compara contra las marcas real y siguiente con el margen de
- * 1px que pide el brief. Envuelto en `waitFor` porque en Chromatic el primer
- * marco no es de fiar (ver CLAUDE.md § «play» y Chromatic).
+ * El rectángulo de un tramo del conector. Es un seudoelemento fuera de flujo,
+ * así que no tiene `getBoundingClientRect`: se reconstruye con el
+ * `top`/`left`/`width`/`height` ya resueltos que da `getComputedStyle` (valores
+ * explícitos, nunca `auto`) más la posición de su celda. `::before` es el
+ * tramo vertical; `::after`, el horizontal.
  */
-function comprobarConector(canvasElement: HTMLElement, eje: 'vertical' | 'horizontal') {
+function tramo(celda: HTMLElement, eje: Eje) {
+  const estilo = getComputedStyle(celda, eje === 'vertical' ? '::before' : '::after');
+  const celdaRect = celda.getBoundingClientRect();
+  if (estilo.content === 'none' || estilo.content === 'normal') return null;
+  const left = celdaRect.left + parseFloat(estilo.left);
+  const top = celdaRect.top + parseFloat(estilo.top);
+  const width = parseFloat(estilo.width);
+  const height = parseFloat(estilo.height);
+  // Un tramo de grosor 0 existe pero no se ve: el interruptor de la forma
+  // horizontal deja así el que no toca.
+  if (!(width > 0) || !(height > 0)) return null;
+  return { left, top, right: left + width, bottom: top + height, width, height };
+}
+
+/**
+ * Comprueba, entre cada par de marcas consecutivas, que se ve el tramo del
+ * eje pedido y no el otro, que llega de una marca a la siguiente (margen de
+ * 1px) y que cruza por el centro de la marca. Envuelto en `waitFor` porque en
+ * Chromatic el primer marco no es de fiar (CLAUDE.md § «play»).
+ */
+function comprobarConector(canvasElement: HTMLElement, eje: Eje) {
   return waitFor(() => {
     const items = Array.from(canvasElement.querySelectorAll<HTMLElement>('.steps__item'));
     expect(items.length).toBeGreaterThan(1);
 
     for (let i = 0; i < items.length - 1; i++) {
-      const actual = items[i];
-      const siguiente = items[i + 1];
-      const celdaActual = actual.querySelector<HTMLElement>('.steps__marker')!;
-      const marcaActual = actual.querySelector('.step-marker')!;
-      const marcaSiguiente = siguiente.querySelector('.step-marker')!;
-      const celdaRect = celdaActual.getBoundingClientRect();
-      const after = getComputedStyle(celdaActual, '::after');
+      const celda = items[i].querySelector<HTMLElement>('.steps__marker')!;
+      const marca = items[i].querySelector('.step-marker')!.getBoundingClientRect();
+      const siguiente = items[i + 1].querySelector('.step-marker')!.getBoundingClientRect();
+      const linea = tramo(celda, eje);
+      expect(linea).not.toBeNull();
+      expect(tramo(celda, eje === 'vertical' ? 'horizontal' : 'vertical')).toBeNull();
 
       if (eje === 'vertical') {
-        const inicio = celdaRect.top + parseFloat(after.top);
-        const fin = inicio + parseFloat(after.height);
-        expect(inicio).toBeLessThanOrEqual(marcaActual.getBoundingClientRect().bottom + 1);
-        expect(fin).toBeGreaterThanOrEqual(marcaSiguiente.getBoundingClientRect().top - 1);
+        expect(siguiente.top).toBeGreaterThan(marca.bottom);
+        expect(linea!.top).toBeLessThanOrEqual(marca.bottom + 1);
+        expect(linea!.bottom).toBeGreaterThanOrEqual(siguiente.top - 1);
+        const centro = linea!.left + linea!.width / 2;
+        expect(Math.abs(centro - (marca.left + marca.width / 2))).toBeLessThanOrEqual(1);
       } else {
-        const inicio = celdaRect.left + parseFloat(after.left);
-        const fin = inicio + parseFloat(after.width);
-        expect(inicio).toBeLessThanOrEqual(marcaActual.getBoundingClientRect().right + 1);
-        expect(fin).toBeGreaterThanOrEqual(marcaSiguiente.getBoundingClientRect().left - 1);
+        expect(siguiente.left).toBeGreaterThan(marca.right);
+        expect(linea!.left).toBeLessThanOrEqual(marca.right + 1);
+        expect(linea!.right).toBeGreaterThanOrEqual(siguiente.left - 1);
+        const centro = linea!.top + linea!.height / 2;
+        expect(Math.abs(centro - (marca.top + marca.height / 2))).toBeLessThanOrEqual(1);
+      }
+    }
+    // El último paso no lleva tramo.
+    const ultima = items[items.length - 1].querySelector<HTMLElement>('.steps__marker')!;
+    expect(tramo(ultima, 'vertical')).toBeNull();
+    expect(tramo(ultima, 'horizontal')).toBeNull();
+  });
+}
+
+/**
+ * Cómo se coloca el texto respecto a la marca: en fila, debajo y a ras de su
+ * borde inicial; en vertical (o en fila apilada), a su lado y arrancando a
+ * su altura.
+ */
+function comprobarTexto(canvasElement: HTMLElement, eje: Eje) {
+  return waitFor(() => {
+    for (const item of canvasElement.querySelectorAll<HTMLElement>('.steps__item')) {
+      const marca = item.querySelector('.step-marker')!.getBoundingClientRect();
+      const cuerpo = item.querySelector('.steps__body')!.getBoundingClientRect();
+      if (eje === 'horizontal') {
+        expect(Math.abs(cuerpo.left - marca.left)).toBeLessThanOrEqual(1);
+        expect(cuerpo.top).toBeGreaterThanOrEqual(marca.bottom);
+      } else {
+        expect(cuerpo.left).toBeGreaterThanOrEqual(marca.right);
+        expect(Math.abs(cuerpo.top - marca.top)).toBeLessThanOrEqual(1);
       }
     }
   });
 }
+
+/** Un ancho fijo para la lista, para que el test no dependa del visor. */
+const ANCHO_FILA = '60rem';
+const ANCHO_APILADO = '22rem';
 
 export const ContratoConectorVertical: Story = {
   name: 'Test — el conector llega de una marca a la siguiente (vertical)',
@@ -233,6 +282,7 @@ export const ContratoConectorVertical: Story = {
   args: { items: pasosAlturaVariable },
   play: async ({ canvasElement }) => {
     await comprobarConector(canvasElement, 'vertical');
+    await comprobarTexto(canvasElement, 'vertical');
   },
 };
 
@@ -240,36 +290,127 @@ export const ContratoConectorHorizontal: Story = {
   name: 'Test — el conector llega de una marca a la siguiente (horizontal)',
   tags: ['!dev'],
   args: { items: pasosAlturaVariable, orientation: 'horizontal' },
+  render: (args) => (
+    <div style={{ inlineSize: ANCHO_FILA }}>
+      <Steps {...args} />
+    </div>
+  ),
   play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const marcas = Array.from(canvasElement.querySelectorAll('.step-marker')).map((m) => m.getBoundingClientRect());
+      // Todos en una fila: la misma altura.
+      for (const m of marcas) expect(Math.abs(m.top - marcas[0].top)).toBeLessThanOrEqual(1);
+    });
     await comprobarConector(canvasElement, 'horizontal');
+    await comprobarTexto(canvasElement, 'horizontal');
   },
 };
 
 /**
- * Comprueba que el conector cruza por el centro de la marca, en el eje que
- * no recorre: en vertical, su centro horizontal es el de la marca; en
- * horizontal, su centro vertical.
+ * En fila sin sitio para todos los pasos: se apilan TODOS —la fila no se
+ * parte en 2 + 2 ni 3 + 1— y cada paso vuelve a la forma vertical, con el
+ * conector bajando de una marca a la siguiente. El tramo horizontal, que antes
+ * cruzaba hacia una marca que no existía, no se ve.
  */
-function comprobarConectorCentrado(canvasElement: HTMLElement, eje: 'vertical' | 'horizontal') {
-  return waitFor(() => {
-    const items = Array.from(canvasElement.querySelectorAll<HTMLElement>('.steps__item'));
-    for (const item of items.slice(0, -1)) {
-      const celda = item.querySelector<HTMLElement>('.steps__marker')!;
-      const marca = item.querySelector('.step-marker')!.getBoundingClientRect();
-      const celdaRect = celda.getBoundingClientRect();
-      const after = getComputedStyle(celda, '::after');
-      if (eje === 'vertical') {
-        const centro = celdaRect.left + parseFloat(after.left) + parseFloat(after.width) / 2;
-        expect(Math.abs(centro - (marca.left + marca.width / 2))).toBeLessThanOrEqual(1);
-      } else {
-        const centro = celdaRect.top + parseFloat(after.top) + parseFloat(after.height) / 2;
-        expect(Math.abs(centro - (marca.top + marca.height / 2))).toBeLessThanOrEqual(1);
-      }
-    }
-  });
-}
+export const ContratoHorizontalApilado: Story = {
+  name: 'Test — en fila sin sitio: se apila y el conector pasa a vertical',
+  tags: ['!dev'],
+  args: { items: pasosAlturaVariable, orientation: 'horizontal' },
+  render: (args) => (
+    <div style={{ inlineSize: ANCHO_APILADO }}>
+      <Steps {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const marcas = Array.from(canvasElement.querySelectorAll('.step-marker')).map((m) => m.getBoundingClientRect());
+      // Todos en una columna: el mismo borde inicial.
+      for (const m of marcas) expect(Math.abs(m.left - marcas[0].left)).toBeLessThanOrEqual(1);
+    });
+    await comprobarConector(canvasElement, 'vertical');
+    await comprobarTexto(canvasElement, 'vertical');
+  },
+};
 
-/** Mide la marca `lg` (48 × 48) y su cifra (20px), y que el título arranca a ras de la marca. */
+/** En el umbral justo cabe la fila; un píxel menos, se apila (cuatro pasos: 4 × 12rem + 3 × 1,5rem). */
+export const ContratoHorizontalUmbral: Story = {
+  name: 'Test — en fila: el umbral es el ancho mínimo de todas las columnas',
+  tags: ['!dev'],
+  args: { items: pasosAlturaVariable, orientation: 'horizontal' },
+  render: (args) => (
+    <>
+      <div data-ancho="justo" style={{ inlineSize: 'calc(4 * 12rem + 3 * 1.5rem)' }}>
+        <Steps {...args} />
+      </div>
+      <div data-ancho="menos" style={{ inlineSize: 'calc(4 * 12rem + 3 * 1.5rem - 2px)' }}>
+        <Steps {...args} />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const fila = (sel: string) => {
+        const marcas = Array.from(canvasElement.querySelectorAll(`${sel} .step-marker`)).map((m) => m.getBoundingClientRect());
+        return marcas.every((m) => Math.abs(m.top - marcas[0].top) <= 1);
+      };
+      expect(fila('[data-ancho="justo"]')).toBe(true);
+      expect(fila('[data-ancho="menos"]')).toBe(false);
+    });
+  },
+};
+
+/** Sin línea entre pasos, en las dos orientaciones y también apilado. */
+export const SinConector: Story = {
+  name: 'Sin conector',
+  args: { orientation: 'horizontal', connector: false },
+};
+
+export const ContratoSinConector: Story = {
+  name: 'Test — connector={false} quita la línea en las dos orientaciones',
+  tags: ['!dev'],
+  args: { items: pasosAlturaVariable, connector: false },
+  render: (args) => (
+    <>
+      <Steps {...args} orientation="vertical" />
+      <div style={{ inlineSize: ANCHO_FILA }}>
+        <Steps {...args} orientation="horizontal" />
+      </div>
+      <div style={{ inlineSize: ANCHO_APILADO }}>
+        <Steps {...args} orientation="horizontal" />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const listas = canvasElement.querySelectorAll('.steps');
+      expect(listas).toHaveLength(3);
+      for (const lista of listas) {
+        expect(lista).toHaveClass('steps--without-connector');
+        for (const celda of lista.querySelectorAll<HTMLElement>('.steps__marker')) {
+          expect(tramo(celda, 'vertical')).toBeNull();
+          expect(tramo(celda, 'horizontal')).toBeNull();
+        }
+      }
+    });
+  },
+};
+
+/** Con `icon`, el icono va en la marca y solo en la marca: el título lleva solo su texto. */
+export const ContratoIconoSoloEnLaMarca: Story = {
+  name: 'Test — el icono va solo en la marca',
+  tags: ['!dev'],
+  play: async ({ canvasElement }) => {
+    const items = canvasElement.querySelectorAll('.steps__item');
+    await expect(items).toHaveLength(4);
+    for (const item of items) {
+      await expect(item.querySelector('.step-marker svg')).not.toBeNull();
+      await expect(item.querySelector('.steps__title svg')).toBeNull();
+      await expect(item.querySelectorAll('svg')).toHaveLength(1);
+    }
+  },
+};
+
+/** Mide la marca `lg` (48 × 48) y su cifra (20px). */
 async function comprobarMarcaLg(canvasElement: HTMLElement) {
   await waitFor(() => {
     const marcas = Array.from(canvasElement.querySelectorAll<HTMLElement>('.step-marker'));
@@ -284,28 +425,41 @@ async function comprobarMarcaLg(canvasElement: HTMLElement) {
   });
 }
 
+const pasosSinIcono = metodologia.map(({ id, title, description }) => ({ id, title, description }));
+
 export const ContratoTallaLgHorizontal: Story = {
   name: 'Test — talla lg: marca de 48 × 48, cifra de 20px y conector centrado (horizontal)',
   tags: ['!dev'],
-  args: { items: metodologia.map(({ id, title, description }) => ({ id, title, description })), orientation: 'horizontal', size: 'lg', titleSize: 4 },
+  args: { items: pasosSinIcono, orientation: 'horizontal', size: 'lg', titleSize: 4 },
   render: (args) => (
     <SiteShell>
-      <Steps {...args} />
+      <div style={{ inlineSize: ANCHO_FILA }}>
+        <Steps {...args} />
+      </div>
     </SiteShell>
   ),
   play: async ({ canvasElement }) => {
     await comprobarMarcaLg(canvasElement);
     await comprobarConector(canvasElement, 'horizontal');
-    await comprobarConectorCentrado(canvasElement, 'horizontal');
-    // En horizontal el texto va debajo de la marca, alineado a su borde inicial.
-    await waitFor(() => {
-      for (const item of canvasElement.querySelectorAll<HTMLElement>('.steps__item')) {
-        const marca = item.querySelector('.step-marker')!.getBoundingClientRect();
-        const titulo = item.querySelector('.steps__title')!.getBoundingClientRect();
-        expect(Math.abs(titulo.left - marca.left)).toBeLessThanOrEqual(1);
-        expect(titulo.top).toBeGreaterThanOrEqual(marca.bottom);
-      }
-    });
+    await comprobarTexto(canvasElement, 'horizontal');
+  },
+};
+
+export const ContratoTallaLgApilado: Story = {
+  name: 'Test — talla lg: en fila sin sitio se apila con el conector centrado',
+  tags: ['!dev'],
+  args: { items: pasosSinIcono, orientation: 'horizontal', size: 'lg', titleSize: 4 },
+  render: (args) => (
+    <SiteShell>
+      <div style={{ inlineSize: ANCHO_APILADO }}>
+        <Steps {...args} />
+      </div>
+    </SiteShell>
+  ),
+  play: async ({ canvasElement }) => {
+    await comprobarMarcaLg(canvasElement);
+    await comprobarConector(canvasElement, 'vertical');
+    await comprobarTexto(canvasElement, 'vertical');
   },
 };
 
@@ -321,14 +475,6 @@ export const ContratoTallaLgVertical: Story = {
   play: async ({ canvasElement }) => {
     await comprobarMarcaLg(canvasElement);
     await comprobarConector(canvasElement, 'vertical');
-    await comprobarConectorCentrado(canvasElement, 'vertical');
-    // En vertical el título arranca a la altura de la marca, como en `md`.
-    await waitFor(() => {
-      for (const item of canvasElement.querySelectorAll<HTMLElement>('.steps__item')) {
-        const marca = item.querySelector('.step-marker')!.getBoundingClientRect();
-        const cuerpo = item.querySelector('.steps__body')!.getBoundingClientRect();
-        expect(Math.abs(cuerpo.top - marca.top)).toBeLessThanOrEqual(1);
-      }
-    });
+    await comprobarTexto(canvasElement, 'vertical');
   },
 };

@@ -7,7 +7,7 @@ import { stepsTokens, stepsDarkTokens } from "../../../tokens/molecules/steps";
 
 # Steps
 
-Un proceso numerado: los pasos de una metodología, de un alta, de una matrícula. Cada paso tiene título, y si hace falta una descripción y un icono del catálogo del sistema.
+Un proceso numerado: los pasos de una metodología, de un alta, de una matrícula. Cada paso tiene título, y si hace falta una descripción y un icono del catálogo del sistema. El icono va **dentro de la marca**, en lugar de la cifra, y solo ahí: no se repite junto al título.
 
 <Canvas of={StepsStories.PorDefecto} />
 
@@ -52,11 +52,19 @@ usa suelto.
 
 ## Vertical y horizontal
 
-En vertical, el número va a la izquierda y la línea baja hasta el siguiente. En horizontal, el número va encima del texto y la línea cruza entre columnas; las columnas se reparten con `auto-fit` a partir de `--steps-column-min-size`, así que en una pantalla estrecha los pasos se apilan solos.
+En vertical, el número va a la izquierda y la línea baja hasta el siguiente. En horizontal, el número va encima del texto y la línea cruza entre columnas.
+
+**La fila no se parte.** En horizontal, o caben todos los pasos a su ancho mínimo (`--steps-column-min-size`, con el hueco `--steps-gap` entre columnas) o se apilan todos, y entonces cada paso vuelve a la forma vertical: la marca a la izquierda y la línea bajando hasta la siguiente. Antes las columnas se repartían con `auto-fit` y cuatro pasos podían quedar en 2 + 2 o 3 + 1, con la línea del último de cada fila cruzando hacia una marca que no existía. Lo que decide es el ancho de la propia lista, no el de la ventana: la misma lista se apila en una columna estrecha de una página ancha. La lista horizontal es un contenedor (`container-type: inline-size`), así que su ancho lo pone quien la contiene y no su contenido; dentro de un contenedor que encoge a su contenido (un `inline-flex`, un elemento flotante) hay que darle ancho.
 
 <Canvas of={StepsStories.Horizontal} />
 <Canvas of={StepsStories.SoloTitulos} />
 <Canvas of={StepsStories.SinIconos} />
+
+## Sin conector
+
+`connector={false}` quita la línea entre pasos en las dos orientaciones, también cuando la fila se apila: quedan la marca y el texto. Para un proceso de pocos pasos donde la línea no añade nada, o donde la lista va en columnas separadas por otra cosa. Por defecto la línea está.
+
+<Canvas of={StepsStories.SinConector} />
 
 ## Tallas
 

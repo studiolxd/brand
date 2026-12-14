@@ -1,6 +1,6 @@
 import { Children, createContext, useContext, type ReactNode } from 'react';
 import { Heading, type HeadingLevel, type HeadingSize } from '../../atoms/Heading/Heading';
-import { Icon, type IconName } from '../../atoms/Icon/Icon';
+import type { IconName } from '../../atoms/Icon/Icon';
 import { StepMarker, type StepMarkerSize, type StepMarkerTone } from '../../atoms/StepMarker/StepMarker';
 import { Paragraph } from '../../atoms/Paragraph/Paragraph';
 import './Steps.css';
@@ -12,7 +12,7 @@ export interface StepItem {
   title: ReactNode;
   /** Qué pasa en este paso. */
   description?: ReactNode;
-  /** Icono junto al título, del catálogo del sistema. */
+  /** Icono del paso, del catálogo del sistema: va dentro de la marca, en lugar de la cifra. */
   icon?: IconName;
 }
 
@@ -23,8 +23,14 @@ export interface StepsProps {
    * están los `children` con `Step`.
    */
   items?: StepItem[];
-  /** Uno debajo de otro (por defecto) o en fila. */
+  /**
+   * Uno debajo de otro (por defecto) o en fila. En fila, si no caben todos los
+   * pasos a su ancho mínimo, se apilan todos y cada paso vuelve a la forma
+   * vertical: la fila nunca se parte en dos.
+   */
   orientation?: 'vertical' | 'horizontal';
+  /** La línea que une cada marca con la siguiente, en las dos orientaciones. Por defecto `true`. */
+  connector?: boolean;
   /** Color de la marca. Por defecto `primary`. */
   tone?: StepMarkerTone;
   /**
@@ -63,6 +69,13 @@ interface StepsContextValue {
 
 const StepsContext = createContext<StepsContextValue | null>(null);
 
+/** Cuántos pasos publica `data-count`: la hoja tiene una regla por valor, hasta 12. */
+const MAX_PASOS_CONTADOS = 12;
+
+function contarPasos(n: number): number {
+  return Math.min(n, MAX_PASOS_CONTADOS);
+}
+
 /**
  * Un proceso numerado: los pasos de una metodología, de un alta, de una
  * matrícula. Es una lista ordenada de verdad (`ol`), así que el lector de
@@ -78,6 +91,7 @@ export function Steps({
   orientation = 'vertical',
   tone,
   size = 'md',
+  connector = true,
   titleLevel = 3,
   titleSize = 1,
   label,
@@ -85,14 +99,22 @@ export function Steps({
   className,
   id,
 }: StepsProps) {
-  const classes = ['steps', `steps--${orientation}`, `steps--${size}`, className].filter(Boolean).join(' ');
+  const classes = [
+    'steps',
+    `steps--${orientation}`,
+    `steps--${size}`,
+    !connector && 'steps--without-connector',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
   const marcaTono = tone ?? 'primary';
 
   // Forma compuesta: cada hijo es un paso y la lista le dice qué número le
   // toca. El consumidor nunca escribe el número, igual que con `items`.
   if (children !== undefined) {
     return (
-      <ol id={id} className={classes} aria-label={label}>
+      <ol id={id} className={classes} aria-label={label} data-count={contarPasos(Children.toArray(children).length)}>
         {Children.map(children, (child, index) => (
           <StepsContext.Provider value={{ index, tone: marcaTono, size, titleLevel, titleSize }}>
             {child}
@@ -103,7 +125,7 @@ export function Steps({
   }
 
   return (
-    <ol id={id} className={classes} aria-label={label}>
+    <ol id={id} className={classes} aria-label={label} data-count={contarPasos((items ?? []).length)}>
       {(items ?? []).map((step, index) => (
         <li key={step.id ?? index} className="steps__item">
           <span className="steps__marker">
@@ -111,7 +133,6 @@ export function Steps({
           </span>
           <div className="steps__body">
             <Heading level={titleLevel} size={titleSize} className="steps__title">
-              {step.icon && <Icon name={step.icon} className="steps__icon" />}
               {step.title}
             </Heading>
             {step.description && <Paragraph className="steps__description">{step.description}</Paragraph>}
@@ -125,7 +146,7 @@ export function Steps({
 export interface StepProps extends Omit<React.ComponentPropsWithoutRef<'li'>, 'title'> {
   /** Título del paso. */
   title: ReactNode;
-  /** Icono junto al título, del catálogo del sistema. */
+  /** Icono del paso, del catálogo del sistema: va dentro de la marca, en lugar de la cifra. */
   icon?: IconName;
   /** El cuerpo del paso: párrafos, listas, bloques de código, lo que haga falta. */
   children?: ReactNode;
@@ -151,7 +172,6 @@ export function Step({ title, icon, children, className, ...rest }: StepProps) {
       </span>
       <div className="steps__body">
         <Heading level={titleLevel} size={titleSize} className="steps__title">
-          {icon && <Icon name={icon} className="steps__icon" />}
           {title}
         </Heading>
         {children}

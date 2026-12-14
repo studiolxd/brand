@@ -1,6 +1,7 @@
 /* Proceso numerado. La lista es un `ol` sin marcas propias: el número lo pinta
-   el `StepMarker`, y la numeración semántica la sigue poniendo el elemento. */
-/* `align-content: start` en la lista y en cada paso: si la lista cae en un
+   el `StepMarker`, y la numeración semántica la sigue poniendo el elemento.
+
+   `align-content: start` en la lista y en cada paso: si la lista cae en un
    contenedor que crece (el `main` de `SiteShell`, una columna flexible), el
    sobrante se queda debajo y no se reparte entre las filas — repartido, abría
    un hueco entre la marca y el título. */
@@ -19,10 +20,6 @@
 .steps.steps--md { --steps-marker-size: var(--step-size-md); }
 .steps.steps--lg { --steps-marker-size: var(--step-size-lg); }
 
-.steps--horizontal {
-  grid-template-columns: repeat(auto-fit, minmax(var(--steps-column-min-size), 1fr));
-}
-
 .steps__item {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -31,49 +28,137 @@
   align-items: stretch;
 }
 
-/* En fila, el número va encima del texto: la columna es estrecha y el paso se
-   lee de arriba abajo. */
-.steps--horizontal .steps__item {
-  grid-template-columns: 1fr;
-}
-
-/* La celda de la marca: la rejilla la estira a la altura real de la fila (en
-   vertical) o al ancho real de la celda (en horizontal) —la marque o no la
-   descripción, tenga el título una línea o dos—, y es sobre esa caja ya
-   estirada sobre la que se ancla el conector. */
+/* La celda de la marca: se estira a la altura real del paso (en vertical) o
+   al ancho real de la columna (en fila) —la marque o no la descripción, tenga
+   el título una línea o dos—, y es sobre esa caja ya estirada sobre la que se
+   ancla el conector. */
 .steps__marker {
   position: relative;
 }
 
-/* El conector es un tramo de longitud fija —el hueco entre pasos,
-   `--steps-gap`— anclado al final de la celda de la marca: arranca donde
-   termina la marca misma (la talla de la lista, `--steps-marker-size`) y llega hasta el borde
-   de la celda extendido ese mismo hueco hacia fuera, que es exactamente
-   donde empieza la marca siguiente (alineada al borde de SU celda). Al ir
-   fuera de flujo (`position: absolute`) no participa en el cálculo del alto
-   de la fila: por eso no repite el error de v37.3.0 (B15), donde un margen
-   negativo dentro del propio flujo flexible hacía que la rejilla calculara
-   mal el alto mínimo del marcador cuando el cuerpo del paso era más bajo que
-   él —solo título, sin descripción— y la marca se salía de su fila. El
-   último paso no lo lleva. */
-.steps--vertical .steps__item:not(:last-child) .steps__marker::after {
-  content: '';
+/* ── El conector ────────────────────────────────────────────────────────────
+   Un tramo anclado al final de la celda de la marca: arranca donde termina la
+   marca misma (la talla de la lista, `--steps-marker-size`) y llega hasta el
+   borde de la celda extendido el hueco entre pasos (`--steps-gap`) hacia
+   fuera, que es exactamente donde empieza la marca siguiente. Al ir fuera de
+   flujo (`position: absolute`) no participa en el cálculo del alto del paso:
+   por eso no repite el error de v37.3.0 (B15), donde un margen negativo dentro
+   del flujo hacía que la rejilla calculara mal el alto mínimo de la marca
+   cuando el cuerpo era más bajo que ella. El último paso no lo lleva, y
+   `connector={false}` (`.steps--without-connector`) lo quita en todos.
+
+   `::before` es el tramo vertical (baja hasta la marca de debajo) y `::after`
+   el horizontal (cruza hasta la marca de al lado). */
+.steps__item:not(:last-child) .steps__marker::before,
+.steps__item:not(:last-child) .steps__marker::after {
   position: absolute;
-  inset-inline-start: calc((var(--steps-marker-size) - var(--step-connector-thickness)) / 2);
-  inset-block-start: var(--steps-marker-size);
-  inset-block-end: calc(-1 * var(--steps-gap));
-  inline-size: var(--step-connector-thickness);
   background-color: var(--step-connector-color);
 }
 
-.steps--horizontal .steps__item:not(:last-child) .steps__marker::after {
-  content: '';
-  position: absolute;
+.steps__item:not(:last-child) .steps__marker::before {
+  inset-inline-start: calc((var(--steps-marker-size) - var(--step-connector-thickness)) / 2);
+  inset-block-start: var(--steps-marker-size);
+  inset-block-end: calc(-1 * var(--steps-gap));
+  inline-size: var(--steps-vertical-connector-thickness);
+}
+
+.steps__item:not(:last-child) .steps__marker::after {
   inset-block-start: calc((var(--steps-marker-size) - var(--step-connector-thickness)) / 2);
   inset-inline-start: var(--steps-marker-size);
   inset-inline-end: calc(-1 * var(--steps-gap));
-  block-size: var(--step-connector-thickness);
-  background-color: var(--step-connector-color);
+  block-size: var(--steps-horizontal-connector-thickness);
+}
+
+/* En vertical solo hay tramo vertical. */
+.steps.steps--vertical {
+  --steps-vertical-connector-thickness: var(--step-connector-thickness);
+}
+
+.steps--vertical:not(.steps--without-connector) .steps__item:not(:last-child) .steps__marker::before {
+  content: '';
+}
+
+/* ── En fila, o apilado si no cabe ──────────────────────────────────────────
+   En fila, cada paso es una columna con la marca encima del texto. Pero la
+   fila no se parte en dos (con `auto-fit`, cuatro pasos quedaban 2 + 2 o
+   3 + 1, y el conector del último de cada fila cruzaba hacia una marca que no
+   existía): o caben TODOS los pasos a su ancho mínimo, o se apilan todos y el
+   paso vuelve a la forma vertical —marca a la izquierda y el conector bajando
+   hasta la siguiente—.
+
+   Cabe si el ancho de la lista llega a `--steps-row-min-width`: N columnas de
+   `--steps-column-min-size` y N − 1 huecos. N lo publica el componente en
+   `data-count` (una regla por valor, sin atributo `style`; de 13 pasos en
+   adelante cuenta como 12).
+
+   La decisión es CSS sin consultas, porque el umbral es un `calc()` con
+   tokens y una `@container` no admite `var()`: la lista es contenedor
+   (`container-type: inline-size`) y todo lo de dentro compara `100cqi`, su
+   ancho, contra el umbral. `(umbral − ancho) × 999` es un número enorme de un
+   signo o del otro; recortado con `clamp()`/`max()` vale como interruptor.
+   Es la técnica de «Holy Albatross» (Heydon Pickering). */
+.steps--horizontal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  container-type: inline-size;
+  --steps-row-min-width: calc(
+    var(--steps-count) * var(--steps-column-min-size) + (var(--steps-count) - 1) * var(--steps-gap)
+  );
+  /* Positivo y enorme cuando cabe en fila; negativo cuando se apila. El píxel
+     de más resuelve el empate a favor de la fila, igual que el reparto. */
+  --steps-row-fits: calc((100cqi - var(--steps-row-min-width) + 1px) * 999);
+  --steps-stacked: calc((var(--steps-row-min-width) - 100cqi - 1px) * 999);
+  --steps-horizontal-connector-thickness: clamp(0px, var(--steps-row-fits), var(--step-connector-thickness));
+  --steps-vertical-connector-thickness: clamp(0px, var(--steps-stacked), var(--step-connector-thickness));
+}
+
+.steps--horizontal[data-count='1'] { --steps-count: 1; }
+.steps--horizontal[data-count='2'] { --steps-count: 2; }
+.steps--horizontal[data-count='3'] { --steps-count: 3; }
+.steps--horizontal[data-count='4'] { --steps-count: 4; }
+.steps--horizontal[data-count='5'] { --steps-count: 5; }
+.steps--horizontal[data-count='6'] { --steps-count: 6; }
+.steps--horizontal[data-count='7'] { --steps-count: 7; }
+.steps--horizontal[data-count='8'] { --steps-count: 8; }
+.steps--horizontal[data-count='9'] { --steps-count: 9; }
+.steps--horizontal[data-count='10'] { --steps-count: 10; }
+.steps--horizontal[data-count='11'] { --steps-count: 11; }
+.steps--horizontal[data-count='12'] { --steps-count: 12; }
+
+/* Cada paso: base 0 y a partes iguales cuando cabe; base enorme cuando no,
+   así que cada uno ocupa su línea entera. El `100%` es el ancho de la lista. */
+.steps--horizontal > .steps__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  flex-grow: 1;
+  flex-basis: calc((var(--steps-row-min-width) - 100% - 1px) * 999);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* Dentro del paso, el mismo interruptor: en fila la celda de la marca ocupa
+   su línea entera (y el texto cae debajo, a todo el ancho); apilado, la celda
+   mide lo que la marca y el texto se pone a su lado. */
+.steps--horizontal .steps__marker {
+  flex-grow: 0;
+  flex-shrink: 1;
+  flex-basis: max(var(--steps-marker-size), var(--steps-row-fits));
+  max-inline-size: 100%;
+}
+
+.steps--horizontal .steps__body {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* Los dos tramos existen; el interruptor deja a uno con grosor 0. Con
+   `connector={false}` (`.steps--without-connector`) no se pinta ninguno, en
+   ninguna orientación. */
+.steps--horizontal:not(.steps--without-connector) .steps__item:not(:last-child) .steps__marker::before,
+.steps--horizontal:not(.steps--without-connector) .steps__item:not(:last-child) .steps__marker::after {
+  content: '';
 }
 
 .steps__body {
@@ -83,9 +168,6 @@
 }
 
 .steps .steps__title {
-  display: flex;
-  align-items: center;
-  gap: var(--steps-title-gap);
   margin: 0;
 }
 

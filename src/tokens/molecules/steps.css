@@ -7,5 +7,5 @@
   --steps-gap: var(--spacing-5); /** Aire entre pasos */
   --steps-marker-gap: var(--spacing-4); /** Aire entre la marca (`StepMarker`) y el texto del paso */
   --steps-body-gap: var(--spacing-2); /** Aire entre el título del paso y su descripción */
-  --steps-title-gap: var(--spacing-2); /** Aire entre el icono y el título del paso */
+  --steps-title-gap: var(--spacing-2); /** Sin uso desde v56.12.0: el icono del paso va solo en la marca, ya no junto al título. Se conserva hasta el próximo major porque retirar un token es un cambio incompatible */
 }

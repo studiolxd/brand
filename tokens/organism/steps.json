@@ -3,7 +3,7 @@
     "gap":              { "$value": "{spacing.5}", "$type": "dimension", "$description": "Aire entre pasos" },
     "marker-gap":       { "$value": "{spacing.4}", "$type": "dimension", "$description": "Aire entre la marca (`StepMarker`) y el texto del paso" },
     "body-gap":         { "$value": "{spacing.2}", "$type": "dimension", "$description": "Aire entre el título del paso y su descripción" },
-    "title-gap":        { "$value": "{spacing.2}", "$type": "dimension", "$description": "Aire entre el icono y el título del paso" },
+    "title-gap":        { "$value": "{spacing.2}", "$type": "dimension", "$description": "Sin uso desde v56.12.0: el icono del paso va solo en la marca, ya no junto al título. Se conserva hasta el próximo major porque retirar un token es un cambio incompatible" },
 
     "column-min-size":  { "$value": "12rem", "$type": "dimension", "$description": "Ancho mínimo de una columna en horizontal: por debajo, los pasos se apilan" }
   }
