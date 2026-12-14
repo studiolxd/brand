@@ -1,0 +1,20 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ *
+ * OBSOLETOS: los nombres anteriores de tokens renombrados. Cada uno lee el
+ * valor de su nombre nuevo; sobrescribirlo NO cambia el componente, que lee
+ * el nuevo. Se retiran en el próximo major.
+ */
+
+:root,
+.surface-dark,
+.surface-invert,
+[data-theme="dark"],
+html.dark,
+.surface-light,
+.site-shell {
+  --site-header-content-height-narrow: var(--site-header-content-height-compact); /* obsoleto: usar --site-header-content-height-compact */
+  --site-header-height-narrow: var(--site-header-height-compact); /* obsoleto: usar --site-header-height-compact */
+  --site-header-gap-narrow: var(--site-header-gap); /* obsoleto: usar --site-header-gap */
+  --onboarding-shell-brand-height-narrow: var(--onboarding-shell-brand-height-compact); /* obsoleto: usar --onboarding-shell-brand-height-compact */
+}

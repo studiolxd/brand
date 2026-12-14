@@ -313,3 +313,98 @@ export const AltoDeLaMarca: Story = {
     await expect(barra.getBoundingClientRect().height).toBeCloseTo(alturaLogo + 2 * aire, 0);
   },
 };
+
+/** La columna del contenido: el borde de la caja interior del Container de la barra. */
+const columna = (canvasElement: HTMLElement) =>
+  canvasElement.querySelector('.site-header__bar')!.getBoundingClientRect();
+
+/**
+ * Test: lo que cae en la columna del contenido es la TINTA, no la caja. Se
+ * mide sobre el propio dibujo —el `getBBox` del trazado del logotipo y la
+ * coordenada final de las rayas del glifo `menu`—, no contra los tokens de
+ * proporción, así que si el SVG cambia y nadie vuelve a medir, salta aquí.
+ * Vale en cualquier anchura: en el runner (414px) comprueba además que, por
+ * debajo de `md`, el botón baja a talla `md` aunque la prop pida `lg`, con
+ * el glifo a la medida de la caja.
+ */
+export const ContratoTintaEnLaColumna: Story = {
+  name: 'Test — la tinta de la marca y del botón cae en la columna; en móvil el botón va a md',
+  tags: ['!dev'],
+  args: { ...ConMenu.args, menuButtonSize: 'lg' },
+  render: (args) => (
+    <>
+      <SiteHeader {...args} />
+      <div data-testid="md" style={{ blockSize: 'var(--menu-button-size-md)' }} />
+      <div data-testid="lg" style={{ blockSize: 'var(--menu-button-size-lg)' }} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const col = columna(canvasElement);
+
+    // La marca: inicio de la tinta = caja + x del trazado a la escala pintada
+    const marca = canvasElement.querySelector<SVGSVGElement>('.site-header__logo svg')!;
+    const cajaMarca = marca.getBoundingClientRect();
+    const escalaMarca = cajaMarca.height / marca.viewBox.baseVal.height;
+    const tintaMarca = cajaMarca.left + marca.getBBox().x * escalaMarca;
+    await expect(Math.abs(tintaMarca - col.left)).toBeLessThan(1);
+
+    // El botón: el glifo ocupa la caja entera y el final de las rayas cae en la columna
+    const boton = canvasElement.querySelector<HTMLElement>('.site-header__controls > .menu-button')!;
+    const glifo = boton.querySelector<SVGSVGElement>('svg')!;
+    const cajaBoton = boton.getBoundingClientRect();
+    const cajaGlifo = glifo.getBoundingClientRect();
+    await expect(cajaGlifo.width).toBeCloseTo(cajaBoton.width, 0);
+    const raya = glifo.querySelector('line')!;
+    const finRayas = cajaGlifo.left + raya.x2.baseVal.value * (cajaGlifo.width / glifo.viewBox.baseVal.width);
+    await expect(Math.abs(finRayas - col.right)).toBeLessThan(1);
+
+    // Bajo md el botón es md aunque la prop pida lg; sobre md, lo que pida
+    const movil = window.matchMedia('(max-width: 767.98px)').matches;
+    const talla = canvasElement.querySelector(`[data-testid="${movil ? 'md' : 'lg'}"]`)!.getBoundingClientRect().height;
+    await expect(cajaBoton.width).toBeCloseTo(talla, 0);
+    await expect(cajaBoton.height).toBeCloseTo(talla, 0);
+  },
+};
+
+/**
+ * Test: con un índice más alto que la pantalla, el panel hace scroll y, al
+ * final, los ajustes conservan el aire inferior —el overflow de la columna
+ * flex se lo comía—. Y el panel no pasa del alto visible de la ventana.
+ */
+export const ContratoAireInferiorDelPanel: Story = {
+  name: 'Test — el panel no pasa de la ventana y su aire inferior sobrevive al scroll',
+  tags: ['!dev'],
+  args: {
+    open: true,
+    children: (
+      <>
+        <SiteNav groups={indice} />
+        <div data-testid="relleno" style={{ blockSize: '150vh' }} />
+      </>
+    ),
+    settings: <ThemeSwitcher value="system" />,
+  },
+  render: (args) => (
+    <>
+      <SiteHeader {...args} />
+      <div data-testid="aire" style={{ blockSize: 'var(--site-header-panel-padding-block-end)' }} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const panel = canvasElement.querySelector<HTMLElement>('.site-header__panel')!;
+    const ajustes = panel.querySelector('.site-header__settings')!;
+    const aire = canvasElement.querySelector('[data-testid="aire"]')!.getBoundingClientRect().height;
+    await expect(aire).toBeGreaterThan(0);
+
+    // Hay scroll, y el panel acaba dentro de la ventana
+    await expect(panel.scrollHeight).toBeGreaterThan(panel.clientHeight);
+    await expect(panel.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight + 0.5);
+
+    // Al fondo del scroll, entre los ajustes y el final queda el aire entero
+    panel.scrollTop = panel.scrollHeight;
+    await waitFor(() => expect(panel.scrollTop).toBeGreaterThan(0));
+    const fondo = panel.getBoundingClientRect().bottom;
+    // (1px de margen: el scroll máximo es entero y el panel empieza en subpíxel)
+    await expect(fondo - ajustes.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(aire - 1);
+  },
+};

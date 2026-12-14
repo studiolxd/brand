@@ -117,7 +117,7 @@ menús de idioma y tema, abiertos desde el panel, se despliegan por encima.
 
 ## Altura
 
-En la web manda la marca: el logotipo va a talla `2xl` (85px, la mayor de la escala del `Logo`) y la barra mide eso más `spacing-2` arriba y abajo, **101px**. La barra no lleva ninguna medida propia: su alto se deriva del token del logotipo (`content-height` → `logo.height-2xl`), así que crece y encoge con la marca. El botón de menú lo acompaña a `lg` (48px con el glifo a 48); los demás controles de la barra siguen a `md`. `logoSize` y `menuButtonSize` los ajustan. La barra de aplicación (`AppHeader`) es más baja, 56px: allí manda el contenido.
+En la web manda la marca: el logotipo va a talla `2xl` (85px, la mayor de la escala del `Logo`) y la barra mide eso más `spacing-2` arriba y abajo, **101px**. La barra no lleva ninguna medida propia: su alto se deriva del token del logotipo (`content-height` → `logo.height-2xl`), así que crece y encoge con la marca. El botón de menú lo acompaña a `lg` (48px con el glifo a 48; en móvil, `md`, ver abajo); los demás controles de la barra siguen a `md`. `logoSize` y `menuButtonSize` los ajustan. La barra de aplicación (`AppHeader`) es más baja, 56px: allí manda el contenido.
 
 ## Ancho
 
@@ -125,13 +125,18 @@ En la web manda la marca: el logotipo va a talla `2xl` (85px, la mayor de la esc
 mismo ancho con el que el `Hero` y las demás secciones acotan su contenido. El
 fondo no depende de esta prop, siempre cubre la ventana entera.
 
-## La marca y el borde
+## La marca, el botón y la columna
 
-El trazado del logotipo trae su propio espacio de seguridad, así que con el aire lateral del `Container` encima se veía descolgado del borde del contenido. La cabecera lo descuenta (`logo-margin-inline-start` = −`container.padding-inline`): la tinta de la marca queda alineada con el contenido, y el aire visible es el del propio logotipo.
+Lo que cae en la columna del contenido es la **tinta**, no la caja: el inicio del trazado del logotipo y el final de las rayas del botón de menú quedan en el borde del contenido, a la misma vertical que el texto de la página, en todas las anchuras.
+
+- **La marca** trae aire antes de su tinta: 62 de las 265,5 unidades de alto del trazado. La cabecera la retira justo eso, su alto por esa proporción (`logo-inset-inline-start-ratio`): 11px a 48px de marca, 20px a 85px. No resta el aire del `Container`, que era más de lo que el trazado trae y sacaba la tinta de la columna. Una marca de producto en la ranura `logo` con otro trazado tendría otra proporción: se ajusta remapeando el token.
+- **El botón de menú** pinta el glifo a la medida de su caja, así que su aire es siempre un octavo del lado (3 de 24): 6px a `lg`, 5px a `md`. La cabecera lo retira por la derecha (`menu-button-inset-inline-end-ratio`). La caja sigue siendo el objetivo táctil entero: solo se desplaza.
 
 ## En móvil
 
-La marca a `2xl` cabe junto al botón de menú hasta bien entrado el móvil, pero la cabecera baja igualmente de peldaño para que la barra no se coma la pantalla: por debajo de `md` (768px) pasa a 64px de barra y 48px de marca (`content-height-compact`, `height-compact`); por debajo de `sm` (480px), a 56px y 40px (`content-height-narrow`, `height-narrow`): la marca apaisada y el botón de menú caben en 320px. Lo decide la cabecera, no el `Logo`: la marca que va en la ranura mide lo que la barra le da, y el panel arranca de esa misma altura.
+Por debajo de `md` (768px) la barra pasa a 64px y la marca a 48px (`content-height-compact`, `height-compact`), y el botón de menú a talla `md` (40px, glifo de 30 × 20; `menu-button-size-compact`), sea cual sea `menuButtonSize`: a esa anchura solo quedan en la barra la marca y el botón —las `actions` se esconden—, y en proporción caben en 320px. No hay un escalón más bajo para teléfono: lo hubo (56px y marca a 40px) cuando el idioma iba en la barra, y dejaba la marca diminuta frente al botón. Lo decide la cabecera, no el `Logo` ni el `MenuButton`: los dos miden lo que la barra les da, y el panel arranca de esa misma altura.
+
+El panel mide lo que se ve bajo la barra (`100dvh`, con `100vh` de respaldo), no la ventana calculada con las barras del navegador recogidas, y su aire inferior suma la zona segura (`env(safe-area-inset-bottom)`): los ajustes quedan siempre a la vista, sobre el indicador de inicio del iPhone. Si el índice no cabe, el panel hace scroll y el aire inferior sigue al final.
 
 ## Accesibilidad
 

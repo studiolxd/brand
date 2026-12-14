@@ -18,9 +18,13 @@
 .site-header__logo {
   display: flex;
   align-items: center;
-  /* El trazado del logotipo ya lleva aire alrededor: se descuenta el padding
-     del Container para que la marca quede alineada con el contenido. */
-  margin-inline-start: var(--site-header-logo-margin-inline-start);
+  /* Alineación óptica: lo que cae en la columna del contenido es la TINTA,
+     no la caja. El trazado del logotipo trae aire antes de la tinta, y la
+     marca se retira justo ese aire —su alto por la proporción del trazado—,
+     a cualquier talla. Va aquí y no en un token compuesto: el alto cambia por
+     media query en `.site-header`, y un `var()` dentro de una custom property
+     se resolvería en `:root` con el alto de escritorio. */
+  margin-inline-start: calc(-1 * var(--site-header-content-height) * var(--site-header-logo-inset-inline-start-ratio));
   /* El logo es un enlace: sin la línea que brand pone a todo <a>. */
   text-decoration: none;
   padding-block-end: 0;
@@ -57,19 +61,22 @@
   inline-size: auto;
 }
 
-/* Móvil: barra y marca compactas para que el logotipo no desborde. */
+/* Móvil: barra y marca compactas (64px y 48px), y el botón de menú a su
+   talla de móvil, en proporción con la marca. No hay escalón de teléfono: por
+   debajo de md en la barra solo quedan la marca y el botón, y a 320px caben.
+
+   La talla del botón se impone remapeando los tokens de talla del
+   `MenuButton`, como la del `Logo`: su regla de talla sigue mandando, pero lee
+   la de la cabecera sea cual sea `menuButtonSize`. */
 @media (max-width: 767.98px) /* < --breakpoint-md */ {
   .site-header {
     --site-header-content-height: var(--site-header-content-height-compact);
     --site-header-height: var(--site-header-height-compact);
   }
-}
-/* Teléfono: un escalón más, para que marca, idioma y menú quepan en 360px. */
-@media (max-width: 479.98px) /* < --breakpoint-sm */ {
-  .site-header {
-    --site-header-content-height: var(--site-header-content-height-narrow);
-    --site-header-height: var(--site-header-height-narrow);
-    --site-header-gap: var(--site-header-gap-narrow);
+  .site-header__controls {
+    --menu-button-size-sm: var(--site-header-menu-button-size-compact);
+    --menu-button-size-md: var(--site-header-menu-button-size-compact);
+    --menu-button-size-lg: var(--site-header-menu-button-size-compact);
   }
 }
 
@@ -78,6 +85,23 @@
   display: flex;
   align-items: center;
   gap: var(--site-header-gap);
+}
+
+/* El botón de menú, con el glifo a la medida de su caja: así el aire del
+   glifo es siempre la misma proporción del lado (3 de 24) y la línea de las
+   rayas no depende de la talla. `--site-header-menu-button-box` es solo un
+   alias local del lado de la talla que lleve, para no repetir las cuentas. */
+.site-header__controls > .menu-button.menu-button--sm { --site-header-menu-button-box: var(--menu-button-size-sm); }
+.site-header__controls > .menu-button.menu-button--md { --site-header-menu-button-box: var(--menu-button-size-md); }
+.site-header__controls > .menu-button.menu-button--lg { --site-header-menu-button-box: var(--menu-button-size-lg); }
+
+.site-header__controls > .menu-button {
+  /* Alineación óptica, como la marca: el final de las rayas cae en la columna
+     del contenido, no el borde de la caja. */
+  margin-inline-end: calc(-1 * var(--site-header-menu-button-box) * var(--site-header-menu-button-inset-inline-end-ratio));
+}
+.site-header__controls > .menu-button .menu-button__icon {
+  --icon-size: var(--site-header-menu-button-box);
 }
 
 .site-header__actions {
@@ -103,12 +127,24 @@
   position: fixed;
   inset-block-start: var(--site-header-height);
   inset-inline: 0;
-  inset-block-end: 0;
+  /* El panel mide lo que SE VE bajo la barra, no la ventana calculada: en un
+     teléfono `inset-block-end: 0` (y `100vh`) cuentan con las barras del
+     navegador recogidas, y los ajustes, pegados al fondo, quedaban debajo de
+     ellas sin scroll que los alcanzase. `100dvh` sigue a las barras en iOS
+     Safari y Chrome Android; `100vh` es el respaldo de un navegador sin
+     unidades dinámicas. No son tokens: no son un valor de diseño sino la
+     ventana misma, como un `100%`. */
+  block-size: calc(100vh - var(--site-header-height));
+  block-size: calc(100dvh - var(--site-header-height));
   z-index: var(--site-header-panel-z-index);
   overflow-y: auto;
   overscroll-behavior: contain;
   background-color: var(--site-header-panel-bg);
-  padding-block: var(--site-header-panel-padding-block) var(--site-header-panel-padding-block-end);
+  /* El aire de abajo suma la zona segura (el indicador de inicio del iPhone):
+     sin ella los ajustes quedaban bajo el indicador. */
+  padding-block:
+    var(--site-header-panel-padding-block)
+    calc(var(--site-header-panel-padding-block-end) + env(safe-area-inset-bottom));
   /* Columna a toda la altura: el índice arriba y los ajustes abajo del todo. */
   display: flex;
   flex-direction: column;
@@ -129,7 +165,7 @@
 
 /* El Container del panel y su interior estiran para que los ajustes puedan
    irse al borde inferior; si el índice es más alto que la pantalla, el panel
-   hace scroll y los ajustes quedan al final del contenido. */
+   hace scroll y los ajustes quedan al final del contenido, con su aire. */
 /* Container anula el aire lateral de una banda anidada, porque la de fuera ya
    lo puso. Aquí no: el panel es `position: fixed`, sale del flujo de la barra
    y arranca en el borde de la pantalla, así que su contenido llegaba pegado a
@@ -144,11 +180,15 @@
     max(var(--site-header-panel-padding-inline), env(safe-area-inset-right));
 }
 
+/* Sin `min-block-size: 0`: con él el Container encogía al hueco del panel y,
+   si el índice era más alto, su contenido desbordaba el Container en vez del
+   panel, así que el scroll acababa con la tinta y se comía el aire inferior.
+   Con el mínimo automático el Container mide al menos su contenido, el panel
+   hace el scroll y su `padding-block-end` queda al final. */
 .site-header__panel > .container {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
-  min-block-size: 0;
 }
 .site-header__panel-inner {
   flex: 1;

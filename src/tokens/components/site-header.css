@@ -3,24 +3,24 @@
  */
 
 :root {
-  --site-header-gap-narrow: var(--spacing-2); /** Separación entre marca y controles en teléfono (por debajo de sm) */
-  --site-header-gap: var(--spacing-3); /** Separación entre logo y controles */
+  --site-header-logo-inset-inline-start-ratio: 0.2335; /** Aire del trazado del `Logo` antes de su tinta, en proporción de su alto: 62 de 265,5 unidades del viewBox (11,2px a 48px de alto, 19,9px a 85,33px). La cabecera retira la marca justo eso —alto × proporción— para que el inicio de la tinta caiga en la columna del contenido a cualquier talla. Es geometría del trazado: si cambia el SVG del `Logo`, se vuelve a medir */
+  --site-header-menu-button-inset-inline-end-ratio: 0.125; /** Aire del glifo `menu` dentro de su caja, en proporción del lado: 3 de 24 (`MENU_GLYPH.inset`), con el glifo escalado a la caja (6px a 48, 5px a 40). La cabecera retira el botón justo eso por la derecha para que el final de las rayas caiga en la columna del contenido */
+  --site-header-gap: var(--spacing-3); /** Separación entre logo y controles. La misma en teléfono */
   --site-header-panel-padding-block-end: var(--spacing-5); /** Aire inferior del panel, bajo los ajustes (idioma, tema), que van pegados al fondo: menos que arriba */
   --site-header-panel-z-index: var(--z-index-modal); /** El panel a pantalla completa es una capa modal: sobre el contenido, bajo lo flotante */
   --site-header-panel-transition-duration: var(--motion-duration-slow); /** Entrada y salida del panel: cambio de contexto */
   --site-header-panel-transition-easing: var(--motion-easing-in-out); /** Curva del panel: movimiento */
   --site-header-panel-gap: var(--spacing-7); /** Ritmo vertical entre las secciones del panel: el índice, el buscador y los ajustes del sitio. Es un solo aire para todas, no uno por sección */
   --site-header-settings-gap: var(--spacing-5); /** Separación entre los ajustes del sitio: en fila en escritorio, apilados en móvil */
-  --site-header-content-height-compact: var(--logo-height-lg); /** Lo más alto que lleva la barra en móvil (por debajo de md): el logotipo a talla lg (48px), para que quepa con los controles */
-  --site-header-content-height-narrow: var(--logo-height-md); /** Lo más alto que lleva la barra en teléfono (por debajo de sm): el logotipo a talla md (40px), para caber en 360px con idioma y menú */
+  --site-header-content-height-compact: var(--logo-height-lg); /** Lo más alto que lleva la barra en móvil (por debajo de md, teléfono incluido): el logotipo a talla lg (48px). No hay escalón más bajo: en la barra del móvil solo quedan la marca y el botón de menú */
   --site-header-bg: var(--color-bg-light); /** Fondo de la barra */
+  --site-header-menu-button-size-compact: var(--menu-button-size-md); /** Lado del botón de menú por debajo de md, sea cual sea `menuButtonSize`: talla md (40px, glifo de 30 × 20), en proporción con la marca a 48px. Sobre md manda la prop */
   --site-header-z-index: var(--app-header-z-index); /** Capa z — sobre el contenido, bajo los paneles flotantes */
   --site-header-panel-bg: var(--color-bg-light); /** Fondo del panel de navegación */
   --site-header-panel-padding-block: var(--section-padding-block-xl); /** Aire superior del panel, entre la barra y el índice */
   --site-header-content-height: var(--logo-height-2xl); /** Lo más alto que lleva la barra: el logotipo a talla 2xl (85px) */
-  --site-header-height-narrow: calc(var(--site-header-content-height-narrow) + 2 * var(--app-header-padding-block)); /** Alto de la barra en teléfono (56px, la misma que la barra de aplicación) */
-  --site-header-height-compact: calc(var(--site-header-content-height-compact) + 2 * var(--app-header-padding-block)); /** Alto de la barra en móvil (64px) */
-  --site-header-logo-margin-inline-start: calc(-1 * var(--container-padding-inline)); /** La marca sale del aire lateral del Container: el logotipo trae su propio espacio de seguridad en el trazado, y con el padding encima se veía descolgado del borde del contenido */
+  --site-header-height-compact: calc(var(--site-header-content-height-compact) + 2 * var(--app-header-padding-block)); /** Alto de la barra en móvil (64px), también en teléfono */
+  --site-header-logo-margin-inline-start: calc(-1 * var(--container-padding-inline)); /** OBSOLETO (v56.10.0), se retira en el próximo major: la cabecera ya no lo lee. Restaba el aire entero del Container, más que el aire real del trazado, y sacaba la tinta de la columna del contenido. La compensación es ahora `logo-inset-inline-start-ratio` por el alto de la marca */
   --site-header-panel-padding-inline: var(--container-padding-inline); /** Aire lateral del panel: el mismo del Container, para que su contenido caiga en la misma columna que la barra. El panel es `position: fixed`, así que sale del flujo de la banda y no hereda el aire que esta ya puso */
   --site-header-height: calc(var(--site-header-content-height) + 2 * var(--app-header-padding-block)); /** Alto de la barra: el logotipo más el aire del sistema arriba y abajo (101px). La barra de aplicación mide 56: en la web manda la marcacación, para que ambas superficies coincidan */
 }
