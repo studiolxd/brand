@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { type HeadingLevel, type HeadingSize } from '../../atoms/Heading/Heading';
 import { type IconName } from '../../atoms/Icon/Icon';
-import { type StepMarkerTone } from '../../atoms/StepMarker/StepMarker';
+import { type StepMarkerSize, type StepMarkerTone } from '../../atoms/StepMarker/StepMarker';
 import './Steps.css';
 export interface StepItem {
     /** Clave de React. Sin ella se usa la posición. */
@@ -24,6 +24,12 @@ export interface StepsProps {
     orientation?: 'vertical' | 'horizontal';
     /** Color de la marca. Por defecto `primary`. */
     tone?: StepMarkerTone;
+    /**
+     * Talla de la marca: `sm` (24px), `md` (32px) o `lg` (48px, para la
+     * superficie pública: portadas con texto de 20px). El conector se centra en
+     * la marca de la talla que sea. Por defecto `md`.
+     */
+    size?: StepMarkerSize;
     /** Nivel semántico del título de cada paso. Por defecto `3`. */
     titleLevel?: HeadingLevel;
     /** Talla del título de cada paso. Por defecto `1` (14px, la de la etiqueta de `Stepper`). */
@@ -49,7 +55,7 @@ export interface StepsProps {
  * repetirla en voz alta sobraría. La línea que une un paso con el siguiente
  * comparte color y grosor con la de `Stepper` (`step.connector-*`).
  */
-export declare function Steps({ items, orientation, tone, titleLevel, titleSize, label, children, className, id, }: StepsProps): import("react/jsx-runtime").JSX.Element;
+export declare function Steps({ items, orientation, tone, size, titleLevel, titleSize, label, children, className, id, }: StepsProps): import("react/jsx-runtime").JSX.Element;
 export interface StepProps extends Omit<React.ComponentPropsWithoutRef<'li'>, 'title'> {
     /** Título del paso. */
     title: ReactNode;

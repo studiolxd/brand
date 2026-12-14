@@ -8,23 +8,25 @@ import { Children as i, createContext as a, useContext as o } from "react";
 import { jsx as s, jsxs as c } from "react/jsx-runtime";
 //#region src/stories/organisms/Steps/Steps.tsx
 var l = a(null);
-function u({ items: a, orientation: o = "vertical", tone: u, titleLevel: d = 3, titleSize: f = 1, label: p, children: m, className: h, id: g }) {
-	let _ = [
+function u({ items: a, orientation: o = "vertical", tone: u, size: d = "md", titleLevel: f = 3, titleSize: p = 1, label: m, children: h, className: g, id: _ }) {
+	let v = [
 		"steps",
 		`steps--${o}`,
-		h
-	].filter(Boolean).join(" "), v = u ?? "primary";
-	return m === void 0 ? /* @__PURE__ */ s("ol", {
-		id: g,
-		className: _,
-		"aria-label": p,
+		`steps--${d}`,
+		g
+	].filter(Boolean).join(" "), y = u ?? "primary";
+	return h === void 0 ? /* @__PURE__ */ s("ol", {
+		id: _,
+		className: v,
+		"aria-label": m,
 		children: (a ?? []).map((i, a) => /* @__PURE__ */ c("li", {
 			className: "steps__item",
 			children: [/* @__PURE__ */ s("span", {
 				className: "steps__marker",
 				children: /* @__PURE__ */ s(r, {
 					state: "neutral",
-					tone: v,
+					tone: y,
+					size: d,
 					count: a + 1,
 					icon: i.icon,
 					className: "steps__number"
@@ -32,8 +34,8 @@ function u({ items: a, orientation: o = "vertical", tone: u, titleLevel: d = 3, 
 			}), /* @__PURE__ */ c("div", {
 				className: "steps__body",
 				children: [/* @__PURE__ */ c(t, {
-					level: d,
-					size: f,
+					level: f,
+					size: p,
 					className: "steps__title",
 					children: [i.icon && /* @__PURE__ */ s(e, {
 						name: i.icon,
@@ -46,15 +48,16 @@ function u({ items: a, orientation: o = "vertical", tone: u, titleLevel: d = 3, 
 			})]
 		}, i.id ?? a))
 	}) : /* @__PURE__ */ s("ol", {
-		id: g,
-		className: _,
-		"aria-label": p,
-		children: i.map(m, (e, t) => /* @__PURE__ */ s(l.Provider, {
+		id: _,
+		className: v,
+		"aria-label": m,
+		children: i.map(h, (e, t) => /* @__PURE__ */ s(l.Provider, {
 			value: {
 				index: t,
-				tone: v,
-				titleLevel: d,
-				titleSize: f
+				tone: y,
+				size: d,
+				titleLevel: f,
+				titleSize: p
 			},
 			children: e
 		}))
@@ -63,7 +66,7 @@ function u({ items: a, orientation: o = "vertical", tone: u, titleLevel: d = 3, 
 function d({ title: n, icon: i, children: a, className: u, ...d }) {
 	let f = o(l);
 	if (f === null) throw Error("`Step` solo funciona dentro de `Steps`: de ahí saca su número.");
-	let { index: p, tone: m, titleLevel: h, titleSize: g } = f;
+	let { index: p, tone: m, size: h, titleLevel: g, titleSize: _ } = f;
 	return /* @__PURE__ */ c("li", {
 		className: ["steps__item", u].filter(Boolean).join(" "),
 		...d,
@@ -72,6 +75,7 @@ function d({ title: n, icon: i, children: a, className: u, ...d }) {
 			children: /* @__PURE__ */ s(r, {
 				state: "neutral",
 				tone: m,
+				size: h,
 				count: p + 1,
 				icon: i,
 				className: "steps__number"
@@ -79,8 +83,8 @@ function d({ title: n, icon: i, children: a, className: u, ...d }) {
 		}), /* @__PURE__ */ c("div", {
 			className: "steps__body",
 			children: [/* @__PURE__ */ c(t, {
-				level: h,
-				size: g,
+				level: g,
+				size: _,
 				className: "steps__title",
 				children: [i && /* @__PURE__ */ s(e, {
 					name: i,

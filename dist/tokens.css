@@ -3100,10 +3100,13 @@ html.dark {
 :root {
   --step-size-sm: var(--spacing-5); /** 24px — marca compacta: listas de proceso densas */
   --step-size-md: var(--spacing-6); /** 32px — por defecto: la talla que ya usaba Stepper */
-  --step-icon-size: var(--icon-size-sm); /** El check de un paso `done`, o el icono que trae el paso: el icono dentro de un control */
+  --step-size-lg: var(--size-component-lg); /** 48px — superficie pública: portadas con texto de 20px. El mismo alto que la talla `lg` de botones y campos, así que la marca casa con los controles que la rodean */
+  --step-icon-size: var(--icon-size-sm); /** El check de un paso `done`, o el icono que trae el paso, en marcas `sm` y `md`: el icono dentro de un control */
+  --step-icon-size-lg: var(--icon-size-md); /** 24px — el check o el icono en marca `lg`. Es la mitad de la caja, la misma proporción que 16px en la marca `md` de 32px; y es la talla de icono por defecto del sistema, la que acompaña a un texto de 20px. `icon.size-lg` (48px) llenaría la marca entera */
   --step-font-family: var(--font-family-sans); /** Tipografía de la cifra */
   --step-font-size-sm: var(--font-size-0); /** 12px — cifra en marca `sm` */
   --step-font-size-md: var(--font-size-1); /** 14px — cifra en marca `md` */
+  --step-font-size-lg: var(--font-size-3); /** 20px — cifra en marca `lg`: el cuerpo de la superficie pública, así que la cifra lee al tamaño del texto que la acompaña */
   --step-transition-duration: var(--motion-duration-fast); /** Duración del cambio de fondo de la marca (un paso que pasa a completado, o vuelve a pendiente) */
   --step-transition-easing: var(--motion-easing-default); /** Curva del cambio de fondo */
   --step-border-radius: var(--border-radius-default); /** Marca cuadrada, el radio del sistema — no `round`: la marca de un paso es identidad de marca, no un avatar ni una píldora */

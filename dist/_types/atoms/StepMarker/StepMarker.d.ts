@@ -4,7 +4,7 @@ import './StepMarker.css';
 export type StepMarkerState = 'done' | 'current' | 'pending' | 'neutral';
 /** Color del relleno. Los mismos tonos que `NumberBadgeTone`, mapeados 1:1. */
 export type StepMarkerTone = 'primary' | 'accent-1' | 'accent-2' | 'support-1' | 'support-2' | 'error' | 'success' | 'neutral';
-export type StepMarkerSize = 'sm' | 'md';
+export type StepMarkerSize = 'sm' | 'md' | 'lg';
 export interface StepMarkerProps {
     /**
      * Estado del paso. `done` y `current` van rellenos con el tono; `pending`
@@ -15,7 +15,10 @@ export interface StepMarkerProps {
     state?: StepMarkerState;
     /** Color del relleno en los estados rellenos (`done`, `current`, `neutral`). Sin efecto en `pending`. Default `primary`. */
     tone?: StepMarkerTone;
-    /** Talla de la marca. Default `md` (32px, la de `Stepper`). */
+    /**
+     * Talla de la marca: `sm` (24px), `md` (32px, la de `Stepper`) o `lg` (48px,
+     * para la superficie pública: portadas con texto de 20px). Default `md`.
+     */
     size?: StepMarkerSize;
     /** La cifra del paso. Se ignora si hay `icon` o si `state` es `done`. */
     count?: number;

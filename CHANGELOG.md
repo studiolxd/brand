@@ -7,6 +7,26 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.12.0] — Sin publicar
+
+### Añadido
+
+- **`StepMarker` en talla `lg`, y `Steps` con prop `size`**, para la superficie pública: portadas con texto de 20px,
+  donde la marca `md` (32px, cifra de 14px) se quedaba pequeña. `StepMarker size="lg"` mide 48 × 48 —el alto de los
+  botones y campos `lg`— con la cifra a 20px y el check o el icono a 24px; caja, filete y radio no cambian de forma.
+  `Steps` acepta `size` (`sm | md | lg`, por defecto `md`: nada cambia para quien no la pase) y la pasa a sus marcas,
+  también en la forma compuesta con `Step`; el conector se ancla a la talla de la marca y sigue cruzando por su centro
+  en las dos orientaciones. `Stepper` no cambia: su marca sigue en `md`, la de una etiqueta de interfaz de 14px.
+- Tokens `step.size-lg` (`{size-component.lg}`, 48px), `step.font-size-lg` (`{font-size.3}`, 20px) y
+  `step.icon-size-lg` (`{icon.size-md}`, 24px: la mitad de la caja, la misma proporción que 16px en la marca de 32px).
+  El grupo `step` no tiene versión nativa todavía: nada que portar.
+
+### Corregido
+
+- **`Steps` ya no abre un hueco entre la marca y el título** cuando la lista cae en un contenedor que crece (el `main`
+  de `SiteShell`, una columna flexible): la rejilla repartía el sobrante entre sus filas. Ahora se queda debajo
+  (`align-content: start`).
+
 ## [56.11.0] — Sin publicar
 
 ### Cambiado
