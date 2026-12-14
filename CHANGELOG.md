@@ -20,6 +20,21 @@ para breaking changes.
 - Tokens `step.size-lg` (`{size-component.lg}`, 48px), `step.font-size-lg` (`{font-size.3}`, 20px) y
   `step.icon-size-lg` (`{icon.size-md}`, 24px: la mitad de la caja, la misma proporción que 16px en la marca de 32px).
   El grupo `step` no tiene versión nativa todavía: nada que portar.
+- **`Steps` con `connector={false}`**: sin línea entre pasos, en las dos orientaciones (también apilado). Por defecto
+  sigue la línea.
+
+### Cambiado
+
+- **`Steps` en horizontal ya no parte la fila.** Con `auto-fit`, cuatro pasos sin sitio quedaban en 2 + 2 o 3 + 1, y
+  la línea del último de cada fila cruzaba hacia una marca que no existía (a 390px, hacia la derecha y hacia nada).
+  Ahora o caben todos los pasos a su ancho mínimo (`steps.column-min-size` y `steps.gap` entre columnas) o se apilan
+  todos, y cada paso vuelve a la forma vertical: la marca a la izquierda y la línea bajando hasta la siguiente. Lo
+  decide el ancho de la lista, sin consultas de medios ni umbrales escritos a mano: la lista horizontal es un
+  contenedor (`container-type: inline-size`) y el número de pasos va en `data-count`. Por eso la lista horizontal
+  toma el ancho de quien la contiene; dentro de algo que encoge a su contenido hay que dársele.
+- **El icono de un paso va solo en la marca.** Con `icon`, `Steps` lo pintaba en la marca y otra vez junto al título:
+  la v37.3.0 lo metió en la marca y se dejó el de antes. Ya no se pinta junto al título (desaparece el `.steps__icon`).
+  El token `steps.title-gap` queda sin uso y se retira en el próximo major.
 
 ### Corregido
 
