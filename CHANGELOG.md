@@ -7,6 +7,52 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.10.0] — Sin publicar
+
+### Cambiado
+
+- **`SiteHeader` en móvil: proporción, alineación óptica y panel entero.**
+  - **Sin escalón de teléfono.** Por debajo de `md` la barra mide 64px con la marca a 48px también por debajo de `sm`:
+    el escalón de 56px y marca a 40px existía para que cupiera el idioma, y desde el 2026-09-14 en la barra del móvil
+    solo quedan la marca y el botón. Dejaba un logotipo diminuto (22px de tinta) frente a la hamburguesa.
+  - **Botón de menú a `md` por debajo de `md`** (40px, glifo de 30 × 20), sea cual sea `menuButtonSize`: lo decide la
+    cabecera con `site-header.menu-button-size-compact`. Sobre `md` sigue la prop (`lg` por defecto). Dentro de la
+    cabecera el glifo mide lo que su caja, a cualquier talla.
+  - **Alineación óptica: la tinta, no la caja.** El inicio del trazado del logotipo y el final de las rayas del botón
+    caen en la columna del contenido (16px en móvil, con el texto de la página) en todas las anchuras. La marca se
+    retira su alto × `site-header.logo-inset-inline-start-ratio` (0,2335: 62 de 265,5 unidades del trazado) en vez de
+    todo el aire del `Container`, que la sacaba de la columna (quedaba a 9-11px del borde); el botón, su lado ×
+    `site-header.menu-button-inset-inline-end-ratio` (1/8). En escritorio la marca se mueve 3,9px a la izquierda: antes
+    su tinta caía a 19,9px del borde del contenido y ahora a 0. `OnboardingShell` hace la misma cuenta
+    (`onboarding-shell.brand-inset-inline-start-ratio`) y deja también su escalón de teléfono.
+  - **El panel ya no sale cortado en el teléfono.** Mide el alto visible (`100dvh` − barra, con `100vh` de respaldo) y
+    su aire inferior suma `env(safe-area-inset-bottom)`. Con el índice más alto que la pantalla, el panel hace scroll
+    y el aire inferior queda al final: antes el `Container` encogía (`min-block-size: 0`) y el contenido lo desbordaba,
+    así que el scroll acababa en la tinta de los ajustes.
+- **`Button` nunca más ancho que su contenedor.** Si la etiqueta no cabe, parte línea, centrada y equilibrada, y el
+  botón crece en alto; si cabe, nada cambia. Todas las variantes y tallas, también como enlace. `button.white-space`
+  pasa a `normal`; la talla es un alto mínimo (`min-block-size`). Un botón con un texto largo en un teléfono
+  ensanchaba la página (433px en una pantalla de 390) y el navegador móvil ampliaba la ventana de diseño: era la otra
+  mitad del panel cortado de la web. La variante `text` lleva interlineado holgado para que el subrayado no pise la
+  línea siguiente, con un margen negativo que deja su huella en la maqueta como estaba (su caja pintada, la del foco,
+  mide 4px más arriba y abajo). En nativo no se porta (ver la ficha de paridad).
+
+### Añadido
+
+- Tokens: `site-header.logo-inset-inline-start-ratio`, `site-header.menu-button-inset-inline-end-ratio`,
+  `site-header.menu-button-size-compact`, `onboarding-shell.brand-inset-inline-start-ratio`, `button.text-wrap`,
+  `button.text-align`, `button.padding-block`, `button.text.multiline-line-height`.
+
+### Obsoleto (se retira en el próximo major)
+
+- Alias de lectura, en `src/tokens/deprecated-aliases.css` (primer uso del mecanismo desde la v53, así que vuelve su
+  `@import` al final de `src/tokens/index.css`): `site-header.content-height-narrow` → `content-height-compact`,
+  `site-header.height-narrow` → `height-compact`, `site-header.gap-narrow` → `gap`,
+  `onboarding-shell.brand-height-narrow` → `brand-height-compact`.
+- `site-header.logo-margin-inline-start` y `onboarding-shell.brand-margin-inline-start` siguen publicándose con su
+  valor, pero ya no los lee nadie: la compensación es ahora una proporción del alto de la marca, sin equivalente
+  directo para un alias.
+
 ## [56.9.0] — 2026-12-08
 
 ### Añadido

@@ -767,24 +767,24 @@ html.dark {
  */
 
 :root {
-  --site-header-gap-narrow: var(--spacing-2); /** Separación entre marca y controles en teléfono (por debajo de sm) */
-  --site-header-gap: var(--spacing-3); /** Separación entre logo y controles */
+  --site-header-logo-inset-inline-start-ratio: 0.2335; /** Aire del trazado del `Logo` antes de su tinta, en proporción de su alto: 62 de 265,5 unidades del viewBox (11,2px a 48px de alto, 19,9px a 85,33px). La cabecera retira la marca justo eso —alto × proporción— para que el inicio de la tinta caiga en la columna del contenido a cualquier talla. Es geometría del trazado: si cambia el SVG del `Logo`, se vuelve a medir */
+  --site-header-menu-button-inset-inline-end-ratio: 0.125; /** Aire del glifo `menu` dentro de su caja, en proporción del lado: 3 de 24 (`MENU_GLYPH.inset`), con el glifo escalado a la caja (6px a 48, 5px a 40). La cabecera retira el botón justo eso por la derecha para que el final de las rayas caiga en la columna del contenido */
+  --site-header-gap: var(--spacing-3); /** Separación entre logo y controles. La misma en teléfono */
   --site-header-panel-padding-block-end: var(--spacing-5); /** Aire inferior del panel, bajo los ajustes (idioma, tema), que van pegados al fondo: menos que arriba */
   --site-header-panel-z-index: var(--z-index-modal); /** El panel a pantalla completa es una capa modal: sobre el contenido, bajo lo flotante */
   --site-header-panel-transition-duration: var(--motion-duration-slow); /** Entrada y salida del panel: cambio de contexto */
   --site-header-panel-transition-easing: var(--motion-easing-in-out); /** Curva del panel: movimiento */
   --site-header-panel-gap: var(--spacing-7); /** Ritmo vertical entre las secciones del panel: el índice, el buscador y los ajustes del sitio. Es un solo aire para todas, no uno por sección */
   --site-header-settings-gap: var(--spacing-5); /** Separación entre los ajustes del sitio: en fila en escritorio, apilados en móvil */
-  --site-header-content-height-compact: var(--logo-height-lg); /** Lo más alto que lleva la barra en móvil (por debajo de md): el logotipo a talla lg (48px), para que quepa con los controles */
-  --site-header-content-height-narrow: var(--logo-height-md); /** Lo más alto que lleva la barra en teléfono (por debajo de sm): el logotipo a talla md (40px), para caber en 360px con idioma y menú */
+  --site-header-content-height-compact: var(--logo-height-lg); /** Lo más alto que lleva la barra en móvil (por debajo de md, teléfono incluido): el logotipo a talla lg (48px). No hay escalón más bajo: en la barra del móvil solo quedan la marca y el botón de menú */
   --site-header-bg: var(--color-bg-light); /** Fondo de la barra */
+  --site-header-menu-button-size-compact: var(--menu-button-size-md); /** Lado del botón de menú por debajo de md, sea cual sea `menuButtonSize`: talla md (40px, glifo de 30 × 20), en proporción con la marca a 48px. Sobre md manda la prop */
   --site-header-z-index: var(--app-header-z-index); /** Capa z — sobre el contenido, bajo los paneles flotantes */
   --site-header-panel-bg: var(--color-bg-light); /** Fondo del panel de navegación */
   --site-header-panel-padding-block: var(--section-padding-block-xl); /** Aire superior del panel, entre la barra y el índice */
   --site-header-content-height: var(--logo-height-2xl); /** Lo más alto que lleva la barra: el logotipo a talla 2xl (85px) */
-  --site-header-height-narrow: calc(var(--site-header-content-height-narrow) + 2 * var(--app-header-padding-block)); /** Alto de la barra en teléfono (56px, la misma que la barra de aplicación) */
-  --site-header-height-compact: calc(var(--site-header-content-height-compact) + 2 * var(--app-header-padding-block)); /** Alto de la barra en móvil (64px) */
-  --site-header-logo-margin-inline-start: calc(-1 * var(--container-padding-inline)); /** La marca sale del aire lateral del Container: el logotipo trae su propio espacio de seguridad en el trazado, y con el padding encima se veía descolgado del borde del contenido */
+  --site-header-height-compact: calc(var(--site-header-content-height-compact) + 2 * var(--app-header-padding-block)); /** Alto de la barra en móvil (64px), también en teléfono */
+  --site-header-logo-margin-inline-start: calc(-1 * var(--container-padding-inline)); /** OBSOLETO (v56.10.0), se retira en el próximo major: la cabecera ya no lo lee. Restaba el aire entero del Container, más que el aire real del trazado, y sacaba la tinta de la columna del contenido. La compensación es ahora `logo-inset-inline-start-ratio` por el alto de la marca */
   --site-header-panel-padding-inline: var(--container-padding-inline); /** Aire lateral del panel: el mismo del Container, para que su contenido caiga en la misma columna que la barra. El panel es `position: fixed`, así que sale del flujo de la banda y no hereda el aire que esta ya puso */
   --site-header-height: calc(var(--site-header-content-height) + 2 * var(--app-header-padding-block)); /** Alto de la barra: el logotipo más el aire del sistema arriba y abajo (101px). La barra de aplicación mide 56: en la web manda la marcacación, para que ambas superficies coincidan */
 }
@@ -1058,7 +1058,9 @@ html.dark {
   --button-border-style: solid; /** Border style */
   --button-justify-content: center; /** Justify content */
   --button-cursor: pointer; /** Cursor */
-  --button-white-space: nowrap; /** White space */
+  --button-white-space: normal; /** La etiqueta parte línea solo si no cabe: el botón nunca es más ancho que su contenedor (`max-inline-size: 100%`). Con `nowrap` un texto largo en un teléfono ensanchaba la página y el navegador móvil ampliaba la ventana de diseño (v56.10.0). Si cabe, una línea, igual que antes */
+  --button-text-wrap: balance; /** Si la etiqueta parte línea, las líneas salen equilibradas, no una larga y una palabra suelta */
+  --button-text-align: center; /** Alineación de la etiqueta cuando parte línea: centrada, como el contenido de la caja (`justify-content`) */
   --button-text-decoration: none; /** Text decoration */
   --button-disabled-cursor: not-allowed; /** Cursor when disabled */
   --button-loading-spinner-size: 1em; /** Con `loading`: lado del girador. `1em` es el cuerpo de cada talla (sm 14, md 16, lg 20), como el icono que acompaña al texto */
@@ -1082,6 +1084,7 @@ html.dark {
   --button-font-family: var(--font-family-sans); /** Font family */
   --button-font-size: var(--font-size-2); /** Font size */
   --button-line-height: var(--line-height-none); /** Line height */
+  --button-padding-block: var(--spacing-2); /** Aire arriba y abajo de la etiqueta. Solo se nota cuando parte línea y el botón crece: con una línea manda el alto de la talla (`height`, que pasa a ser mínimo), que a cualquier talla es mayor que la etiqueta más este aire */
   --button-transition-duration: var(--motion-duration-fast); /** Transition duration */
   --button-transition-easing: var(--motion-easing-default); /** Transition easing */
   --button-height: var(--size-component-md); /** Altura fija del botón (talla md): el contenido se centra, no se hace por padding */
@@ -1109,6 +1112,7 @@ html.dark {
   --button-outline-text-decoration: var(--button-text-decoration); /** Text decoration */
   --button-outline-disabled-cursor: var(--button-disabled-cursor); /** Cursor when disabled */
   --button-outline-focus-ring-style: var(--button-focus-ring-style); /** Focus ring border style */
+  --button-text-multiline-line-height: var(--line-height-normal); /** Interlineado de la variante text, que se lee como un enlace: con el de las demás (`line-height.none`) el subrayado de una línea partida caía encima de la siguiente. La caja no crece por él: un margen negativo devuelve el interlineado de más (`line-height` − este), así que con una línea ocupa lo mismo que antes */
   --button-text-border-style: var(--button-border-style); /** Border style */
   --button-text-justify-content: var(--button-justify-content); /** Justify content */
   --button-text-cursor: var(--link-cursor); /** Cursor */
@@ -4963,6 +4967,7 @@ html.dark {
 
 :root {
   --onboarding-shell-gap: var(--spacing-6); /** Aire entre bloques del alta: el tramo del progreso al cuerpo dentro de la columna del paso y, cuando la plantilla va sin marco (`shell` a `false`), la separación de la marca y el pie de preferencias, que ahí vuelven a la rejilla. NO gobierna el aire del cuerpo a su pie de acciones (ese es el del formulario, `actions-margin-block-start`) ni el del chrome con marco, que sale de los tokens del chrome público */
+  --onboarding-shell-brand-inset-inline-start-ratio: var(--site-header-logo-inset-inline-start-ratio); /** Aire del trazado del logotipo antes de su tinta, en proporción de su alto. Es el mismo de la cabecera pública: la marca se retira alto × proporción y la tinta cae en la columna del contenido, exactamente en la misma vertical que en la pantalla anterior */
   --onboarding-shell-switchers-gap: var(--spacing-3); /** Aire entre los conmutadores de idioma y tema */
   --onboarding-shell-actions-gap: var(--spacing-4); /** Aire entre las acciones del pie: entre «Atrás» y las decisiones, y entre la salida («Omitir») y la principal («Continuar»/«Finalizar»). Un peldaño por encima del aire de dentro de un componente (12px): la salida es una decisión distinta de la principal, no una pieza suya, y a 12px se leían como un par de botones pegados. El mismo valor sirve en las dos direcciones —en fila a partir de `md` y en columna en móvil, donde separa dos acciones a todo el ancho— y por eso el token sigue siendo uno solo */
   --onboarding-shell-actions-padding-block-start: var(--spacing-5); /** Aire extra del pie de acciones, sobre el que ya pone `actions-margin-block-start`: al no haber línea que separe el paso de sus acciones, la separación entera la hace el espacio */
@@ -4970,9 +4975,8 @@ html.dark {
   --onboarding-shell-max-width-wide: var(--container-max-width-xl); /** Ancho máximo de la columna del alta con `width="wide"` (1280px, el de página pública): para un paso que enseña una fila de tarjetas, como la elección de plan */
   --onboarding-shell-brand-padding-block: var(--app-header-padding-block); /** Aire arriba y abajo de la marca, que es chrome y no contenido: se pinta en la ranura de cabecera del marco, como la barra pública. Apunta al aire del chrome —`app-header.padding-block`, el mismo que da alto a `SiteHeader`—, no al del `main`: el aire del `Container` con `space="xl"` es del contenido, y usarlo aquí bajaba la marca 48px cuando en el sitio abre a 8. Atado, si mañana la barra pública respira distinto, el alta se mueve con ella */
   --onboarding-shell-actions-margin-block-start: var(--form-actions-margin-block-start); /** Aire entre el cuerpo del paso y su pie de acciones. Sale del token del formulario, no del `gap` del alta: el pie del alta es el pie de un formulario —la principal cerrando el renglón— y tiene que separarse del cuerpo con la misma medida. Atado, si allí se mueve, aquí se mueve; con un valor propio coincidían por casualidad y se descolgaba sin que nadie se enterase */
-  --onboarding-shell-brand-height-compact: var(--site-header-content-height-compact); /** Alto de la marca en móvil (por debajo de md) — el mismo peldaño que la cabecera pública */
-  --onboarding-shell-brand-height-narrow: var(--site-header-content-height-narrow); /** Alto de la marca en teléfono (por debajo de sm) — el mismo peldaño que la cabecera pública */
-  --onboarding-shell-brand-margin-inline-start: var(--site-header-logo-margin-inline-start); /** Desplazamiento lateral de la marca. Es el mismo de la cabecera pública: el trazado del logotipo trae su propio espacio de seguridad, y sin descontarlo la marca se ve descolgada del borde del contenido. Apuntando al de la cabecera, en el alta cae exactamente en la misma vertical que en la pantalla anterior */
+  --onboarding-shell-brand-height-compact: var(--site-header-content-height-compact); /** Alto de la marca en móvil (por debajo de md, teléfono incluido) — el mismo peldaño que la cabecera pública */
+  --onboarding-shell-brand-margin-inline-start: var(--site-header-logo-margin-inline-start); /** OBSOLETO (v56.10.0), se retira en el próximo major: el alta ya no lo lee. La compensación de la marca es ahora `brand-inset-inline-start-ratio` por su alto, la misma de la cabecera pública */
   --onboarding-shell-brand-height: var(--site-header-content-height); /** Alto de la marca. Apunta al de la cabecera pública, no a un valor propio: el alta y el chrome público enseñan la misma marca al mismo tamaño, y tocar el de la cabecera mueve los dos */
 }
 
@@ -7418,4 +7422,25 @@ html.dark .surface-light {
   --site-search-result-excerpt-line-height: var(--text-line-height);
   --site-search-result-url-font-size: var(--text-font-size);
   --site-search-result-url-line-height: var(--text-line-height);
+}
+
+/**
+ * Do not edit directly, this file was auto-generated.
+ *
+ * OBSOLETOS: los nombres anteriores de tokens renombrados. Cada uno lee el
+ * valor de su nombre nuevo; sobrescribirlo NO cambia el componente, que lee
+ * el nuevo. Se retiran en el próximo major.
+ */
+
+:root,
+.surface-dark,
+.surface-invert,
+[data-theme="dark"],
+html.dark,
+.surface-light,
+.site-shell {
+  --site-header-content-height-narrow: var(--site-header-content-height-compact); /* obsoleto: usar --site-header-content-height-compact */
+  --site-header-height-narrow: var(--site-header-height-compact); /* obsoleto: usar --site-header-height-compact */
+  --site-header-gap-narrow: var(--site-header-gap); /* obsoleto: usar --site-header-gap */
+  --onboarding-shell-brand-height-narrow: var(--onboarding-shell-brand-height-compact); /* obsoleto: usar --onboarding-shell-brand-height-compact */
 }
