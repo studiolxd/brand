@@ -79,9 +79,17 @@ mientras el sistema no tiene su ranura.
 
 ## Tamaños
 
-Tres tamaños disponibles: `sm`, `md` (por defecto) y `lg`. El tamaño se aplica mediante la prop `size` y es la **talla de componente** del sistema (32/40/48px, ver Foundations → Tallas): el botón fija su altura a la talla y centra el contenido; solo cambian el padding horizontal y el cuerpo de letra. La variante `text` es inline y no tiene caja.
+Tres tamaños disponibles: `sm`, `md` (por defecto) y `lg`. El tamaño se aplica mediante la prop `size` y es la **talla de componente** del sistema (32/40/48px, ver Foundations → Tallas): el botón mide al menos la talla (crece solo si la etiqueta parte línea, ver abajo) y centra el contenido; solo cambian el padding horizontal y el cuerpo de letra. La variante `text` es inline y no tiene caja.
 
 <Canvas of={ButtonStories.Sizes} />
+
+## Una etiqueta que no cabe
+
+Un botón nunca es más ancho que su contenedor (`max-inline-size: 100%`). Si la etiqueta cabe, va en una línea a la altura de su talla, como siempre; si no, **parte línea**, centrada y equilibrada (`button.white-space`, `button.text-align`, `button.text-wrap`), y el botón crece en alto con `button.padding-block` de aire arriba y abajo: la talla es un alto mínimo, no fijo. Vale para todas las variantes y tallas, también como enlace. Antes la etiqueta no partía nunca, y un texto largo en un teléfono ensanchaba la página entera: el navegador móvil ampliaba la ventana de diseño y lo `fixed` (el panel de `SiteHeader`) se estiraba hasta un fondo que no se veía.
+
+La variante `text` se lee como un enlace y lleva interlineado holgado (`button.text.multiline-line-height`) para que el subrayado de una línea no caiga sobre la siguiente; un margen negativo devuelve ese interlineado, así que con una línea ocupa en la maqueta lo mismo que antes. Solo icono no parte: no hay etiqueta.
+
+<Canvas of={ButtonStories.EtiquetaLarga} />
 
 ## El icono sigue al texto
 

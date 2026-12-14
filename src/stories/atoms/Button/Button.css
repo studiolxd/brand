@@ -1,13 +1,22 @@
+/* Nunca más ancho que su contenedor: si la etiqueta no cabe, parte línea
+   (`white-space` de cada variante), equilibrada y centrada. Si cabe, nada
+   cambia. Un botón con `nowrap` y un texto largo ensanchaba la página en un
+   teléfono, y el navegador móvil ampliaba la ventana de diseño. */
 .button {
   display: inline-flex;
   align-items: center;
+  max-inline-size: 100%;
+  text-wrap: var(--button-text-wrap);
+  text-align: var(--button-text-align);
 }
 
-/* Talla: los botones con caja fijan su altura a la talla del sistema
-   (32/40/48) y centran el contenido; la variante text es inline y no tiene caja. */
+/* Talla: los botones con caja miden al menos la talla del sistema (32/40/48)
+   y centran el contenido; la variante text es inline y no tiene caja. El alto
+   es un mínimo para que una etiqueta partida en dos líneas haga crecer el
+   botón en vez de salirse; con una línea, la talla manda sobre el aire. */
 .button:not(.button--text) {
-  block-size: var(--button-height);
-  padding-block: 0;
+  min-block-size: var(--button-height);
+  padding-block: var(--button-padding-block);
 }
 
 /* Primary */
@@ -133,7 +142,12 @@
   font-family: var(--button-text-font-family);
   font-size: var(--button-text-font-size);
   font-weight: var(--button-text-font-weight);
-  line-height: var(--button-text-line-height);
+  /* Interlineado holgado para que, si la etiqueta parte línea, el subrayado
+     de una no caiga sobre la siguiente; el margen negativo devuelve lo que
+     añade, así que con una línea el botón ocupa lo mismo que con
+     `--button-text-line-height`. */
+  line-height: var(--button-text-multiline-line-height);
+  margin-block: calc(1em * (var(--button-text-line-height) - var(--button-text-multiline-line-height)) / 2);
   cursor: var(--button-text-cursor);
   white-space: var(--button-text-white-space);
   padding-block-end: var(--button-text-underline-offset);
@@ -289,7 +303,7 @@
 
 /* Tamaños */
 .button.button--sm:not(.button--text) {
-  block-size: var(--button-sm-height);
+  min-block-size: var(--button-sm-height);
   padding-inline: var(--button-sm-padding-inline);
 }
 
@@ -298,7 +312,7 @@
 }
 
 .button.button--lg:not(.button--text) {
-  block-size: var(--button-lg-height);
+  min-block-size: var(--button-lg-height);
   padding-inline: var(--button-lg-padding-inline);
 }
 
@@ -339,6 +353,9 @@
 .button.button--icon-only {
   inline-size: var(--button-height);
   padding-inline: 0;
+  /* Sin etiqueta no hay nada que partir: la caja es la talla, sin aire que
+     pueda hacerla crecer alrededor de un glifo grande. */
+  padding-block: 0;
   justify-content: center;
 }
 

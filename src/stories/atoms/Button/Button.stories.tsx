@@ -189,11 +189,19 @@ export const ContratoAltoText: Story = {
     const boton = canvas.getByRole('button', { name: 'Como botón' });
     const enlace = canvas.getByRole('link', { name: 'Como enlace' });
     // El `<button>` trae del agente de usuario 1px de padding arriba; el
-    // token `button.text-padding-block-start` lo anula. La caja es el alto
-    // de línea (16) más la separación de la línea (`underline-offset`, 4).
+    // token `button.text-padding-block-start` lo anula. Lo que ocupa en la
+    // maqueta (la caja de margen) es el alto de línea de una sola línea (16)
+    // más la separación de la línea (`underline-offset`, 4): el interlineado
+    // holgado que deja partir línea sin pisar el subrayado lo devuelve un
+    // margen negativo (`multiline-line-height`).
+    const huella = (el: HTMLElement) => {
+      const estilo = getComputedStyle(el);
+      return el.getBoundingClientRect().height + parseFloat(estilo.marginTop) + parseFloat(estilo.marginBottom);
+    };
     await expect(parseFloat(getComputedStyle(boton).paddingTop)).toBe(0);
-    await expect(boton.getBoundingClientRect().height).toBe(20);
-    await expect(enlace.getBoundingClientRect().height).toBe(20);
+    await expect(huella(boton)).toBe(20);
+    await expect(huella(enlace)).toBe(20);
+    await expect(boton.getBoundingClientRect().height).toBe(enlace.getBoundingClientRect().height);
   },
 };
 
@@ -613,5 +621,84 @@ export const ContratoEnlaceDeshabilitado: Story = {
     // programático —el que llegaría por teclado o desde código— tampoco pasa
     fireEvent.click(enlace);
     await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
+const etiquetaLarga = 'Conoce nuestra forma de trabajar';
+
+/**
+ * Una etiqueta que no cabe parte línea, centrada y equilibrada, y el botón
+ * crece en alto: nunca es más ancho que su contenedor. Si cabe, va en una
+ * línea a la altura de su talla, como siempre.
+ */
+export const EtiquetaLarga: Story = {
+  name: 'Etiqueta larga en un contenedor estrecho',
+  render: () => (
+    <div style={{ inlineSize: '220px', display: 'grid', gap: '1rem', justifyItems: 'start' }}>
+      <Button size="lg">{etiquetaLarga}</Button>
+      <Button variant="outline" href="#">{etiquetaLarga}</Button>
+      <Button variant="text">{etiquetaLarga}</Button>
+    </div>
+  ),
+};
+
+/**
+ * Test: en todas las variantes y tallas, como botón y como enlace, un texto
+ * largo en un contenedor estrecho no lo desborda —parte línea y el botón
+ * crece—; y el mismo texto con sitio sigue en una línea a la altura de su
+ * talla. El caso real: un `Button primary` que medía 433px en un teléfono de
+ * 390 y ensanchaba la página.
+ */
+export const ContratoNoDesborda: Story = {
+  name: 'Test — una etiqueta larga parte línea y no desborda; si cabe, nada cambia',
+  tags: ['!dev'],
+  render: () => {
+    const variantes = ['primary', 'outline', 'ghost', 'text'] as const;
+    const tallas = ['sm', 'md', 'lg'] as const;
+    const casos = variantes.flatMap((variant) =>
+      tallas.flatMap((size) => [
+        { variant, size, href: undefined },
+        { variant, size, href: '#' },
+      ]),
+    );
+    return (
+      <>
+        {(['estrecho', 'ancho'] as const).map((sitio) => (
+          <div key={sitio} data-sitio={sitio} style={{ inlineSize: sitio === 'estrecho' ? '160px' : '900px' }}>
+            {casos.map(({ variant, size, href }) => (
+              <div key={`${variant}-${size}-${href}`}>
+                <Button variant={variant} size={size} href={href} data-caso={`${variant}-${size}-${href ? 'a' : 'button'}`}>
+                  {etiquetaLarga}
+                </Button>
+              </div>
+            ))}
+          </div>
+        ))}
+        <div data-testid="sm" style={{ blockSize: 'var(--button-sm-height)' }} />
+        <div data-testid="md" style={{ blockSize: 'var(--button-height)' }} />
+        <div data-testid="lg" style={{ blockSize: 'var(--button-lg-height)' }} />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const alto = (talla: string) =>
+      canvasElement.querySelector(`[data-testid="${talla}"]`)!.getBoundingClientRect().height;
+    for (const estrecho of canvasElement.querySelectorAll<HTMLElement>('[data-sitio="estrecho"] .button')) {
+      const caja = estrecho.getBoundingClientRect();
+      const contenedor = estrecho.parentElement!.getBoundingClientRect();
+      const caso = estrecho.dataset.caso!;
+      // No desborda: ni la caja ni su contenido
+      await expect(caja.width, caso).toBeLessThanOrEqual(contenedor.width + 0.5);
+      await expect(estrecho.scrollWidth, caso).toBeLessThanOrEqual(estrecho.clientWidth + 1);
+      await expect(getComputedStyle(estrecho).textAlign, caso).toBe('center');
+
+      // El mismo botón con sitio: una línea, y los de caja a la altura de su talla
+      const ancho = canvasElement.querySelector<HTMLElement>(`[data-sitio="ancho"] [data-caso="${caso}"]`)!;
+      const cajaAncha = ancho.getBoundingClientRect();
+      await expect(caja.height, caso).toBeGreaterThan(cajaAncha.height);
+      if (!caso.startsWith('text')) {
+        await expect(cajaAncha.height, caso).toBeCloseTo(alto(caso.split('-')[1]), 0);
+      }
+    }
   },
 };

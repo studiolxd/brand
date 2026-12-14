@@ -16,6 +16,8 @@ public enum BrandButtonTokens {
     public static let fontWeight: Int = 300
     /// Token `button.line-height` — Line height
     public static let lineHeight: CGFloat = 1
+    /// Token `button.padding-block` — Aire arriba y abajo de la etiqueta. Solo se nota cuando parte línea y el botón crece: con una línea manda el alto de la talla (`height`, que pasa a ser mínimo), que a cualquier talla es mayor que la etiqueta más este aire
+    public static let paddingBlock: CGFloat = 8
     /// Token `button.transition-duration` — Transition duration
     public static let transitionDuration: TimeInterval = 0.15
     /// Token `button.transition-easing` — Transition easing
@@ -160,6 +162,8 @@ public enum BrandButtonTokens {
     public static let outlineActiveColor: Color = Color(brandLight: Color(brandHex: 0xFFFFFF), dark: Color(brandHex: 0x111E30))
     /// Token `button.outline.active-border` — Active border color
     public static let outlineActiveBorder: Color = Color(brandLight: Color(brandHex: 0x111E30), dark: Color(brandHex: 0xFFFFFF))
+    /// Token `button.text.multiline-line-height` — Interlineado de la variante text, que se lee como un enlace: con el de las demás (`line-height.none`) el subrayado de una línea partida caía encima de la siguiente. La caja no crece por él: un margen negativo devuelve el interlineado de más (`line-height` − este), así que con una línea ocupa lo mismo que antes
+    public static let textMultilineLineHeight: CGFloat = 1.5
     /// Token `button.text.border-radius` — Border radius
     public static let textBorderRadius: CGFloat = 0
     /// Token `button.text.border-width` — Border width — 0 para uso inline en texto

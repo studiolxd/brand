@@ -25,6 +25,8 @@ object BrandButtonTokens {
     val fontWeight: FontWeight = FontWeight(300)
     /** Token `button.line-height` — Line height Factor sin unidad. */
     val lineHeight: Float = 1f
+    /** Token `button.padding-block` — Aire arriba y abajo de la etiqueta. Solo se nota cuando parte línea y el botón crece: con una línea manda el alto de la talla (`height`, que pasa a ser mínimo), que a cualquier talla es mayor que la etiqueta más este aire */
+    val paddingBlock: Dp = 8.dp
     /** Token `button.transition-duration` — Transition duration En milisegundos. */
     val transitionDuration: Int = 150
     /** Token `button.transition-easing` — Transition easing */
@@ -169,6 +171,8 @@ object BrandButtonTokens {
     val outlineActiveColor: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFFFFFFFF), Color(0xFF111E30))
     /** Token `button.outline.active-border` — Active border color */
     val outlineActiveBorder: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
+    /** Token `button.text.multiline-line-height` — Interlineado de la variante text, que se lee como un enlace: con el de las demás (`line-height.none`) el subrayado de una línea partida caía encima de la siguiente. La caja no crece por él: un margen negativo devuelve el interlineado de más (`line-height` − este), así que con una línea ocupa lo mismo que antes Factor sin unidad. */
+    val textMultilineLineHeight: Float = 1.5f
     /** Token `button.text.border-radius` — Border radius */
     val textBorderRadius: Dp = 0.dp
     /** Token `button.text.border-width` — Border width — 0 para uso inline en texto */

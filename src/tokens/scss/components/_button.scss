@@ -10,7 +10,10 @@ $slxd-button-font-size: 1rem; // Font size
 $slxd-button-font-weight: 300; // Font weight
 $slxd-button-line-height: 1; // Line height
 $slxd-button-cursor: pointer; // Cursor
-$slxd-button-white-space: nowrap; // White space
+$slxd-button-white-space: normal; // La etiqueta parte línea solo si no cabe: el botón nunca es más ancho que su contenedor (`max-inline-size: 100%`). Con `nowrap` un texto largo en un teléfono ensanchaba la página y el navegador móvil ampliaba la ventana de diseño (v56.10.0). Si cabe, una línea, igual que antes
+$slxd-button-text-wrap: balance; // Si la etiqueta parte línea, las líneas salen equilibradas, no una larga y una palabra suelta
+$slxd-button-text-align: center; // Alineación de la etiqueta cuando parte línea: centrada, como el contenido de la caja (`justify-content`)
+$slxd-button-padding-block: 0.5rem; // Aire arriba y abajo de la etiqueta. Solo se nota cuando parte línea y el botón crece: con una línea manda el alto de la talla (`height`, que pasa a ser mínimo), que a cualquier talla es mayor que la etiqueta más este aire
 $slxd-button-text-decoration: none; // Text decoration
 $slxd-button-transition-duration: 150ms; // Transition duration
 $slxd-button-transition-easing: ease; // Transition easing
@@ -40,7 +43,7 @@ $slxd-button-primary-font-size: 1rem; // Font size
 $slxd-button-primary-font-weight: 300; // Font weight
 $slxd-button-primary-line-height: 1; // Line height
 $slxd-button-primary-cursor: pointer; // Cursor
-$slxd-button-primary-white-space: nowrap; // White space
+$slxd-button-primary-white-space: normal; // White space
 $slxd-button-primary-text-decoration: none; // Text decoration
 $slxd-button-primary-transition-duration: 150ms; // Transition duration
 $slxd-button-primary-transition-easing: ease; // Transition easing
@@ -80,7 +83,7 @@ $slxd-button-outline-font-size: 1rem; // Font size
 $slxd-button-outline-font-weight: 300; // Font weight
 $slxd-button-outline-line-height: 1; // Line height
 $slxd-button-outline-cursor: pointer; // Cursor
-$slxd-button-outline-white-space: nowrap; // White space
+$slxd-button-outline-white-space: normal; // White space
 $slxd-button-outline-text-decoration: none; // Text decoration
 $slxd-button-outline-transition-duration: 150ms; // Transition duration
 $slxd-button-outline-transition-easing: ease; // Transition easing
@@ -101,6 +104,7 @@ $slxd-button-outline-hover-border: #111e30; // Hover border color
 $slxd-button-outline-active-bg: #111e30; // Active background
 $slxd-button-outline-active-color: #ffffff; // Active text color
 $slxd-button-outline-active-border: #111e30; // Active border color
+$slxd-button-text-multiline-line-height: 1.5; // Interlineado de la variante text, que se lee como un enlace: con el de las demás (`line-height.none`) el subrayado de una línea partida caía encima de la siguiente. La caja no crece por él: un margen negativo devuelve el interlineado de más (`line-height` − este), así que con una línea ocupa lo mismo que antes
 $slxd-button-text-border-radius: 0px; // Border radius
 $slxd-button-text-border-width: 0; // Border width — 0 para uso inline en texto
 $slxd-button-text-border-style: solid; // Border style
@@ -110,7 +114,7 @@ $slxd-button-text-font-size: 1rem; // Font size
 $slxd-button-text-font-weight: 300; // Font weight
 $slxd-button-text-line-height: 1; // Line height
 $slxd-button-text-cursor: pointer; // Cursor
-$slxd-button-text-white-space: nowrap; // White space
+$slxd-button-text-white-space: normal; // White space
 $slxd-button-text-underline-width: 1px; // Grosor del subrayado en reposo (`text-decoration-thickness`). La variante `text` se subraya igual que `Link` —`text-decoration` con grosor y distancia de token (D64)—, y apunta a sus tokens para que las dos piezas no puedan separarse. El icono del botón no se subraya
 $slxd-button-text-hover-underline-width: 0px; // Grosor de la línea en hover y en activo — el de `Link`
 $slxd-button-text-decoration-line: underline; // Si se subraya en reposo — el de `Link`
@@ -149,7 +153,7 @@ $slxd-button-ghost-font-size: 1rem; // Font size
 $slxd-button-ghost-font-weight: 300; // Font weight
 $slxd-button-ghost-line-height: 1; // Line height
 $slxd-button-ghost-cursor: pointer; // Cursor
-$slxd-button-ghost-white-space: nowrap; // White space
+$slxd-button-ghost-white-space: normal; // White space
 $slxd-button-ghost-text-decoration: none; // Text decoration
 $slxd-button-ghost-transition-duration: 150ms; // Transition duration
 $slxd-button-ghost-transition-easing: ease; // Transition easing

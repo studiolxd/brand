@@ -6,7 +6,9 @@
   --button-border-style: solid; /** Border style */
   --button-justify-content: center; /** Justify content */
   --button-cursor: pointer; /** Cursor */
-  --button-white-space: nowrap; /** White space */
+  --button-white-space: normal; /** La etiqueta parte línea solo si no cabe: el botón nunca es más ancho que su contenedor (`max-inline-size: 100%`). Con `nowrap` un texto largo en un teléfono ensanchaba la página y el navegador móvil ampliaba la ventana de diseño (v56.10.0). Si cabe, una línea, igual que antes */
+  --button-text-wrap: balance; /** Si la etiqueta parte línea, las líneas salen equilibradas, no una larga y una palabra suelta */
+  --button-text-align: center; /** Alineación de la etiqueta cuando parte línea: centrada, como el contenido de la caja (`justify-content`) */
   --button-text-decoration: none; /** Text decoration */
   --button-disabled-cursor: not-allowed; /** Cursor when disabled */
   --button-loading-spinner-size: 1em; /** Con `loading`: lado del girador. `1em` es el cuerpo de cada talla (sm 14, md 16, lg 20), como el icono que acompaña al texto */
@@ -30,6 +32,7 @@
   --button-font-family: var(--font-family-sans); /** Font family */
   --button-font-size: var(--font-size-2); /** Font size */
   --button-line-height: var(--line-height-none); /** Line height */
+  --button-padding-block: var(--spacing-2); /** Aire arriba y abajo de la etiqueta. Solo se nota cuando parte línea y el botón crece: con una línea manda el alto de la talla (`height`, que pasa a ser mínimo), que a cualquier talla es mayor que la etiqueta más este aire */
   --button-transition-duration: var(--motion-duration-fast); /** Transition duration */
   --button-transition-easing: var(--motion-easing-default); /** Transition easing */
   --button-height: var(--size-component-md); /** Altura fija del botón (talla md): el contenido se centra, no se hace por padding */
@@ -57,6 +60,7 @@
   --button-outline-text-decoration: var(--button-text-decoration); /** Text decoration */
   --button-outline-disabled-cursor: var(--button-disabled-cursor); /** Cursor when disabled */
   --button-outline-focus-ring-style: var(--button-focus-ring-style); /** Focus ring border style */
+  --button-text-multiline-line-height: var(--line-height-normal); /** Interlineado de la variante text, que se lee como un enlace: con el de las demás (`line-height.none`) el subrayado de una línea partida caía encima de la siguiente. La caja no crece por él: un margen negativo devuelve el interlineado de más (`line-height` − este), así que con una línea ocupa lo mismo que antes */
   --button-text-border-style: var(--button-border-style); /** Border style */
   --button-text-justify-content: var(--button-justify-content); /** Justify content */
   --button-text-cursor: var(--link-cursor); /** Cursor */
