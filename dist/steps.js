@@ -1,98 +1,97 @@
 'use client';
 import './steps.css';
-import { Icon as e } from "./icon.js";
-import { Heading as t } from "./heading.js";
-import { Paragraph as n } from "./paragraph.js";
-import { StepMarker as r } from "./step-marker.js";
-import { Children as i, createContext as a, useContext as o } from "react";
-import { jsx as s, jsxs as c } from "react/jsx-runtime";
+import { Heading as e } from "./heading.js";
+import { Paragraph as t } from "./paragraph.js";
+import { StepMarker as n } from "./step-marker.js";
+import { Children as r, createContext as i, useContext as a } from "react";
+import { jsx as o, jsxs as s } from "react/jsx-runtime";
 //#region src/stories/organisms/Steps/Steps.tsx
-var l = a(null);
-function u({ items: a, orientation: o = "vertical", tone: u, size: d = "md", titleLevel: f = 3, titleSize: p = 1, label: m, children: h, className: g, id: _ }) {
-	let v = [
+var c = i(null), l = 12;
+function u(e) {
+	return Math.min(e, l);
+}
+function d({ items: i, orientation: a = "vertical", tone: l, size: d = "md", connector: f = !0, titleLevel: p = 3, titleSize: m = 1, label: h, children: g, className: _, id: v }) {
+	let y = [
 		"steps",
-		`steps--${o}`,
+		`steps--${a}`,
 		`steps--${d}`,
-		g
-	].filter(Boolean).join(" "), y = u ?? "primary";
-	return h === void 0 ? /* @__PURE__ */ s("ol", {
-		id: _,
-		className: v,
-		"aria-label": m,
-		children: (a ?? []).map((i, a) => /* @__PURE__ */ c("li", {
+		!f && "steps--without-connector",
+		_
+	].filter(Boolean).join(" "), b = l ?? "primary";
+	return g === void 0 ? /* @__PURE__ */ o("ol", {
+		id: v,
+		className: y,
+		"aria-label": h,
+		"data-count": u((i ?? []).length),
+		children: (i ?? []).map((r, i) => /* @__PURE__ */ s("li", {
 			className: "steps__item",
-			children: [/* @__PURE__ */ s("span", {
+			children: [/* @__PURE__ */ o("span", {
 				className: "steps__marker",
-				children: /* @__PURE__ */ s(r, {
+				children: /* @__PURE__ */ o(n, {
 					state: "neutral",
-					tone: y,
+					tone: b,
 					size: d,
-					count: a + 1,
-					icon: i.icon,
+					count: i + 1,
+					icon: r.icon,
 					className: "steps__number"
 				})
-			}), /* @__PURE__ */ c("div", {
+			}), /* @__PURE__ */ s("div", {
 				className: "steps__body",
-				children: [/* @__PURE__ */ c(t, {
-					level: f,
-					size: p,
+				children: [/* @__PURE__ */ o(e, {
+					level: p,
+					size: m,
 					className: "steps__title",
-					children: [i.icon && /* @__PURE__ */ s(e, {
-						name: i.icon,
-						className: "steps__icon"
-					}), i.title]
-				}), i.description && /* @__PURE__ */ s(n, {
+					children: r.title
+				}), r.description && /* @__PURE__ */ o(t, {
 					className: "steps__description",
-					children: i.description
+					children: r.description
 				})]
 			})]
-		}, i.id ?? a))
-	}) : /* @__PURE__ */ s("ol", {
-		id: _,
-		className: v,
-		"aria-label": m,
-		children: i.map(h, (e, t) => /* @__PURE__ */ s(l.Provider, {
+		}, r.id ?? i))
+	}) : /* @__PURE__ */ o("ol", {
+		id: v,
+		className: y,
+		"aria-label": h,
+		"data-count": u(r.toArray(g).length),
+		children: r.map(g, (e, t) => /* @__PURE__ */ o(c.Provider, {
 			value: {
 				index: t,
-				tone: y,
+				tone: b,
 				size: d,
-				titleLevel: f,
-				titleSize: p
+				titleLevel: p,
+				titleSize: m
 			},
 			children: e
 		}))
 	});
 }
-function d({ title: n, icon: i, children: a, className: u, ...d }) {
-	let f = o(l);
-	if (f === null) throw Error("`Step` solo funciona dentro de `Steps`: de ahí saca su número.");
-	let { index: p, tone: m, size: h, titleLevel: g, titleSize: _ } = f;
-	return /* @__PURE__ */ c("li", {
-		className: ["steps__item", u].filter(Boolean).join(" "),
-		...d,
-		children: [/* @__PURE__ */ s("span", {
+function f({ title: t, icon: r, children: i, className: l, ...u }) {
+	let d = a(c);
+	if (d === null) throw Error("`Step` solo funciona dentro de `Steps`: de ahí saca su número.");
+	let { index: f, tone: p, size: m, titleLevel: h, titleSize: g } = d;
+	return /* @__PURE__ */ s("li", {
+		className: ["steps__item", l].filter(Boolean).join(" "),
+		...u,
+		children: [/* @__PURE__ */ o("span", {
 			className: "steps__marker",
-			children: /* @__PURE__ */ s(r, {
+			children: /* @__PURE__ */ o(n, {
 				state: "neutral",
-				tone: m,
-				size: h,
-				count: p + 1,
-				icon: i,
+				tone: p,
+				size: m,
+				count: f + 1,
+				icon: r,
 				className: "steps__number"
 			})
-		}), /* @__PURE__ */ c("div", {
+		}), /* @__PURE__ */ s("div", {
 			className: "steps__body",
-			children: [/* @__PURE__ */ c(t, {
-				level: g,
-				size: _,
+			children: [/* @__PURE__ */ o(e, {
+				level: h,
+				size: g,
 				className: "steps__title",
-				children: [i && /* @__PURE__ */ s(e, {
-					name: i,
-					className: "steps__icon"
-				}), n]
-			}), a]
+				children: t
+			}), i]
 		})]
 	});
 }
 //#endregion
-export { d as Step, u as Steps };
+export { f as Step, d as Steps };

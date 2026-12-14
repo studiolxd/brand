@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { type HeadingLevel, type HeadingSize } from '../../atoms/Heading/Heading';
-import { type IconName } from '../../atoms/Icon/Icon';
+import type { IconName } from '../../atoms/Icon/Icon';
 import { type StepMarkerSize, type StepMarkerTone } from '../../atoms/StepMarker/StepMarker';
 import './Steps.css';
 export interface StepItem {
@@ -10,7 +10,7 @@ export interface StepItem {
     title: ReactNode;
     /** Qué pasa en este paso. */
     description?: ReactNode;
-    /** Icono junto al título, del catálogo del sistema. */
+    /** Icono del paso, del catálogo del sistema: va dentro de la marca, en lugar de la cifra. */
     icon?: IconName;
 }
 export interface StepsProps {
@@ -20,8 +20,14 @@ export interface StepsProps {
      * están los `children` con `Step`.
      */
     items?: StepItem[];
-    /** Uno debajo de otro (por defecto) o en fila. */
+    /**
+     * Uno debajo de otro (por defecto) o en fila. En fila, si no caben todos los
+     * pasos a su ancho mínimo, se apilan todos y cada paso vuelve a la forma
+     * vertical: la fila nunca se parte en dos.
+     */
     orientation?: 'vertical' | 'horizontal';
+    /** La línea que une cada marca con la siguiente, en las dos orientaciones. Por defecto `true`. */
+    connector?: boolean;
     /** Color de la marca. Por defecto `primary`. */
     tone?: StepMarkerTone;
     /**
@@ -55,11 +61,11 @@ export interface StepsProps {
  * repetirla en voz alta sobraría. La línea que une un paso con el siguiente
  * comparte color y grosor con la de `Stepper` (`step.connector-*`).
  */
-export declare function Steps({ items, orientation, tone, size, titleLevel, titleSize, label, children, className, id, }: StepsProps): import("react/jsx-runtime").JSX.Element;
+export declare function Steps({ items, orientation, tone, size, connector, titleLevel, titleSize, label, children, className, id, }: StepsProps): import("react/jsx-runtime").JSX.Element;
 export interface StepProps extends Omit<React.ComponentPropsWithoutRef<'li'>, 'title'> {
     /** Título del paso. */
     title: ReactNode;
-    /** Icono junto al título, del catálogo del sistema. */
+    /** Icono del paso, del catálogo del sistema: va dentro de la marca, en lugar de la cifra. */
     icon?: IconName;
     /** El cuerpo del paso: párrafos, listas, bloques de código, lo que haga falta. */
     children?: ReactNode;
