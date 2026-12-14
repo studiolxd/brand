@@ -40,6 +40,7 @@
     "Sin `destination`/`href`, el enlace lleva una acción: es el caso de la navegación dentro de la app, que en la web es el `render` sobre el `Link` del router.",
     "Con dirección, abre con el `openURL` del entorno (Swift) o el `LocalUriHandler` (Kotlin), que la app puede sustituir para resolverla con su navegación; `external` se salta ese manejador y la abre siempre con el sistema, el equivalente nativo de `target=\"_blank\"`.",
     "VoiceOver lo anuncia como enlace (rasgo `isLink`, sin el de botón). Compose no tiene un rol de enlace: el elemento no lleva rol, para que TalkBack no lo anuncie como botón.",
-    "El texto crece con el tipo dinámico y la escala de fuente, y el icono con él (mide `1em`, como `Icon size=\"text\"`); el hueco del subrayado y el aire del icono no crecen, como en la web."
+    "El texto crece con el tipo dinámico y la escala de fuente, y el icono con él (mide `1em`, como `Icon size=\"text\"`); el hueco del subrayado y el aire del icono no crecen, como en la web.",
+    "Dentro de un texto con interlineado de título (`h1`–`h6`, `Paragraph lg`…) la web refiere la línea a la línea base (`link.title-underline-position`, `link.title-underline-baseline-offset`), para que un enlace que parte línea no subraye el renglón de abajo. En nativo el enlace es un control suelto con la tipografía del cuerpo y no va dentro de un título, así que siempre lleva la receta de lectura; esos tokens son palabras clave y unidades de CSS (`auto`, `lh`, `cap`) y no salen a nativo."
   ]
 }

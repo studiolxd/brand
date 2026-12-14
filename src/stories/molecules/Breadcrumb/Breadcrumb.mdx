@@ -38,6 +38,19 @@ con `{...props}`.
 <Canvas of={BreadcrumbStories.UnSoloItem} />
 <Canvas of={BreadcrumbStories.SeparadorChevron} />
 
+### Una miga que parte línea
+
+Las migas son de una línea, pero una larga en una columna estrecha parte. Con
+el interlineado de una línea (`breadcrumb.line-height`, 1) no queda aire entre
+renglones y el subrayado de la primera montaba sobre las mayúsculas de la
+segunda. Las migas leen con el interlineado de la letra menor
+(`breadcrumb.multiline-line-height`, 1,65) y un margen negativo devuelve lo
+añadido: con una línea miden exactamente lo mismo, y con varias cada línea se
+queda con su renglón. La técnica es la de `Button` `text`; la regla, en
+Fundamentos › Bordes § «En un título, desde la línea base».
+
+<Canvas of={BreadcrumbStories.MigaEnVariasLineas} />
+
 ---
 
 ## Internacionalización

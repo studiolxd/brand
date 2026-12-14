@@ -32,7 +32,7 @@ text-underline-position: under;
 text-underline-offset: calc(var(--link-underline-offset) - var(--link-underline-width));
 ```
 
-`text-underline-position: under` coloca la línea bajo los descendentes, y el desplazamiento la baja hasta el borde inferior del hueco: cae donde caía la antigua sombra interior (a un píxel, según la fuente), y la caja mide lo mismo que antes. Nunca `box-shadow` ni `background-image`. Los motivos:
+En texto de lectura, `text-underline-position: under` coloca la línea bajo los descendentes, y el desplazamiento la baja hasta el borde inferior del hueco: cae donde caía la antigua sombra interior (a un píxel, según la fuente), y la caja mide lo mismo que antes. Nunca `box-shadow` ni `background-image`. Los motivos:
 
 - **Se mantiene en alto contraste.** Con `forced-colors` (el modo de alto contraste de Windows) el navegador quita las sombras y los fondos; el subrayado de `text-decoration` lo conserva y lo pinta con el color del sistema.
 - **Se imprime.** La impresión descarta sombras y fondos por defecto; el subrayado sale en el papel.
@@ -52,9 +52,44 @@ Hay **una excepción**, y no se amplía: **`src/vendor/normalize.css`**, que es 
 
 **El correo (`src/stories/email/`)** ya subrayaba con `text-decoration: underline` —Outlook de escritorio renderiza con el motor de Word, que no pinta `box-shadow`— y se desubraya en hover: es la misma técnica que la web. Lo único que le falta es lo que el medio no admite: el grosor y la distancia de token (`text-decoration-thickness` y `text-underline-offset` no los entiende el motor de Word), así que ahí la línea la pone la fuente.
 
-La regla no depende de que alguien se acuerde: un test unitario (`src/stylesheets/underline.test.ts`) barre los `.css` de `src/` y falla si una sombra o un fondo vuelven a pintar un subrayado, si alguien usa la shorthand `text-decoration: underline` (que deja grosor y posición a la fuente) o si una regla enciende la línea sin fijar su grosor y su distancia con tokens. La excepción, con su motivo, está escrita en el propio test: ampliarla obliga a justificarla ahí.
+La regla no depende de que alguien se acuerde: un test unitario (`src/stylesheets/underline.test.ts`) barre los `.css` de `src/` y falla si una sombra o un fondo vuelven a pintar un subrayado, si alguien usa la shorthand `text-decoration: underline` (que deja grosor y posición a la fuente) o si una regla enciende la línea sin fijar su grosor y su distancia con tokens, si una referencia de línea no es la de lectura (`under`) o la de título (`auto` con su distancia desde la base), o si el título deja de declarar sus alias. La excepción, con su motivo, está escrita en el propio test: ampliarla obliga a justificarla ahí.
 
 ---
+
+### En un título, desde la línea base
+
+La receta de arriba es la del **texto de lectura**. En un **texto con interlineado de título** —1,3 o menos— no cabe: lo que hay bajo los descendentes ya es el renglón de abajo. Un título de dos líneas subrayado así se leía mal: la línea de la primera montaba sobre las mayúsculas de la segunda y parecía subrayarla, y la de la segunda quedaba suelta bajo el bloque.
+
+**La regla: con interlineado de 1,3 o menos, la línea se refiere a la línea base**; con más, va bajo los descendentes.
+
+```css
+text-underline-position: var(--link-title-underline-position);   /* auto: desde la línea base */
+text-underline-offset: calc(var(--link-title-underline-baseline-offset) - var(--link-underline-width));
+```
+
+`link.title-underline-baseline-offset` mide desde la base hasta el borde inferior de la línea, y vale `calc(round(down, (1lh - 1cap) / 4, 1px) + {border-width.default})`. No escala con el cuerpo sino con **el aire que de verdad queda entre renglones**: el interlineado menos la altura de las mayúsculas (`1lh - 1cap`). La línea deja un cuarto de ese aire con su texto, y el resto, menos su grosor, con las mayúsculas del renglón siguiente, así que la proporción es siempre 3 − 4·grosor/aire: más de 2 en cuanto el aire llega a 4px, sea cual sea el cuerpo o el interlineado. `round(down, …, 1px)` porque Chromium pinta ese desplazamiento redondeado al píxel entero, al alza desde ,5 (1,5 → 2), y el redondeo se comía el margen en los títulos pequeños. Un desplazamiento fijo en `em` no servía: con `max(0.125em, 3px)` fallaban un `h2` de 14–16px y uno de 28px, ambos con interlineado 1,1.
+
+La línea **cruza los descendentes** y `text-decoration-skip-ink: auto` los salta. No necesita hueco: cae dentro de la caja de línea, así que el `padding-block-end` se queda como estaba y nada se mueve. Lo demás de la norma no cambia: es `text-decoration` real, se mantiene en `forced-colors` y en la impresión, y grosor y distancia son de token.
+
+**En un navegador sin `lh`, `cap` o `round()`** (anteriores a 2023-2024), el valor es inválido al calcularse, `text-underline-offset` cae a `auto` y la línea se pinta donde la pone la fuente, 1px bajo la base. La posición sigue siendo `auto`, porque sale de otro token. Es un buen respaldo: la línea no se pierde ni vuelve a colgar bajo los descendentes. Comprobado en Chromium simulando la unidad desconocida.
+
+#### Cuándo una línea se queda con su renglón
+
+Se mide en un texto que parte en varias líneas, desde la línea base, a 390px:
+
+- **Interlineado de título** (1,3 o menos): el aire entre la línea y su texto es **como mucho la mitad** del que queda hasta las mayúsculas del renglón siguiente. Un `h3` de 28px con 1,1: 2,2px frente a 7,5px (antes, con la receta de lectura, la línea montaba 0,5px sobre la mayúscula de abajo).
+- **Interlineado de lectura** (1,5 o más): la línea va bajo los descendentes, así que la mide desde ellos. Basta con que la línea esté **más cerca de su tinta, descendentes incluidos, que de las mayúsculas del renglón siguiente**. Un párrafo de 16px con 1,5: 3,3px hasta los descendentes frente a 4,5px hasta la línea siguiente (desde la base son 7px, y ahí no llegaría al doble). Los párrafos se quedan como estaban.
+
+Los tests `Test — …` de `ProjectCard`, `Heading` y `Breadcrumb` lo miden en el navegador (`src/stories/utils/underlineGeometry.ts`).
+
+#### Dónde se aplica
+
+- **Un enlace dentro de un texto con interlineado de título**: `h1`–`h6` (también el `<a>` crudo del contenido de un CMS), el párrafo de entrada (`Paragraph size="lg"`, 1,3) y los títulos de `Alert`, `NotificationList` y `Timeline` (1,3). Ese contenedor declara dos alias locales heredables (`--link-context-underline-position` y `--link-context-underline-offset`, que no son tokens), y la base del enlace, sus tonos y los enlaces de `Alert` los leen antes que los de lectura. Un componente nuevo con interlineado de 1,3 o menos que deje pasar un enlace se añade a esa lista, en `Link.css`.
+- **Los componentes que subrayan su propio título o rótulo** con interlineado de título: `ProjectCard` (el título, 1,1), `SiteSearch` (el título del resultado, 1,3), `SiteNav` (los ítems, 1,3, y la cabecera de grupo, 1,1) y `Stepper` (la etiqueta, 1,3). Cada uno tiene su par de tokens (`*-hover-line-position`, `*-hover-line-baseline-offset`), que apuntan a `link.title-*`.
+
+Lo que se subraya con interlineado de **una línea** no puede partir con ninguna de las dos recetas: con interlineado 1 quedan unos 4px entre la base y las mayúsculas de abajo. Ahí se usa la técnica de `Button` `text`: interlineado de lectura y un margen negativo que devuelve lo añadido, así que con una línea la caja mide lo mismo. Lo hacen `Button` `text` (`button.text.multiline-line-height`, 1,5; en talla `sm`, `button.text.sm-multiline-line-height`, 1,65) y `Breadcrumb` (`breadcrumb.multiline-line-height`, 1,65). A 14px se usa el interlineado de la letra menor (1,65), porque con 1,5 los 4px de separación dejaban la línea más cerca del renglón de abajo que de su tinta.
+
+El resto lee con interlineado de 1,5 o más y se queda con la receta de lectura: el párrafo, `Prose`, `List`, `Table`, la descripción de `Alert`, `SiteFooter`, `LegalFooter`, `LanguageSwitcher` y `ThemeSwitcher`. Los que visten sus propios enlaces sin línea (`Menu`, `SidebarNav`, `Pagination`, `Card`, `TableOfContents`…) no subrayan. **El correo** tampoco cambia: allí la línea la pone la fuente (ver arriba).
 
 ## Tokens
 

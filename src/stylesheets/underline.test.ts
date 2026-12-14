@@ -21,9 +21,11 @@ import { fileURLToPath } from 'node:url';
  *     lee un token de subrayado (`*-underline-*`);
  *  2. ningún `background-image` dibuja una línea con `currentColor`;
  *  3. toda regla que enciende el subrayado (`text-decoration-line` distinto de
- *     `none`) fija también su grosor y su distancia con tokens, y lo coloca bajo
- *     los descendentes; y nadie usa la shorthand `text-decoration: underline`,
- *     que deja grosor y posición en manos de la fuente.
+ *     `none`) fija también su grosor y su distancia con tokens, y su
+ *     referencia: bajo los descendentes en texto de lectura, desde la línea
+ *     base en texto con interlineado de título; y nadie usa la shorthand
+ *     `text-decoration: underline`, que deja grosor y posición en manos de la
+ *     fuente.
  *
  * Una línea de estado que marca una CAJA y no un texto —la de hover de una
  * celda de `Calendar`, del botón de `NumberInput` o de la entrada de
@@ -151,10 +153,12 @@ describe('norma 7 — el subrayado es text-decoration con grosor y distancia de 
     expect(infracciones.length, infracciones.join('\n\n')).toBe(0);
   });
 
-  it('las reglas de reposo colocan la línea bajo los descendentes', () => {
-    // Las piezas que dibujan el subrayado del sistema. Cada una lo coloca con
-    // `text-underline-position: under`: sin él la línea cae en la posición que
-    // decide la fuente, que es justo lo que la norma quiere evitar.
+  it('las piezas colocan la línea con una referencia de token: bajo los descendentes o desde la base', () => {
+    // Las piezas que dibujan el subrayado del sistema. Cada una fija la
+    // referencia de la línea: `under` (texto de lectura) o un token de
+    // posición (`*-position`), que solo puede valer `under` o, en texto con
+    // interlineado de título, `auto` —desde la línea base—. Sin ella la línea
+    // cae donde decide la fuente, que es justo lo que la norma quiere evitar.
     const piezas = [
       'src/stories/atoms/Link/Link.css',
       'src/stories/atoms/Button/Button.css',
@@ -167,9 +171,33 @@ describe('norma 7 — el subrayado es text-decoration con grosor y distancia de 
     ];
     for (const pieza of piezas) {
       const css = sinComentarios(readFileSync(join(repoRoot, pieza), 'utf8'));
-      expect(css, pieza).toMatch(/text-underline-position\s*:\s*under/);
+      expect(css, pieza).toMatch(/text-underline-position\s*:\s*(under|var\(--[\w-]*position)/);
       expect(css, pieza).toMatch(/text-decoration-skip-ink\s*:\s*auto/);
     }
+  });
+
+  it('la referencia de la línea solo es la de lectura o la de título', () => {
+    const tokens = JSON.parse(readFileSync(join(repoRoot, 'src/tokens/tokens.json'), 'utf8')) as Record<string, string>;
+    expect(tokens['--link-underline-position']).toBe('under');
+    expect(tokens['--link-title-underline-position']).toBe('auto');
+    // Toda línea referida a la base lleva su distancia desde la base: la de
+    // lectura (`calc(<separación> - <grosor>)` desde los descendentes) la
+    // bajaría al renglón siguiente.
+    for (const [nombre, valor] of Object.entries(tokens)) {
+      if (!/-(underline|line)-position$/.test(nombre)) continue;
+      expect(['under', 'auto'], nombre).toContain(valor);
+      if (valor === 'auto' && nombre !== '--link-title-underline-position') {
+        const distancia = nombre.replace(/-position$/, '-baseline-offset');
+        expect(tokens[distancia], `${nombre} sin ${distancia}`).toBe(tokens['--link-title-underline-baseline-offset']);
+      }
+    }
+  });
+
+  it('dentro de un título, el enlace de la base se refiere a la línea base', () => {
+    const css = sinComentarios(readFileSync(join(repoRoot, 'src/stories/atoms/Link/Link.css'), 'utf8'));
+    const titulo = css.match(/:where\(h1, h2, h3, h4, h5, h6[^)]*\)\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(titulo).toMatch(/--link-context-underline-position:\s*var\(--link-title-underline-position\)/);
+    expect(titulo).toMatch(/--link-context-underline-offset:\s*var\(--link-title-underline-baseline-offset\)/);
   });
 
   it('las excepciones son exactamente las de la norma', () => {

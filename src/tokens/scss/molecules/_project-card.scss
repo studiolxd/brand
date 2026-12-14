@@ -6,6 +6,8 @@ $slxd-project-card-media-aspect-ratio: 3 / 2; // Proporción de la imagen del pr
 $slxd-project-card-tags-gap: 0.5rem; // Aire entre etiquetas
 $slxd-project-card-title-hover-line-width: 1px; // Grosor de la línea bajo el título con el puntero encima. Un estado se marca con una línea de tinta, nunca con relleno
 $slxd-project-card-title-hover-line-offset: 0.25rem; // Separación entre el título y su línea de hover. Apunta a la del enlace: en el DS todo subrayado se separa del texto lo mismo
+$slxd-project-card-title-hover-line-position: auto; // Referencia de la línea de hover: la línea base, como todo subrayado sobre interlineado de título (interlineado 1,1 del título). Bajo los descendentes caería encima de la línea siguiente cuando el texto parte línea
+$slxd-project-card-title-hover-line-baseline-offset: calc(round(down, (1lh - 1cap) / 4, 1px) + 1px); // Distancia de la línea base al borde inferior de la línea de hover — la del enlace dentro de un título. El hueco (`title-hover-line-offset`) no cambia: la línea cae dentro de la caja de línea y nada se mueve
 $slxd-project-card-focus-ring-color: #111e30; // Color del anillo de foco del enlace
 $slxd-project-card-focus-ring-width: 2px; // Grosor del anillo de foco
 $slxd-project-card-focus-ring-offset: 1px; // Separación del anillo de foco

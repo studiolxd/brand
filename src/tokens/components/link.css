@@ -6,6 +6,8 @@
   --link-hover-underline-width: 0px; /** Grosor del subrayado en hover (en claro no hay línea: la quita `link.hover-decoration-line`) */
   --link-decoration-line: underline; /** Si el enlace se subraya en reposo (`text-decoration-line`): `underline` o `none`. En claro, sí */
   --link-hover-decoration-line: none; /** Si el enlace se subraya en hover (`text-decoration-line`): en claro la línea desaparece */
+  --link-underline-position: under; /** Referencia del subrayado en texto de lectura (`text-underline-position`): bajo los descendentes. Cabe porque el interlineado de lectura (1,5) deja aire de sobra entre los descendentes de una línea y las mayúsculas de la siguiente */
+  --link-title-underline-position: auto; /** Referencia del subrayado en texto con interlineado de título (`text-underline-position`): la línea base. Con un interlineado de 1,1 a 1,3 lo que hay bajo los descendentes ya es la línea siguiente: una línea colgada ahí se lee como el subrayado del renglón de abajo. Referida a la línea base, cruza los descendentes (`text-decoration-skip-ink` los salta) y queda pegada a su texto */
   --link-cursor: pointer; /** Cursor */
   --link-ink-hover-underline-width: 0px; /** Tono ink: sin línea en hover */
   --link-ink-decoration-line: underline; /** Tono ink: subrayado en reposo, en las dos superficies */
@@ -18,6 +20,7 @@
   --link-color: var(--color-text-on-light); /** El enlace no tiene color propio: es texto, y lo distingue el subrayado */
   --link-hover-color: var(--color-text-on-light); /** Color en hover */
   --link-underline-width: var(--border-width-default); /** Grosor del subrayado (`text-decoration-thickness`). El subrayado es `text-decoration` con grosor y distancia de token (D64): se mantiene en alto contraste, se imprime y lo reconocen las herramientas de accesibilidad. Si se pinta o no lo dice `link.decoration-line`: un grosor 0 no oculta la línea (el navegador pinta como mínimo un píxel de dispositivo) */
+  --link-title-underline-baseline-offset: calc(round(down, (1lh - 1cap) / 4, 1px) + var(--border-width-default)); /** Distancia de la línea base al borde inferior del subrayado en texto con interlineado de título (`text-underline-offset: calc(<esta> - <grosor>)` con `title-underline-position`). Escala con el aire que de verdad queda entre renglones —interlineado menos altura de mayúsculas (`1lh - 1cap`)—: la línea deja un cuarto de ese aire con su texto y el resto, menos su grosor, con las mayúsculas del renglón de abajo, así que el aire con su renglón es siempre menos de la mitad del que queda con el siguiente, sea cual sea el cuerpo y el interlineado. `round(down, …, 1px)` porque Chromium pinta el desplazamiento redondeado al píxel entero, al alza desde ,5, y eso se comía el margen. Sin `lh`/`cap`/`round()` el valor es inválido, `text-underline-offset` cae a `auto` y la línea va a la posición de la fuente, pegada a la base: un buen respaldo. Cae dentro de la caja de línea: no necesita hueco propio */
   --link-focus-ring-width: var(--border-width-focus); /** Grosor del anillo de foco */
   --link-focus-ring-offset: var(--border-width-default); /** Separación entre el enlace y el anillo */
   --link-focus-ring-color: var(--color-primary); /** Anillo de foco */

@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 import { Breadcrumb } from './Breadcrumb';
 import { BrandMessagesProvider } from '../../messages/BrandMessagesProvider';
 import { brandMessagesFixtureEn as EN } from '../../../../.storybook/brandMessagesFixtureEn';
+import { measureUnderline } from '../../utils/underlineGeometry';
 
 const meta: Meta<typeof Breadcrumb> = {
   title: 'Molecules/Breadcrumb',
@@ -33,6 +34,75 @@ export default meta;
 type Story = StoryObj<typeof Breadcrumb>;
 
 export const PorDefecto: Story = {};
+
+const migaLarga = 'Diseño instruccional para equipos grandes y medianos';
+
+/**
+ * Una miga larga en una columna estrecha parte línea. Las migas leen con
+ * interlineado de lectura —y un margen negativo que lo devuelve, así que con
+ * una línea miden lo mismo—, y el subrayado de cada renglón se queda con su
+ * texto (Fundamentos › Bordes § «En un título, desde la línea base»).
+ */
+export const MigaEnVariasLineas: Story = {
+  name: 'Miga en varias líneas',
+  args: {
+    items: [
+      { label: 'Inicio', href: '/' },
+      { label: migaLarga, href: '/blog/diseno' },
+      { label: 'Guía' },
+    ],
+  },
+  render: (args) => (
+    <div style={{ maxInlineSize: '12rem' }}>
+      <Breadcrumb {...args} />
+    </div>
+  ),
+};
+
+/**
+ * Test: (1) con una sola línea, la miga ocupa lo mismo que con el
+ * interlineado de una línea: se mide la lista, se le quita el interlineado de
+ * lectura y su margen, y se vuelve a medir. (2) En varias líneas, la línea de
+ * cada renglón está más cerca de su tinta que de las mayúsculas del renglón
+ * siguiente (criterio de lectura).
+ */
+export const TestMigaEnVariasLineas: Story = {
+  name: 'Test — una miga que parte línea no pisa la siguiente y una de una línea mide lo mismo',
+  tags: ['!dev'],
+  render: (args) => (
+    <>
+      <div data-testid="una-linea">
+        <Breadcrumb {...args} />
+      </div>
+      <div data-testid="varias-lineas" style={{ maxInlineSize: '12rem' }}>
+        <Breadcrumb
+          aria-label="Migas de pan de la guía"
+          items={[{ label: 'Inicio', href: '/' }, { label: migaLarga, href: '/blog/diseno' }, { label: 'Guía' }]}
+        />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const lista = canvas.getByTestId('una-linea').querySelector<HTMLElement>('.breadcrumb__list')!;
+    const alto = lista.getBoundingClientRect().height;
+    const items = [...lista.querySelectorAll<HTMLElement>('.breadcrumb__item')];
+    for (const item of items) {
+      item.style.lineHeight = 'var(--breadcrumb-line-height)';
+      item.style.marginBlock = '0';
+    }
+    const altoDeUnaLinea = lista.getBoundingClientRect().height;
+    for (const item of items) item.removeAttribute('style');
+    await expect(alto).toBeCloseTo(altoDeUnaLinea, 1);
+
+    const enlace = within(canvas.getByTestId('varias-lineas')).getByRole('link', { name: migaLarga });
+    const medida = await measureUnderline(enlace);
+    await expect(medida.lines).toBeGreaterThanOrEqual(2);
+    for (const { toOwnInk, toNextCaps } of medida.gaps) {
+      await expect(toNextCaps).toBeGreaterThan(toOwnInk);
+    }
+  },
+};
 
 export const ConRenderLink: Story = {
   name: 'Con renderLink (simula Next.js Link)',

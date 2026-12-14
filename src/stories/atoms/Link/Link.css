@@ -45,9 +45,36 @@ a:where(:not(.button)),
   text-decoration-line: var(--link-state-decoration-line, var(--link-decoration-line));
   text-decoration-thickness: var(--link-state-underline-width, var(--link-underline-width));
   text-decoration-skip-ink: auto;
-  text-underline-position: under;
-  text-underline-offset: calc(var(--link-underline-offset) - var(--link-state-underline-width, var(--link-underline-width)));
+  text-underline-position: var(--link-context-underline-position, var(--link-underline-position));
+  text-underline-offset: calc(var(--link-context-underline-offset, var(--link-underline-offset)) - var(--link-state-underline-width, var(--link-underline-width)));
   cursor: var(--link-cursor);
+}
+
+/* En un título, la línea se refiere a la línea base. La receta de arriba
+   (bajo los descendentes y 4px más abajo) es la del texto de lectura: con
+   interlineado 1,5 sobra aire entre los descendentes de una línea y las
+   mayúsculas de la siguiente. Con el de un título (1,1 a 1,3) no queda
+   ninguno: lo que hay bajo los descendentes ya es la línea de abajo, y el
+   subrayado de un título de dos líneas se leía como el de la segunda. Aquí la
+   línea se coloca desde la línea base (`text-underline-position: auto`), a una
+   distancia que escala con el cuerpo (`link.title-underline-baseline-offset`,
+   1/10 de em, nunca menos de 3px): cruza los descendentes —`skip-ink` los salta— y se queda con
+   su texto. Cae dentro de la caja de línea, así que el hueco del
+   `padding-block-end` sigue siendo el mismo y nada se mueve.
+
+   Texto con interlineado de título no es solo `h1`–`h6`: también el párrafo
+   de entrada (`Paragraph size="lg"`, 1,3) y los títulos de `Alert`,
+   `NotificationList` y `Timeline` (1,3), que pueden llevar un enlace o serlo.
+   Un componente nuevo con interlineado de 1,3 o menos que deje pasar un
+   enlace se añade a esta lista.
+
+   Lo llevan dos alias locales (`--link-context-*`, no son tokens) que el
+   título declara y todo lo que lleva dentro hereda: la base, los tonos y quien
+   lea la receta. Especificidad cero: un componente que fije su propia
+   referencia la gana sin pelear. */
+:where(h1, h2, h3, h4, h5, h6, .paragraph--lg, .alert__title, .notification-list__title, .timeline__title) {
+  --link-context-underline-position: var(--link-title-underline-position);
+  --link-context-underline-offset: var(--link-title-underline-baseline-offset);
 }
 
 /* Un enlace nunca es un ítem estirado: su caja es la de su texto, no la del
@@ -137,13 +164,13 @@ a:focus-visible,
   color: var(--link-ink-color);
   text-decoration-line: var(--link-ink-decoration-line);
   text-decoration-thickness: var(--link-ink-underline-width);
-  text-underline-offset: calc(var(--link-underline-offset) - var(--link-ink-underline-width));
+  text-underline-offset: calc(var(--link-context-underline-offset, var(--link-underline-offset)) - var(--link-ink-underline-width));
 }
 .link--ink:hover {
   color: var(--link-ink-color);
   text-decoration-line: var(--link-ink-hover-decoration-line);
   text-decoration-thickness: var(--link-ink-hover-underline-width);
-  text-underline-offset: calc(var(--link-underline-offset) - var(--link-ink-hover-underline-width));
+  text-underline-offset: calc(var(--link-context-underline-offset, var(--link-underline-offset)) - var(--link-ink-hover-underline-width));
 }
 
 /* Tono accent-1: acento 1 de la paleta (lavanda), SOLO en superficie oscura.
@@ -154,11 +181,11 @@ a:focus-visible,
   color: var(--link-accent-1-color);
   text-decoration-line: var(--link-accent-1-decoration-line);
   text-decoration-thickness: var(--link-accent-1-underline-width);
-  text-underline-offset: calc(var(--link-underline-offset) - var(--link-accent-1-underline-width));
+  text-underline-offset: calc(var(--link-context-underline-offset, var(--link-underline-offset)) - var(--link-accent-1-underline-width));
 }
 .link--accent-1:hover {
   color: var(--link-accent-1-hover-color);
   text-decoration-line: var(--link-accent-1-hover-decoration-line);
   text-decoration-thickness: var(--link-accent-1-hover-underline-width);
-  text-underline-offset: calc(var(--link-underline-offset) - var(--link-accent-1-hover-underline-width));
+  text-underline-offset: calc(var(--link-context-underline-offset, var(--link-underline-offset)) - var(--link-accent-1-hover-underline-width));
 }

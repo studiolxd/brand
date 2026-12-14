@@ -130,6 +130,7 @@
   --button-outline-active-bg: var(--color-text-on-light); /** Active background */
   --button-outline-active-color: var(--color-text-on-dark); /** Active text color */
   --button-outline-active-border: var(--color-text-on-light); /** Active border color */
+  --button-text-sm-multiline-line-height: var(--text-paragraph-small-line-height); /** Interlineado de la variante text en talla sm: el de la letra menor (1,65). Con 1,5 a 14px los 4px de separación dejaban la línea de una etiqueta partida más cerca del renglón de abajo que de su propia tinta. Mismo margen negativo que `multiline-line-height`: con una línea ocupa lo mismo */
   --button-text-font-family: var(--button-font-family); /** Font family */
   --button-text-font-size: var(--button-font-size); /** Font size */
   --button-text-line-height: var(--button-line-height); /** Line height */

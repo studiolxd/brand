@@ -53,16 +53,19 @@
 }
 
 /* Bajo el puntero, una línea de tinta: un estado no se rellena. Es el
-   subrayado del sistema —`text-decoration` con grosor y distancia de token,
-   bajado hasta el borde de su hueco, como en `Link`—. El enlace es inline, así
-   que el hueco no mueve nada de sitio al aparecer. */
+   subrayado del sistema —`text-decoration` con grosor y distancia de token—
+   en su forma de título: el interlineado es 1,1, así que la línea se refiere
+   a la línea base y no cuelga bajo los descendentes, donde ya empieza el
+   renglón siguiente (Fundamentos › Bordes § «En un título, desde la línea
+   base»). Con un título de dos líneas, cada línea se queda con su renglón. El
+   enlace es inline, así que el hueco no mueve nada de sitio al aparecer. */
 .project-card__link:hover {
   padding-block-end: var(--project-card-title-hover-line-offset);
   text-decoration-line: underline;
   text-decoration-thickness: var(--project-card-title-hover-line-width);
   text-decoration-skip-ink: auto;
-  text-underline-position: under;
-  text-underline-offset: calc(var(--project-card-title-hover-line-offset) - var(--project-card-title-hover-line-width));
+  text-underline-position: var(--project-card-title-hover-line-position);
+  text-underline-offset: calc(var(--project-card-title-hover-line-baseline-offset) - var(--project-card-title-hover-line-width));
 }
 
 .project-card__link:focus-visible {

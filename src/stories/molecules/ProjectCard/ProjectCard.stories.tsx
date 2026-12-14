@@ -3,6 +3,7 @@ import { expect, within } from 'storybook/test';
 import { ProjectCard } from './ProjectCard';
 import { BrandMessagesProvider } from '../../messages/BrandMessagesProvider';
 import { brandMessagesFixtureEn as EN } from '../../../../.storybook/brandMessagesFixtureEn';
+import { measureUnderline, waitForPseudoState } from '../../utils/underlineGeometry';
 
 const foto = {
   src: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=960&q=80',
@@ -40,6 +41,53 @@ export const ComoEnlaceDelRouter: Story = {
   args: {
     href: undefined,
     render: <a href="#ruta-del-router" data-router="next" />,
+  },
+};
+
+const tituloLargo = 'Campus de formación para Grupo Mayo con certificaciones y ruta de carrera';
+
+/**
+ * Un título que parte línea. Bajo el puntero, cada línea se queda con su
+ * renglón: el título tiene interlineado de título (1,1), y ahí el subrayado se
+ * refiere a la línea base y no cuelga bajo los descendentes, donde ya empieza
+ * la línea siguiente (Fundamentos › Bordes § «En un título, desde la línea
+ * base»).
+ */
+export const TituloEnVariasLineas: Story = {
+  name: 'Título en varias líneas',
+  args: { title: tituloLargo, media: undefined },
+  render: (args) => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <ProjectCard {...args} />
+    </div>
+  ),
+};
+
+/**
+ * Test: con el puntero encima (forzado con `pseudo`), la línea de cada renglón
+ * está más cerca de su propio texto que de las mayúsculas del renglón de
+ * abajo: al menos al doble de distancia.
+ */
+export const TestSubrayadoEnVariasLineas: Story = {
+  ...TituloEnVariasLineas,
+  name: 'Test — el subrayado de un título de varias líneas se queda con su renglón',
+  tags: ['!dev'],
+  // `rootSelector`: el addon busca la story en `#storybook-root`, que el
+  // runner de `test:stories` no tiene; desde `body` la encuentra en los dos
+  // (ver `waitForPseudoState`).
+  parameters: { pseudo: { hover: ['.project-card__link'], rootSelector: 'body' } },
+  play: async ({ canvasElement }) => {
+    const enlace = within(canvasElement).getByRole('link', { name: tituloLargo });
+    // El hover lo pone el addon reescribiendo las hojas: se espera, no se da por hecho.
+    await waitForPseudoState(() => getComputedStyle(enlace).textDecorationLine === 'underline');
+    const medida = await measureUnderline(enlace);
+    await expect(medida.lines).toBeGreaterThanOrEqual(2);
+    for (const { own, toNextCaps } of medida.gaps) {
+      await expect(own).toBeGreaterThan(0);
+      await expect(toNextCaps).toBeGreaterThanOrEqual(2 * own);
+    }
+    // Referida a la línea base, no colgada bajo los descendentes.
+    await expect(medida.position).toBe('auto');
   },
 };
 

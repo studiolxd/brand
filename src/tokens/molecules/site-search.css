@@ -14,6 +14,7 @@
   --site-search-result-gap: var(--spacing-2); /** Aire entre las cuatro líneas de un resultado: sección, título, extracto y dirección */
   --site-search-result-title-line-height: var(--line-height-snug); /** Interlineado del título del resultado: el de un título, más cerrado que el del texto que lleva debajo */
   --site-search-result-measure: var(--content-measure); /** Medida de lectura del extracto: la del sistema (70ch). El filete y la lista siguen ocupando todo el ancho —son estructura—, pero el texto que se lee para decidir si el resultado sirve no se estira a lo ancho de una pantalla grande */
+  --site-search-result-link-hover-line-position: var(--link-title-underline-position); /** Referencia de la línea de hover: la línea base, como todo subrayado sobre interlineado de título (interlineado 1,3 del título del resultado). Bajo los descendentes caería encima de la línea siguiente cuando el texto parte línea */
   --site-search-suggestions-gap: var(--spacing-2); /** Aire entre las sugerencias de búsqueda */
   --site-search-suggestions-label-font-size: var(--font-size-0); /** Cuerpo del rótulo de las sugerencias */
   --site-search-skeleton-gap: var(--spacing-2); /** Aire entre las barras de un resultado fantasma */
@@ -39,6 +40,7 @@
   --site-search-result-mark-bg: var(--color-accent-2); /** Fondo del resaltado de coincidencias (`<mark>`): el amarillo de marca, el mismo que usa `DocsSearch`. Es un relleno autocontenido —fondo y tinta emparejados—, así que no cambia en superficie oscura */
   --site-search-result-mark-color: var(--color-text-on-light); /** Tinta del resaltado sobre el amarillo */
   --site-search-suggestions-label-color: var(--color-text-muted-on-light); /** Color del rótulo de las sugerencias — atenuado */
+  --site-search-result-link-hover-line-baseline-offset: var(--link-title-underline-baseline-offset); /** Distancia de la línea base al borde inferior de la línea de hover — la del enlace dentro de un título. El hueco (`result-link-hover-line-offset`) no cambia: la línea cae dentro de la caja de línea y nada se mueve */
 }
 
 .surface-dark,

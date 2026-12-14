@@ -133,7 +133,9 @@
 
 /* El título viste su propio enlace: aquí la línea es un estado del puntero y
    no una marca en reposo, así que se anula la que la base pone a todo `<a>`
-   —la línea y su hueco—, igual que hace `ProjectCard`. */
+   —la línea y su hueco—, igual que hace `ProjectCard`. Bajo el puntero, la
+   línea del título (interlineado 1,3) se refiere a la línea base, como la de
+   todo texto con interlineado de título (Fundamentos › Bordes). */
 .site-search .site-search__result-link {
   text-decoration-line: none;
   padding-block-end: 0;
@@ -145,8 +147,8 @@
   text-decoration-line: underline;
   text-decoration-thickness: var(--site-search-result-link-hover-line-width);
   text-decoration-skip-ink: auto;
-  text-underline-position: under;
-  text-underline-offset: calc(var(--site-search-result-link-hover-line-offset) - var(--site-search-result-link-hover-line-width));
+  text-underline-position: var(--site-search-result-link-hover-line-position);
+  text-underline-offset: calc(var(--site-search-result-link-hover-line-baseline-offset) - var(--site-search-result-link-hover-line-width));
 }
 
 .site-search .site-search__result-link:focus-visible {

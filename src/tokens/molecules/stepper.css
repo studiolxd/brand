@@ -11,6 +11,7 @@
   --stepper-font-size: var(--font-size-1); /** 14px — etiqueta de interfaz, no texto corriente */
   --stepper-line-height: var(--line-height-snug); /** Interlineado de la etiqueta: cabe en dos líneas sin apelmazarse */
   --stepper-description-font-size: var(--font-size-0); /** 12px — la línea de detalle bajo la etiqueta */
+  --stepper-label-hover-line-position: var(--link-title-underline-position); /** Referencia de la línea de hover: la línea base, como todo subrayado sobre interlineado de título (interlineado 1,3 de la etiqueta, que cabe en dos líneas). Bajo los descendentes caería encima de la línea siguiente cuando el texto parte línea */
   --stepper-compact-gap: var(--spacing-2); /** Aire entre el contador («Paso 2 de 4») y la etiqueta del paso actual en la forma compacta */
   --stepper-compact-font-size: var(--font-size-1); /** 14px — la forma compacta es una etiqueta de interfaz */
   --stepper-font-weight: var(--font-weight-default); /** Peso de la etiqueta de un paso */
@@ -26,6 +27,7 @@
   --stepper-focus-ring-color: var(--color-primary); /** Anillo de foco del paso alcanzable */
   --stepper-focus-ring-width: var(--border-width-focus); /** Grosor del anillo de foco */
   --stepper-focus-ring-offset: var(--border-width-focus); /** Separación del anillo de foco */
+  --stepper-label-hover-line-baseline-offset: var(--link-title-underline-baseline-offset); /** Distancia de la línea base al borde inferior de la línea de hover — la del enlace dentro de un título. El hueco (`label-hover-line-offset`) no cambia: la línea cae dentro de la caja de línea y nada se mueve */
 }
 
 .surface-dark,

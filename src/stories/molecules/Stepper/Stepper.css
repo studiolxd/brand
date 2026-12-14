@@ -138,9 +138,10 @@
 }
 
 /* El subrayado del paso navegable es el del sistema —`text-decoration` con el
-   grosor y la separación de `Link`, bajado hasta el borde inferior del hueco
-   que reserva el `padding-block-end`—: en el DS todos los subrayados son la
-   misma línea.
+   grosor de `Link`— en su forma de título: la etiqueta lee a 1,3 y cabe en dos
+   líneas, así que la línea se refiere a la línea base y no cuelga bajo los
+   descendentes, donde ya empieza el renglón siguiente (Fundamentos › Bordes
+   § «En un título, desde la línea base»).
    El hueco de la línea está reservado siempre (la etiqueta lleva su
    `padding-block-end` la pinte o no), para que al pasar el puntero no salte la
    línea de detalle de debajo. Y la etiqueta se ciñe a su texto
@@ -155,8 +156,8 @@
   text-decoration-line: underline;
   text-decoration-thickness: var(--stepper-label-hover-line-width);
   text-decoration-skip-ink: auto;
-  text-underline-position: under;
-  text-underline-offset: calc(var(--stepper-label-hover-line-offset) - var(--stepper-label-hover-line-width));
+  text-underline-position: var(--stepper-label-hover-line-position);
+  text-underline-offset: calc(var(--stepper-label-hover-line-baseline-offset) - var(--stepper-label-hover-line-width));
 }
 
 .stepper__item--action:focus-visible {

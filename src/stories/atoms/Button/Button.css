@@ -311,6 +311,15 @@
   font-size: var(--button-sm-font-size);
 }
 
+/* La variante text en talla sm lee con el interlineado de la letra menor:
+   con el de `md` (1,5) a 14px, el subrayado de una etiqueta partida quedaba
+   más cerca del renglón de abajo que de su tinta. El margen negativo devuelve
+   lo que añade, como en `md`. */
+.button.button--text.button--sm {
+  line-height: var(--button-text-sm-multiline-line-height);
+  margin-block: calc(1em * (var(--button-text-line-height) - var(--button-text-sm-multiline-line-height)) / 2);
+}
+
 .button.button--lg:not(.button--text) {
   min-block-size: var(--button-lg-height);
   padding-inline: var(--button-lg-padding-inline);

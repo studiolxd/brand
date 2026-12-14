@@ -21,7 +21,13 @@
   font-family: var(--breadcrumb-font-family);
   font-size: var(--breadcrumb-font-size);
   font-weight: var(--breadcrumb-font-weight);
-  line-height: var(--breadcrumb-line-height);
+  /* Interlineado de lectura para que, si una miga parte línea, su subrayado
+     no caiga sobre el renglón siguiente (con interlineado 1 no queda aire
+     entre renglones para ninguna línea); el margen negativo devuelve lo que
+     añade, así que con una línea la miga ocupa lo mismo que con
+     `--breadcrumb-line-height`. La técnica de `Button` `text`. */
+  line-height: var(--breadcrumb-multiline-line-height);
+  margin-block: calc(1em * (var(--breadcrumb-line-height) - var(--breadcrumb-multiline-line-height)) / 2);
 }
 
 /* Las migas son enlaces y se subrayan como cualquier enlace: la línea en reposo

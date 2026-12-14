@@ -87,7 +87,7 @@ Tres tamaños disponibles: `sm`, `md` (por defecto) y `lg`. El tamaño se aplica
 
 Un botón nunca es más ancho que su contenedor (`max-inline-size: 100%`). Si la etiqueta cabe, va en una línea a la altura de su talla, como siempre; si no, **parte línea**, centrada y equilibrada (`button.white-space`, `button.text-align`, `button.text-wrap`), y el botón crece en alto con `button.padding-block` de aire arriba y abajo: la talla es un alto mínimo, no fijo. Vale para todas las variantes y tallas, también como enlace. Antes la etiqueta no partía nunca, y un texto largo en un teléfono ensanchaba la página entera: el navegador móvil ampliaba la ventana de diseño y lo `fixed` (el panel de `SiteHeader`) se estiraba hasta un fondo que no se veía.
 
-La variante `text` se lee como un enlace y lleva interlineado holgado (`button.text.multiline-line-height`) para que el subrayado de una línea no caiga sobre la siguiente; un margen negativo devuelve ese interlineado, así que con una línea ocupa en la maqueta lo mismo que antes. Solo icono no parte: no hay etiqueta.
+La variante `text` se lee como un enlace y lleva interlineado holgado (`button.text.multiline-line-height`, 1,5; en talla `sm`, `button.text.sm-multiline-line-height`, 1,65, el de la letra menor) para que el subrayado de una línea no caiga sobre la siguiente; un margen negativo devuelve ese interlineado, así que con una línea ocupa en la maqueta lo mismo que antes. Solo icono no parte: no hay etiqueta.
 
 <Canvas of={ButtonStories.EtiquetaLarga} />
 

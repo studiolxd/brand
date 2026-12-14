@@ -10,6 +10,7 @@
   --breadcrumb-padding-block: var(--spacing-1); /** Padding vertical del nav */
   --breadcrumb-font-size: var(--text-paragraph-small-font-size); /** Texto de navegación, no control: peldaño por debajo del cuerpo (respira en la superficie pública) */
   --breadcrumb-font-weight: var(--font-weight-default); /** Font weight base */
+  --breadcrumb-multiline-line-height: var(--text-paragraph-small-line-height); /** Interlineado de las migas, que son enlaces y se subrayan: con el de una línea (`line-height.none`) no queda aire entre renglones y la línea de una miga que parte línea caía sobre las mayúsculas del renglón siguiente; con el de lectura de la letra menor —el cuerpo de las migas es `text.paragraph.small.font-size`, y con 1,5 a 14px los 4px de separación dejaban la línea más cerca del renglón de abajo que de su tinta—, la línea se queda con su texto. La caja no crece: un margen negativo devuelve el interlineado de más (`line-height` − este), así que con una línea la miga ocupa lo mismo que antes. La misma técnica que `button.text.multiline-line-height` */
   --breadcrumb-separator-color: var(--color-text-on-light); /** Color del separador */
   --breadcrumb-link-color: var(--color-text-on-light); /** Color del link navegable */
   --breadcrumb-link-hover-color: var(--color-primary); /** Color del link en hover */

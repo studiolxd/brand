@@ -25,6 +25,8 @@ $slxd-site-search-result-url-line-height: 1.5; // Interlineado de la dirección
 $slxd-site-search-result-url-color: #4a4a4a; // Color de la dirección — atenuada
 $slxd-site-search-result-link-hover-line-width: 1px; // Grosor de la línea bajo el título del resultado con el puntero encima. Un estado se marca con una línea de tinta, nunca con relleno
 $slxd-site-search-result-link-hover-line-offset: 0.25rem; // Separación entre el título y su línea de hover. Apunta a la del enlace: en el DS todo subrayado se separa del texto lo mismo
+$slxd-site-search-result-link-hover-line-position: auto; // Referencia de la línea de hover: la línea base, como todo subrayado sobre interlineado de título (interlineado 1,3 del título del resultado). Bajo los descendentes caería encima de la línea siguiente cuando el texto parte línea
+$slxd-site-search-result-link-hover-line-baseline-offset: calc(round(down, (1lh - 1cap) / 4, 1px) + 1px); // Distancia de la línea base al borde inferior de la línea de hover — la del enlace dentro de un título. El hueco (`result-link-hover-line-offset`) no cambia: la línea cae dentro de la caja de línea y nada se mueve
 $slxd-site-search-result-focus-ring-color: #111e30; // Color del anillo de foco del enlace del resultado
 $slxd-site-search-result-focus-ring-width: 2px; // Grosor del anillo de foco
 $slxd-site-search-result-focus-ring-offset: 1px; // Separación del anillo de foco

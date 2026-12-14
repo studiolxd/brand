@@ -173,6 +173,8 @@ object BrandButtonTokens {
     val outlineActiveBorder: BrandSchemeValue<Color> = BrandSchemeValue(Color(0xFF111E30), Color(0xFFFFFFFF))
     /** Token `button.text.multiline-line-height` — Interlineado de la variante text, que se lee como un enlace: con el de las demás (`line-height.none`) el subrayado de una línea partida caía encima de la siguiente. La caja no crece por él: un margen negativo devuelve el interlineado de más (`line-height` − este), así que con una línea ocupa lo mismo que antes Factor sin unidad. */
     val textMultilineLineHeight: Float = 1.5f
+    /** Token `button.text.sm-multiline-line-height` — Interlineado de la variante text en talla sm: el de la letra menor (1,65). Con 1,5 a 14px los 4px de separación dejaban la línea de una etiqueta partida más cerca del renglón de abajo que de su propia tinta. Mismo margen negativo que `multiline-line-height`: con una línea ocupa lo mismo Factor sin unidad. */
+    val textSmMultilineLineHeight: Float = 1.65f
     /** Token `button.text.border-radius` — Border radius */
     val textBorderRadius: Dp = 0.dp
     /** Token `button.text.border-width` — Border width — 0 para uso inline en texto */

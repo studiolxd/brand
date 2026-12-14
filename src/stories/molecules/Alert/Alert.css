@@ -110,7 +110,7 @@
   color: var(--alert-description-ink);
   text-decoration-line: var(--link-ink-decoration-line);
   text-decoration-thickness: var(--link-ink-underline-width);
-  text-underline-offset: calc(var(--link-underline-offset) - var(--link-ink-underline-width));
+  text-underline-offset: calc(var(--link-context-underline-offset, var(--link-underline-offset)) - var(--link-ink-underline-width));
 }
 
 .alert .link:hover,
@@ -118,7 +118,7 @@
   color: var(--alert-description-ink);
   text-decoration-line: var(--link-ink-hover-decoration-line);
   text-decoration-thickness: var(--link-ink-hover-underline-width);
-  text-underline-offset: calc(var(--link-underline-offset) - var(--link-ink-hover-underline-width));
+  text-underline-offset: calc(var(--link-context-underline-offset, var(--link-underline-offset)) - var(--link-ink-hover-underline-width));
 }
 
 .alert .link:focus-visible,

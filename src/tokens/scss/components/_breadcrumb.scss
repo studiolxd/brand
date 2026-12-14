@@ -5,6 +5,7 @@ $slxd-breadcrumb-font-family: "Google Sans Flex", system-ui, sans-serif; // Font
 $slxd-breadcrumb-font-size: 0.875rem; // Texto de navegación, no control: peldaño por debajo del cuerpo (respira en la superficie pública)
 $slxd-breadcrumb-font-weight: 300; // Font weight base
 $slxd-breadcrumb-line-height: 1; // Single-line
+$slxd-breadcrumb-multiline-line-height: 1.65; // Interlineado de las migas, que son enlaces y se subrayan: con el de una línea (`line-height.none`) no queda aire entre renglones y la línea de una miga que parte línea caía sobre las mayúsculas del renglón siguiente; con el de lectura de la letra menor —el cuerpo de las migas es `text.paragraph.small.font-size`, y con 1,5 a 14px los 4px de separación dejaban la línea más cerca del renglón de abajo que de su tinta—, la línea se queda con su texto. La caja no crece: un margen negativo devuelve el interlineado de más (`line-height` − este), así que con una línea la miga ocupa lo mismo que antes. La misma técnica que `button.text.multiline-line-height`
 $slxd-breadcrumb-gap: 0.5rem; // Gap entre items y separadores
 $slxd-breadcrumb-padding-block: 0.25rem; // Padding vertical del nav
 $slxd-breadcrumb-padding-inline: 0; // Sin padding lateral
