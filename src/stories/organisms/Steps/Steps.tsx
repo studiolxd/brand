@@ -1,7 +1,7 @@
 import { Children, createContext, useContext, type ReactNode } from 'react';
 import { Heading, type HeadingLevel, type HeadingSize } from '../../atoms/Heading/Heading';
 import { Icon, type IconName } from '../../atoms/Icon/Icon';
-import { StepMarker, type StepMarkerTone } from '../../atoms/StepMarker/StepMarker';
+import { StepMarker, type StepMarkerSize, type StepMarkerTone } from '../../atoms/StepMarker/StepMarker';
 import { Paragraph } from '../../atoms/Paragraph/Paragraph';
 import './Steps.css';
 
@@ -27,6 +27,12 @@ export interface StepsProps {
   orientation?: 'vertical' | 'horizontal';
   /** Color de la marca. Por defecto `primary`. */
   tone?: StepMarkerTone;
+  /**
+   * Talla de la marca: `sm` (24px), `md` (32px) o `lg` (48px, para la
+   * superficie pública: portadas con texto de 20px). El conector se centra en
+   * la marca de la talla que sea. Por defecto `md`.
+   */
+  size?: StepMarkerSize;
   /** Nivel semántico del título de cada paso. Por defecto `3`. */
   titleLevel?: HeadingLevel;
   /** Talla del título de cada paso. Por defecto `1` (14px, la de la etiqueta de `Stepper`). */
@@ -50,6 +56,7 @@ export interface StepsProps {
 interface StepsContextValue {
   index: number;
   tone: StepMarkerTone;
+  size: StepMarkerSize;
   titleLevel: HeadingLevel;
   titleSize: HeadingSize;
 }
@@ -70,6 +77,7 @@ export function Steps({
   items,
   orientation = 'vertical',
   tone,
+  size = 'md',
   titleLevel = 3,
   titleSize = 1,
   label,
@@ -77,7 +85,7 @@ export function Steps({
   className,
   id,
 }: StepsProps) {
-  const classes = ['steps', `steps--${orientation}`, className].filter(Boolean).join(' ');
+  const classes = ['steps', `steps--${orientation}`, `steps--${size}`, className].filter(Boolean).join(' ');
   const marcaTono = tone ?? 'primary';
 
   // Forma compuesta: cada hijo es un paso y la lista le dice qué número le
@@ -86,7 +94,7 @@ export function Steps({
     return (
       <ol id={id} className={classes} aria-label={label}>
         {Children.map(children, (child, index) => (
-          <StepsContext.Provider value={{ index, tone: marcaTono, titleLevel, titleSize }}>
+          <StepsContext.Provider value={{ index, tone: marcaTono, size, titleLevel, titleSize }}>
             {child}
           </StepsContext.Provider>
         ))}
@@ -99,7 +107,7 @@ export function Steps({
       {(items ?? []).map((step, index) => (
         <li key={step.id ?? index} className="steps__item">
           <span className="steps__marker">
-            <StepMarker state="neutral" tone={marcaTono} count={index + 1} icon={step.icon} className="steps__number" />
+            <StepMarker state="neutral" tone={marcaTono} size={size} count={index + 1} icon={step.icon} className="steps__number" />
           </span>
           <div className="steps__body">
             <Heading level={titleLevel} size={titleSize} className="steps__title">
@@ -134,12 +142,12 @@ export function Step({ title, icon, children, className, ...rest }: StepProps) {
   if (contexto === null) {
     throw new Error('`Step` solo funciona dentro de `Steps`: de ahí saca su número.');
   }
-  const { index, tone, titleLevel, titleSize } = contexto;
+  const { index, tone, size, titleLevel, titleSize } = contexto;
 
   return (
     <li className={['steps__item', className].filter(Boolean).join(' ')} {...rest}>
       <span className="steps__marker">
-        <StepMarker state="neutral" tone={tone} count={index + 1} icon={icon} className="steps__number" />
+        <StepMarker state="neutral" tone={tone} size={size} count={index + 1} icon={icon} className="steps__number" />
       </span>
       <div className="steps__body">
         <Heading level={titleLevel} size={titleSize} className="steps__title">

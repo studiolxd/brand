@@ -4,6 +4,7 @@ import { Steps, Step } from './Steps';
 import { Code } from '../../atoms/Code/Code';
 import { List } from '../../atoms/List/List';
 import { Paragraph } from '../../atoms/Paragraph/Paragraph';
+import { SiteShell } from '../../sections/SiteShell/SiteShell';
 
 const metodologia = [
   { id: 'escuchar', title: 'Escuchamos', description: 'Entendemos el problema de formación antes de proponer nada: a quién, para qué y con qué medios.', icon: 'headset' as const },
@@ -27,6 +28,22 @@ export const PorDefecto: Story = {};
 
 /** En fila: el número encima del texto, la línea entre columnas. */
 export const Horizontal: Story = { args: { orientation: 'horizontal' } };
+
+/**
+ * La superficie pública: una portada dentro de `SiteShell`, con el texto a
+ * 20px y el título a la talla 4 de la escala (24px allí). La marca `md` se
+ * queda pequeña frente a ese texto; `size="lg"` la sube a 48px —el alto de
+ * los botones y campos `lg` que la rodean— con la cifra a 20px.
+ */
+export const SuperficiePublica: Story = {
+  name: 'En la superficie pública (lg)',
+  args: { orientation: 'horizontal', size: 'lg', titleLevel: 3, titleSize: 4 },
+  render: (args) => (
+    <SiteShell>
+      <Steps {...args} />
+    </SiteShell>
+  ),
+};
 
 /** Solo títulos: sin descripción, el proceso se lee de un vistazo. */
 export const SoloTitulos: Story = {
@@ -225,5 +242,93 @@ export const ContratoConectorHorizontal: Story = {
   args: { items: pasosAlturaVariable, orientation: 'horizontal' },
   play: async ({ canvasElement }) => {
     await comprobarConector(canvasElement, 'horizontal');
+  },
+};
+
+/**
+ * Comprueba que el conector cruza por el centro de la marca, en el eje que
+ * no recorre: en vertical, su centro horizontal es el de la marca; en
+ * horizontal, su centro vertical.
+ */
+function comprobarConectorCentrado(canvasElement: HTMLElement, eje: 'vertical' | 'horizontal') {
+  return waitFor(() => {
+    const items = Array.from(canvasElement.querySelectorAll<HTMLElement>('.steps__item'));
+    for (const item of items.slice(0, -1)) {
+      const celda = item.querySelector<HTMLElement>('.steps__marker')!;
+      const marca = item.querySelector('.step-marker')!.getBoundingClientRect();
+      const celdaRect = celda.getBoundingClientRect();
+      const after = getComputedStyle(celda, '::after');
+      if (eje === 'vertical') {
+        const centro = celdaRect.left + parseFloat(after.left) + parseFloat(after.width) / 2;
+        expect(Math.abs(centro - (marca.left + marca.width / 2))).toBeLessThanOrEqual(1);
+      } else {
+        const centro = celdaRect.top + parseFloat(after.top) + parseFloat(after.height) / 2;
+        expect(Math.abs(centro - (marca.top + marca.height / 2))).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+}
+
+/** Mide la marca `lg` (48 × 48) y su cifra (20px), y que el título arranca a ras de la marca. */
+async function comprobarMarcaLg(canvasElement: HTMLElement) {
+  await waitFor(() => {
+    const marcas = Array.from(canvasElement.querySelectorAll<HTMLElement>('.step-marker'));
+    expect(marcas.length).toBe(4);
+    for (const marca of marcas) {
+      expect(marca.classList.contains('step-marker--lg')).toBe(true);
+      const r = marca.getBoundingClientRect();
+      expect(Math.round(r.width)).toBe(48);
+      expect(Math.round(r.height)).toBe(48);
+      expect(getComputedStyle(marca).fontSize).toBe('20px');
+    }
+  });
+}
+
+export const ContratoTallaLgHorizontal: Story = {
+  name: 'Test — talla lg: marca de 48 × 48, cifra de 20px y conector centrado (horizontal)',
+  tags: ['!dev'],
+  args: { items: metodologia.map(({ id, title, description }) => ({ id, title, description })), orientation: 'horizontal', size: 'lg', titleSize: 4 },
+  render: (args) => (
+    <SiteShell>
+      <Steps {...args} />
+    </SiteShell>
+  ),
+  play: async ({ canvasElement }) => {
+    await comprobarMarcaLg(canvasElement);
+    await comprobarConector(canvasElement, 'horizontal');
+    await comprobarConectorCentrado(canvasElement, 'horizontal');
+    // En horizontal el texto va debajo de la marca, alineado a su borde inicial.
+    await waitFor(() => {
+      for (const item of canvasElement.querySelectorAll<HTMLElement>('.steps__item')) {
+        const marca = item.querySelector('.step-marker')!.getBoundingClientRect();
+        const titulo = item.querySelector('.steps__title')!.getBoundingClientRect();
+        expect(Math.abs(titulo.left - marca.left)).toBeLessThanOrEqual(1);
+        expect(titulo.top).toBeGreaterThanOrEqual(marca.bottom);
+      }
+    });
+  },
+};
+
+export const ContratoTallaLgVertical: Story = {
+  name: 'Test — talla lg: marca de 48 × 48, cifra de 20px y conector centrado (vertical)',
+  tags: ['!dev'],
+  args: { items: pasosAlturaVariable, size: 'lg', titleSize: 4 },
+  render: (args) => (
+    <SiteShell>
+      <Steps {...args} />
+    </SiteShell>
+  ),
+  play: async ({ canvasElement }) => {
+    await comprobarMarcaLg(canvasElement);
+    await comprobarConector(canvasElement, 'vertical');
+    await comprobarConectorCentrado(canvasElement, 'vertical');
+    // En vertical el título arranca a la altura de la marca, como en `md`.
+    await waitFor(() => {
+      for (const item of canvasElement.querySelectorAll<HTMLElement>('.steps__item')) {
+        const marca = item.querySelector('.step-marker')!.getBoundingClientRect();
+        const cuerpo = item.querySelector('.steps__body')!.getBoundingClientRect();
+        expect(Math.abs(cuerpo.top - marca.top)).toBeLessThanOrEqual(1);
+      }
+    });
   },
 };

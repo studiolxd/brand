@@ -58,6 +58,20 @@ En vertical, el número va a la izquierda y la línea baja hasta el siguiente. E
 <Canvas of={StepsStories.SoloTitulos} />
 <Canvas of={StepsStories.SinIconos} />
 
+## Tallas
+
+`size` es la talla de la marca, con el vocabulario de `StepMarker`: `sm` (24px), `md` (32px, por defecto) y `lg` (48px). La `lg` es **para la superficie pública: portadas con texto de 20px**. Dentro de `SiteShell` el texto del paso ya lee a 20px y el título sube con la escala, y la marca `md` se queda pequeña a su lado; `lg` la iguala al alto de los botones y campos de esa superficie, con la cifra a 20px. El conector se ancla a la marca de la talla que sea, así que sigue cruzando por su centro en las dos orientaciones, y el texto se alinea con ella igual que en `md`.
+
+La talla no se elige sola por estar dentro de `SiteShell`: se pasa.
+
+```tsx
+<SiteShell>
+  <Steps items={pasos} orientation="horizontal" size="lg" titleSize={4} />
+</SiteShell>
+```
+
+<Canvas of={StepsStories.SuperficiePublica} />
+
 ## Sobre superficie oscura
 
 La marca y la línea que une los pasos resuelven su par oscuro por `step.*` (ver `StepMarker`); el texto, por la superficie.

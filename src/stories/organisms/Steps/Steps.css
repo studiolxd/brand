@@ -1,12 +1,23 @@
 /* Proceso numerado. La lista es un `ol` sin marcas propias: el número lo pinta
    el `StepMarker`, y la numeración semántica la sigue poniendo el elemento. */
+/* `align-content: start` en la lista y en cada paso: si la lista cae en un
+   contenedor que crece (el `main` de `SiteShell`, una columna flexible), el
+   sobrante se queda debajo y no se reparte entre las filas — repartido, abría
+   un hueco entre la marca y el título. */
 .steps {
   display: grid;
+  align-content: start;
   gap: var(--steps-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+
+/* La talla de la marca, para anclar el conector: `StepMarker` pinta la caja
+   con su propio token y aquí se lee el mismo. */
+.steps.steps--sm { --steps-marker-size: var(--step-size-sm); }
+.steps.steps--md { --steps-marker-size: var(--step-size-md); }
+.steps.steps--lg { --steps-marker-size: var(--step-size-lg); }
 
 .steps--horizontal {
   grid-template-columns: repeat(auto-fit, minmax(var(--steps-column-min-size), 1fr));
@@ -15,6 +26,7 @@
 .steps__item {
   display: grid;
   grid-template-columns: auto 1fr;
+  align-content: start;
   gap: var(--steps-marker-gap);
   align-items: stretch;
 }
@@ -35,7 +47,7 @@
 
 /* El conector es un tramo de longitud fija —el hueco entre pasos,
    `--steps-gap`— anclado al final de la celda de la marca: arranca donde
-   termina la marca misma (talla fija, `step.size-md`) y llega hasta el borde
+   termina la marca misma (la talla de la lista, `--steps-marker-size`) y llega hasta el borde
    de la celda extendido ese mismo hueco hacia fuera, que es exactamente
    donde empieza la marca siguiente (alineada al borde de SU celda). Al ir
    fuera de flujo (`position: absolute`) no participa en el cálculo del alto
@@ -47,8 +59,8 @@
 .steps--vertical .steps__item:not(:last-child) .steps__marker::after {
   content: '';
   position: absolute;
-  inset-inline-start: calc((var(--step-size-md) - var(--step-connector-thickness)) / 2);
-  inset-block-start: var(--step-size-md);
+  inset-inline-start: calc((var(--steps-marker-size) - var(--step-connector-thickness)) / 2);
+  inset-block-start: var(--steps-marker-size);
   inset-block-end: calc(-1 * var(--steps-gap));
   inline-size: var(--step-connector-thickness);
   background-color: var(--step-connector-color);
@@ -57,8 +69,8 @@
 .steps--horizontal .steps__item:not(:last-child) .steps__marker::after {
   content: '';
   position: absolute;
-  inset-block-start: calc((var(--step-size-md) - var(--step-connector-thickness)) / 2);
-  inset-inline-start: var(--step-size-md);
+  inset-block-start: calc((var(--steps-marker-size) - var(--step-connector-thickness)) / 2);
+  inset-inline-start: var(--steps-marker-size);
   inset-inline-end: calc(-1 * var(--steps-gap));
   block-size: var(--step-connector-thickness);
   background-color: var(--step-connector-color);
