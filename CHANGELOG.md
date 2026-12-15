@@ -7,7 +7,14 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
-## [56.12.0] — Sin publicar
+## [56.12.1] — 2026-12-15
+
+### Corregido
+
+- **Docs de `AvatarUpload`**: la página no se pintaba («size is not defined»). La plantilla «máx. {size}» iba en prosa y MDX leía `{size}` como una expresión; ahora va como código.
+- **Docs de `NotificationList`**: la página no se pintaba («NotificationListStories is not defined»). El `Canvas` de «Textos del proveedor» apuntaba a un nombre de import que no existe; ahora usa `Stories`, el del `import * as`.
+
+## [56.12.0] — 2026-12-15
 
 ### Añadido
 
@@ -42,7 +49,7 @@ para breaking changes.
   de `SiteShell`, una columna flexible): la rejilla repartía el sobrante entre sus filas. Ahora se queda debajo
   (`align-content: start`).
 
-## [56.11.0] — Sin publicar
+## [56.11.0] — 2026-12-14
 
 ### Cambiado
 
@@ -78,7 +85,7 @@ para breaking changes.
   (`src/stories/utils/underlineGeometry.ts`). `underline.test.ts` vigila que la referencia sea solo `under` o la de
   título con su distancia desde la base.
 
-## [56.10.0] — Sin publicar
+## [56.10.0] — 2026-12-14
 
 ### Cambiado
 

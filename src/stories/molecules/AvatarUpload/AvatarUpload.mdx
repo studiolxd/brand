@@ -164,7 +164,7 @@ El orden es **prop → proveedor → castellano de respaldo**. El texto se lee *
 
 Dos cosas de esta pieza **no** se deciden en el catálogo sino con el `locale` (default `'es-ES'`):
 
-- **El peso.** «2,5 MB» en `es-ES` y «2.5 MB» en `en-US`, con el mismo catálogo: el separador decimal y el espacio antes del símbolo los escribe `Intl.NumberFormat` con `style: "unit"`. El símbolo `MB` no se traduce —es una unidad, no una palabra—, así que al catálogo va la **plantilla** («máx. {size}») y nunca la cifra.
+- **El peso.** «2,5 MB» en `es-ES` y «2.5 MB» en `en-US`, con el mismo catálogo: el separador decimal y el espacio antes del símbolo los escribe `Intl.NumberFormat` con `style: "unit"`. El símbolo `MB` no se traduce —es una unidad, no una palabra—, así que al catálogo va la **plantilla** (`máx. {size}`) y nunca la cifra.
 - **La conjunción de la lista de formatos.** «JPEG, PNG o WEBP», *«JPEG, PNG, or WEBP»*, *«JPEG, PNG oder WEBP»*: la partícula, la coma de Oxford y el espaciado los pone `Intl.ListFormat` con `type: "disjunction"`. Antes se unían con comas y no había conjunción en ningún idioma.
 
 La regla, la misma de la máscara de fecha: **si cambia al cambiar de idioma es cromo y va al catálogo; si cambia al cambiar de país es formato y sale del `locale`.**
