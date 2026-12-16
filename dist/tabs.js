@@ -12,20 +12,31 @@ function n({ orientation: n = "horizontal", className: r, children: i, onValueCh
 		children: i
 	});
 }
-function r({ variant: n = "underline", size: r = "md", className: i, children: a, ...o }) {
-	return /* @__PURE__ */ e(t.List, {
-		activateOnFocus: !0,
-		className: [
-			"tabs__list",
-			n === "pill" && "tabs__list--pill",
-			r === "lg" && "tabs__list--lg",
-			i
-		].filter(Boolean).join(" "),
-		...o,
-		children: a
+function r(e) {
+	let t = e.target;
+	t instanceof HTMLElement && t.classList.contains("tabs__trigger") && requestAnimationFrame(() => t.scrollIntoView({
+		block: "nearest",
+		inline: "nearest"
+	}));
+}
+function i({ variant: n = "underline", size: i = "md", className: a, children: o, ...s }) {
+	return /* @__PURE__ */ e("div", {
+		className: "tabs__scroller",
+		onFocus: r,
+		children: /* @__PURE__ */ e(t.List, {
+			activateOnFocus: !0,
+			className: [
+				"tabs__list",
+				n === "pill" && "tabs__list--pill",
+				i === "lg" && "tabs__list--lg",
+				a
+			].filter(Boolean).join(" "),
+			...s,
+			children: o
+		})
 	});
 }
-function i({ value: n, disabled: r, className: i, children: a }) {
+function a({ value: n, disabled: r, className: i, children: a }) {
 	return /* @__PURE__ */ e(t.Tab, {
 		value: n,
 		disabled: r,
@@ -33,7 +44,7 @@ function i({ value: n, disabled: r, className: i, children: a }) {
 		children: a
 	});
 }
-function a({ value: n, className: r, children: i }) {
+function o({ value: n, className: r, children: i }) {
 	return /* @__PURE__ */ e(t.Panel, {
 		value: n,
 		className: ["tabs__content", r].filter(Boolean).join(" "),
@@ -41,4 +52,4 @@ function a({ value: n, className: r, children: i }) {
 	});
 }
 //#endregion
-export { n as Tabs, a as TabsContent, r as TabsList, i as TabsTrigger };
+export { n as Tabs, o as TabsContent, i as TabsList, a as TabsTrigger };

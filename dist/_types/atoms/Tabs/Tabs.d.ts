@@ -24,9 +24,11 @@ export interface TabsListProps extends React.ComponentPropsWithoutRef<'div'> {
     children: ReactNode;
 }
 /**
- * La barra de pestañas. `{...rest}` (`aria-label`, `aria-labelledby`, `id`,
- * `data-*`…) se reenvía al `role="tablist"`: es la forma de darle nombre
- * accesible cuando hay más de un juego de pestañas en la página.
+ * La barra de pestañas. Va dentro de un contenedor `.tabs__scroller` que la
+ * desplaza en horizontal cuando no cabe. `{...rest}` (`aria-label`,
+ * `aria-labelledby`, `id`, `data-*`…) se reenvía al `role="tablist"`: es la
+ * forma de darle nombre accesible cuando hay más de un juego de pestañas en
+ * la página.
  */
 export declare function TabsList({ variant, size, className, children, ...rest }: TabsListProps): import("react/jsx-runtime").JSX.Element;
 export interface TabsTriggerProps {
