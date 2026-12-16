@@ -17,6 +17,7 @@ let navigationParity: [String: [String: [String]]] = [
     ],
     "TabsList": [
         "variant": TabsVariant.allCases.map(\.rawValue),
+        "size": TabsSize.allCases.map(\.rawValue),
     ],
     "TabsTrigger": [:],
     "DatePickerField": [

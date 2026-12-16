@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from '../Button/Button';
 import { Paragraph } from '../Paragraph/Paragraph';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './Tabs';
@@ -84,6 +84,116 @@ export const Vertical: Story = {
       </TabsContent>
     </Tabs>
   ),
+};
+
+/** Talla `lg`, para la superficie pública: trigger a 20px, el cuerpo de una portada. */
+export const TallaLg: Story = {
+  name: 'Talla lg',
+  render: () => (
+    <Tabs defaultValue="cursos">
+      <TabsList size="lg" aria-label="Catálogo">
+        <TabsTrigger value="cursos">Cursos</TabsTrigger>
+        <TabsTrigger value="rutas">Rutas</TabsTrigger>
+        <TabsTrigger value="talleres">Talleres</TabsTrigger>
+      </TabsList>
+      <TabsContent value="cursos">
+        <Paragraph>Formación a tu ritmo, con certificado al terminar.</Paragraph>
+      </TabsContent>
+      <TabsContent value="rutas">
+        <Paragraph>Itinerarios de varios cursos encadenados.</Paragraph>
+      </TabsContent>
+      <TabsContent value="talleres">
+        <Paragraph>Sesiones en directo, en grupos reducidos.</Paragraph>
+      </TabsContent>
+    </Tabs>
+  ),
+};
+
+export const TallaLgPill: Story = {
+  name: 'Talla lg, variante pill',
+  render: () => (
+    <Tabs defaultValue="mes">
+      <TabsList variant="pill" size="lg" aria-label="Periodo">
+        <TabsTrigger value="semana">Semana</TabsTrigger>
+        <TabsTrigger value="mes">Mes</TabsTrigger>
+        <TabsTrigger value="año">Año</TabsTrigger>
+      </TabsList>
+      <TabsContent value="semana">
+        <Paragraph>Datos de la última semana.</Paragraph>
+      </TabsContent>
+      <TabsContent value="mes">
+        <Paragraph>Datos del último mes.</Paragraph>
+      </TabsContent>
+      <TabsContent value="año">
+        <Paragraph>Datos del último año.</Paragraph>
+      </TabsContent>
+    </Tabs>
+  ),
+};
+
+/**
+ * Corre en claro (`storybook`) y en oscuro (`storybook-dark`): la talla no
+ * depende de la superficie. Mide la cifra de 20px, el alto del trigger
+ * (20 × 1,15 + 2 × 16 = 55px; en `md`, 16 × 1,15 + 2 × 12 = 42,4px), que el
+ * indicador sigue pisando el filete de la lista y que el pill sigue centrado.
+ */
+export const ContratoTallaLg: Story = {
+  name: 'Test — talla lg: texto de 20px y trigger de 55px',
+  tags: ['!dev'],
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+      <Tabs defaultValue="a">
+        <TabsList size="lg" aria-label="Línea lg">
+          <TabsTrigger value="a">Cursos</TabsTrigger>
+          <TabsTrigger value="b">Rutas</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Tabs defaultValue="a">
+        <TabsList variant="pill" size="lg" aria-label="Pill lg">
+          <TabsTrigger value="a">Semana</TabsTrigger>
+          <TabsTrigger value="b">Mes</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Tabs defaultValue="a">
+        <TabsList aria-label="Línea md">
+          <TabsTrigger value="a">Cursos</TabsTrigger>
+        </TabsList>
+      </Tabs>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const linea = canvas.getByRole('tablist', { name: 'Línea lg' });
+    const pill = canvas.getByRole('tablist', { name: 'Pill lg' });
+    const md = canvas.getByRole('tablist', { name: 'Línea md' });
+    await expect(linea).toHaveClass('tabs__list--lg');
+    await expect(md).not.toHaveClass('tabs__list--lg');
+
+    await waitFor(() => {
+      for (const lista of [linea, pill]) {
+        for (const tab of within(lista).getAllByRole('tab')) {
+          expect(getComputedStyle(tab).fontSize).toBe('20px');
+          expect(tab.getBoundingClientRect().height).toBeCloseTo(55, 1);
+        }
+      }
+      const tabMd = within(md).getByRole('tab');
+      expect(getComputedStyle(tabMd).fontSize).toBe('16px');
+      expect(tabMd.getBoundingClientRect().height).toBeCloseTo(42.4, 1);
+    });
+
+    // Línea: el indicador de la activa acaba donde acaba la lista (pisa su filete).
+    const activa = within(linea).getByRole('tab', { selected: true });
+    const indicador = getComputedStyle(activa, '::after');
+    await expect(indicador.height).toBe('1px');
+    const finLista = linea.getBoundingClientRect().bottom;
+    const finTab = activa.getBoundingClientRect().bottom;
+    await expect(finTab + parseFloat(indicador.bottom) * -1).toBeCloseTo(finLista, 1);
+
+    // Pill: la activa queda centrada en la cápsula (mismo aire arriba que abajo).
+    const caja = pill.getBoundingClientRect();
+    const pastilla = within(pill).getByRole('tab', { selected: true }).getBoundingClientRect();
+    await expect(pastilla.top - caja.top).toBeCloseTo(caja.bottom - pastilla.bottom, 1);
+  },
 };
 
 export const Controlled: Story = {

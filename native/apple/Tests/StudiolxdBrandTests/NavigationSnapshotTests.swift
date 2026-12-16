@@ -90,6 +90,22 @@ final class NavigationSnapshotTests: XCTestCase {
         assertBrandSnapshots(view, width: 400, height: 190, named: "horizontal")
     }
 
+    func testTabsLarge() {
+        let view = VStack(alignment: .leading, spacing: BrandSpacing.s5) {
+            BrandTabs(selection: .constant("rutas"), size: .lg) {
+                BrandTab(verbatim: "Cursos", value: "cursos")
+                BrandTab(verbatim: "Rutas", value: "rutas")
+                BrandTab(verbatim: "Talleres", value: "talleres")
+            }
+            BrandTabs(selection: .constant("mes"), variant: .pill, size: .lg) {
+                BrandTab(verbatim: "Semana", value: "semana")
+                BrandTab(verbatim: "Mes", value: "mes")
+                BrandTab(verbatim: "Año", value: "año")
+            }
+        }
+        assertBrandSnapshots(view, width: 400, height: 190, named: "lg")
+    }
+
     func testTabsVertical() {
         let view = HStack(alignment: .top, spacing: BrandSpacing.s6) {
             BrandTabs(selection: .constant("equipo"), orientation: .vertical) {

@@ -81,6 +81,31 @@ final class NavigationComparisonSnapshotTests: XCTestCase {
         assertBrandSnapshots(view, width: 480, height: 138, named: "tabs-pill", padding: margin)
     }
 
+    func testTabsLgLikeStory() {
+        let view = VStack(alignment: .leading, spacing: 0) {
+            BrandTabs(selection: .constant("cursos"), size: .lg) {
+                BrandTab(verbatim: "Cursos", value: "cursos")
+                BrandTab(verbatim: "Rutas", value: "rutas")
+                BrandTab(verbatim: "Talleres", value: "talleres")
+            }
+            BrandParagraph(verbatim: "Formación a tu ritmo, con certificado al terminar.")
+                .padding(.vertical, BrandTabsTokens.contentPaddingBlock)
+        }
+        assertBrandSnapshots(view, width: 480, height: 155, named: "tabs-lg", padding: margin)
+    }
+
+    func testTabsLgPillLikeStory() {
+        let view = VStack(alignment: .leading, spacing: 0) {
+            BrandTabs(selection: .constant("mes"), variant: .pill, size: .lg) {
+                BrandTab(verbatim: "Semana", value: "semana")
+                BrandTab(verbatim: "Mes", value: "mes")
+                BrandTab(verbatim: "Año", value: "año")
+            }
+            BrandParagraph(verbatim: "Datos del último mes.").padding(.vertical, BrandTabsTokens.contentPaddingBlock)
+        }
+        assertBrandSnapshots(view, width: 480, height: 150, named: "tabs-lg-pill", padding: margin)
+    }
+
     func testTabsVerticalLikeStory() {
         let view = HStack(alignment: .top, spacing: 0) {
             BrandTabs(selection: .constant("perfil"), orientation: .vertical) {

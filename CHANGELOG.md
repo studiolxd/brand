@@ -7,6 +7,21 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.14.0] — 2026-12-16
+
+### Añadido
+
+- **`Tabs` en talla `lg`**, para la superficie pública: portadas con texto de 20px. `TabsList` acepta `size`
+  (`md | lg`, por defecto `md`: nada cambia para quien no la pase), junto a `variant`, porque la lista da forma a todas
+  sus pestañas a la vez; sale como `.tabs__list--lg`. En `lg` el trigger lleva el texto a 20px y el relleno a
+  16 × 24: mide 55px de alto frente a los 42,4 de `md`, con la misma proporción entre texto y caja. Grosor del
+  indicador, radio, anillo de foco, aire entre pestañas y colores no cambian; vale igual en `underline`, `pill`,
+  vertical y superficie oscura. Dentro de `SiteShell` no sube sola: se pide con `size="lg"`.
+- Tokens `tabs.trigger-font-size-lg` (`{font-size.3}`, 20px), `tabs.trigger-padding-block-lg` (`{spacing.4}`, 16px) y
+  `tabs.trigger-padding-inline-lg` (`{spacing.5}`, 24px). `tabs.list-gap` no cambia.
+- **Nativo**: `BrandTabs(size:)` en SwiftUI y `BrandTabs(size = …)` en Compose, con el enum `TabsSize` (`md`, `lg`) y
+  los mismos tokens; ficha de paridad de `TabsList`, capturas y parejas `lg` y `lg-pill` con Storybook.
+
 ## [56.13.0] — 2026-12-16
 
 ### Añadido

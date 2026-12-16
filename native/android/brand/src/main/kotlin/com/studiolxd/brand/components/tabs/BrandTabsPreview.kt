@@ -22,11 +22,15 @@ internal fun TabsPreviewContent() {
     var profile by remember { mutableStateOf("Perfil") }
     var disabled by remember { mutableStateOf("Uno") }
     var many by remember { mutableStateOf("General") }
+    var large by remember { mutableStateOf("Cursos") }
     Column(verticalArrangement = Arrangement.spacedBy(BrandSpacing.s5)) {
         BrandTabs(general, { general = it }, contentDescription = "Ajustes") {
             tab("General", "General"); tab("Seguridad", "Seguridad"); tab("Notificaciones", "Notificaciones")
         }
         BrandParagraph("Configuración general de la cuenta.")
+        BrandTabs(large, { large = it }, size = TabsSize.Lg) {
+            tab("Cursos", "Cursos"); tab("Rutas", "Rutas"); tab("Talleres", "Talleres")
+        }
         BrandTabs(period, { period = it }, variant = TabsVariant.Pill) {
             tab("Semana", "Semana"); tab("Mes", "Mes"); tab("Año", "Año")
         }

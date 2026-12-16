@@ -32,8 +32,18 @@ export function Tabs({
 }
 
 /* ─── List ───────────────────────────────────────────────── */
+/** Talla de las pestañas: `md` (por defecto, aplicación) o `lg` (superficie pública, texto de 20px). */
+export type TabsSize = 'md' | 'lg';
+
 export interface TabsListProps extends React.ComponentPropsWithoutRef<'div'> {
   variant?: 'underline' | 'pill';
+  /**
+   * Talla de las pestañas. `md` por defecto; `lg` para la superficie pública
+   * (portadas con texto de 20px): trigger a 20px y relleno mayor. Va en la
+   * lista, junto a `variant`, porque es la lista la que da la forma a todas
+   * sus pestañas a la vez.
+   */
+  size?: TabsSize;
   className?: string;
   children: ReactNode;
 }
@@ -43,7 +53,13 @@ export interface TabsListProps extends React.ComponentPropsWithoutRef<'div'> {
  * `data-*`…) se reenvía al `role="tablist"`: es la forma de darle nombre
  * accesible cuando hay más de un juego de pestañas en la página.
  */
-export function TabsList({ variant = 'underline', className, children, ...rest }: TabsListProps) {
+export function TabsList({
+  variant = 'underline',
+  size = 'md',
+  className,
+  children,
+  ...rest
+}: TabsListProps) {
   return (
     <BaseTabs.List
       // Base UI activa el tab solo con Enter/Espacio por defecto; el DS mantiene
@@ -52,6 +68,7 @@ export function TabsList({ variant = 'underline', className, children, ...rest }
       className={[
         'tabs__list',
         variant === 'pill' && 'tabs__list--pill',
+        size === 'lg' && 'tabs__list--lg',
         className,
       ]
         .filter(Boolean)

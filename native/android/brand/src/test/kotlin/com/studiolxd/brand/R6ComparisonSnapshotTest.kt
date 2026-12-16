@@ -34,6 +34,7 @@ import com.studiolxd.brand.components.menu.previewMenuItems
 import com.studiolxd.brand.components.pageintro.BrandPageIntroImpl
 import com.studiolxd.brand.components.tabs.BrandTabs
 import com.studiolxd.brand.components.tabs.TabsOrientation
+import com.studiolxd.brand.components.tabs.TabsSize
 import com.studiolxd.brand.components.tabs.TabsVariant
 import com.studiolxd.brand.components.tag.BrandTag
 import com.studiolxd.brand.components.tag.TagTone
@@ -110,6 +111,24 @@ class R6ComparisonSnapshotTest {
     fun tabsPill() = paparazzi.brandComparison("tabs-pill", 480, 138) {
         Column {
             BrandTabs("Mes", {}, variant = TabsVariant.Pill) { tab("Semana", "Semana"); tab("Mes", "Mes"); tab("Año", "Año") }
+            Spacer(Modifier.height(BrandSpacing.s4))
+            BrandParagraph("Datos del último mes.")
+        }
+    }
+
+    @Test
+    fun tabsLg() = paparazzi.brandComparison("tabs-lg", 480, 155) {
+        Column {
+            BrandTabs("Cursos", {}, size = TabsSize.Lg) { tab("Cursos", "Cursos"); tab("Rutas", "Rutas"); tab("Talleres", "Talleres") }
+            Spacer(Modifier.height(BrandSpacing.s4))
+            BrandParagraph("Formación a tu ritmo, con certificado al terminar.")
+        }
+    }
+
+    @Test
+    fun tabsLgPill() = paparazzi.brandComparison("tabs-lg-pill", 480, 150) {
+        Column {
+            BrandTabs("Mes", {}, variant = TabsVariant.Pill, size = TabsSize.Lg) { tab("Semana", "Semana"); tab("Mes", "Mes"); tab("Año", "Año") }
             Spacer(Modifier.height(BrandSpacing.s4))
             BrandParagraph("Datos del último mes.")
         }

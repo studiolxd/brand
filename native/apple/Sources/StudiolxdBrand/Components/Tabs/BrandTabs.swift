@@ -5,6 +5,15 @@ public enum TabsVariant: String, CaseIterable, Sendable {
     case underline, pill
 }
 
+/// `TabsList` `size`: `md` (por defecto) o `lg` (superficie pública: texto de 20 y relleno 16 × 24).
+public enum TabsSize: String, CaseIterable, Sendable {
+    case md, lg
+
+    var fontSize: CGFloat { self == .lg ? BrandTabsTokens.triggerFontSizeLg : BrandTabsTokens.triggerFontSize }
+    var paddingBlock: CGFloat { self == .lg ? BrandTabsTokens.triggerPaddingBlockLg : BrandTabsTokens.triggerPaddingBlock }
+    var paddingInline: CGFloat { self == .lg ? BrandTabsTokens.triggerPaddingInlineLg : BrandTabsTokens.triggerPaddingInline }
+}
+
 /// `Tabs` `orientation`: la barra en fila (por defecto) o en columna.
 public enum TabsOrientation: String, CaseIterable, Sendable {
     case horizontal, vertical
@@ -53,6 +62,7 @@ struct BrandTabsContext: @unchecked Sendable {
     var isSelected: (AnyHashable) -> Bool
     var select: (AnyHashable) -> Void
     var variant: TabsVariant
+    var size: TabsSize
     var orientation: TabsOrientation
     var focus: FocusState<AnyHashable?>.Binding
 }
@@ -83,7 +93,8 @@ extension EnvironmentValues {
 /// switch tab { case .general: GeneralView() … }
 /// ```
 ///
-/// - `variant`: `underline` (por defecto) o `pill`. `orientation`: `horizontal` o `vertical`.
+/// - `variant`: `underline` (por defecto) o `pill`. `size`: `md` (por defecto) o `lg` (superficie pública).
+///   `orientation`: `horizontal` o `vertical`.
 /// - La selección siempre es controlada y puede ser cualquier `Hashable`.
 /// - Una barra horizontal que no cabe se desplaza en horizontal.
 /// - Teclado (macOS, teclado físico): las flechas mueven la selección (activación automática), `Inicio` y `Fin` van a
@@ -94,6 +105,7 @@ extension EnvironmentValues {
 public struct BrandTabs<Value: Hashable, Content: View>: View {
     @Binding private var selection: Value
     private let variant: TabsVariant
+    private let size: TabsSize
     private let orientation: TabsOrientation
     private let content: Content
 
@@ -106,11 +118,13 @@ public struct BrandTabs<Value: Hashable, Content: View>: View {
     public init(
         selection: Binding<Value>,
         variant: TabsVariant = .underline,
+        size: TabsSize = .md,
         orientation: TabsOrientation = .horizontal,
         @ViewBuilder content: () -> Content
     ) {
         _selection = selection
         self.variant = variant
+        self.size = size
         self.orientation = orientation
         self.content = content()
     }
@@ -120,6 +134,7 @@ public struct BrandTabs<Value: Hashable, Content: View>: View {
             isSelected: { ($0.base as? Value) == selection },
             select: { if let value = $0.base as? Value { selection = value } },
             variant: variant,
+            size: size,
             orientation: orientation,
             focus: $focus
         )
@@ -214,7 +229,10 @@ public struct BrandTab<Value: Hashable>: View {
             let key = AnyHashable(value)
             let selected = tabs.isSelected(key)
             Button { tabs.select(key) } label: {
-                BrandTabFace(label: label, selected: selected, variant: tabs.variant, orientation: tabs.orientation, disabled: disabled)
+                BrandTabFace(
+                    label: label, selected: selected, variant: tabs.variant, size: tabs.size,
+                    orientation: tabs.orientation, disabled: disabled
+                )
             }
             .buttonStyle(.plain)
             .focusEffectDisabled()
@@ -231,6 +249,7 @@ private struct BrandTabFace: View {
     let label: Text
     let selected: Bool
     let variant: TabsVariant
+    let size: TabsSize
     let orientation: TabsOrientation
     let disabled: Bool
 
@@ -257,12 +276,12 @@ private struct BrandTabFace: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: T.triggerBorderRadius)
         label
-            .brandLinedFont(size: T.triggerFontSize, weight: weight, lineHeight: Self.triggerLineHeight)
+            .brandLinedFont(size: size.fontSize, weight: weight, lineHeight: Self.triggerLineHeight)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(ink)
-            .padding(.vertical, T.triggerPaddingBlock)
-            .padding(.horizontal, T.triggerPaddingInline)
+            .padding(.vertical, size.paddingBlock)
+            .padding(.horizontal, size.paddingInline)
             .frame(maxWidth: orientation == .vertical ? .infinity : nil)
             .background {
                 if variant == .pill && selected { shape.fill(T.triggerPillActiveBg) }
@@ -287,7 +306,7 @@ private struct BrandTabFace: View {
             }
             .opacity(disabled ? T.triggerDisabledOpacity : 1)
             .contentShape(Rectangle())
-            .brandHitTarget(height: T.triggerFontSize * scale * Self.triggerLineHeight + T.triggerPaddingBlock * 2)
+            .brandHitTarget(height: size.fontSize * scale * Self.triggerLineHeight + size.paddingBlock * 2)
             .onHover { isHovering = $0 }
             .animation(reduceMotion ? nil : T.transitionEasing.animation(duration: T.transitionDuration), value: selected)
             .animation(reduceMotion ? nil : T.transitionEasing.animation(duration: T.transitionDuration), value: isHovering)
@@ -298,6 +317,7 @@ private struct BrandTabFace: View {
     struct Demo: View {
         @State private var underline = "general"
         @State private var pill = "mes"
+        @State private var large = "cursos"
         @State private var vertical = "perfil"
         var body: some View {
             VStack(alignment: .leading, spacing: BrandSpacing.s6) {
@@ -311,6 +331,11 @@ private struct BrandTabFace: View {
                     BrandTab(verbatim: "Semana", value: "semana")
                     BrandTab(verbatim: "Mes", value: "mes")
                     BrandTab(verbatim: "Año", value: "año")
+                }
+                BrandTabs(selection: $large, size: .lg) {
+                    BrandTab(verbatim: "Cursos", value: "cursos")
+                    BrandTab(verbatim: "Rutas", value: "rutas")
+                    BrandTab(verbatim: "Talleres", value: "talleres")
                 }
                 BrandTabs(selection: $vertical, orientation: .vertical) {
                     BrandTab(verbatim: "Perfil", value: "perfil")

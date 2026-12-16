@@ -59,6 +59,12 @@ enum class TabsVariant(val value: String) {
     Pill("pill"),
 }
 
+/** `TabsList` `size`: `md` (por defecto) o `lg` (superficie pública: texto de 20 y relleno 16 × 24). */
+enum class TabsSize(val value: String) {
+    Md("md"),
+    Lg("lg"),
+}
+
 /** `Tabs` `orientation`: las pestañas en fila (por defecto) o en columna. */
 enum class TabsOrientation(val value: String) {
     Horizontal("horizontal"),
@@ -136,6 +142,7 @@ internal fun tabsStepFor(key: Key, orientation: TabsOrientation, rtl: Boolean): 
  * seleccionable; las flechas mueven la selección con **activación automática** (`activateOnFocus` de React) y dan la
  * vuelta en los extremos.
  *
+ * @param size `md` (por defecto) o `lg`, para la superficie pública (texto de 20 y relleno 16 × 24).
  * @param contentDescription nombre accesible de la barra (el `aria-label` de `TabsList`).
  */
 @Composable
@@ -146,9 +153,10 @@ fun <T> BrandTabs(
     variant: TabsVariant = TabsVariant.Underline,
     orientation: TabsOrientation = TabsOrientation.Horizontal,
     contentDescription: String? = null,
+    size: TabsSize = TabsSize.Md,
     content: BrandTabsScope<T>.() -> Unit,
 ) {
-    BrandTabs(BrandTabsScope<T>().apply(content).tabs, selection, onSelectionChange, modifier, variant, orientation, contentDescription)
+    BrandTabs(BrandTabsScope<T>().apply(content).tabs, selection, onSelectionChange, modifier, variant, orientation, contentDescription, size)
 }
 
 /** [BrandTabs] con las pestañas ya construidas (una lista de [BrandTab]). */
@@ -161,6 +169,7 @@ fun <T> BrandTabs(
     variant: TabsVariant = TabsVariant.Underline,
     orientation: TabsOrientation = TabsOrientation.Horizontal,
     contentDescription: String? = null,
+    size: TabsSize = TabsSize.Md,
 ) {
     val requesters = remember(tabs.size) { List(tabs.size) { FocusRequester() } }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -186,6 +195,7 @@ fun <T> BrandTabs(
                 selected = tab.value == selection,
                 variant = variant,
                 orientation = orientation,
+                tabsSize = size,
                 focusRequester = requesters[index],
                 onSelect = { onSelectionChange(tab.value) },
             )
@@ -204,7 +214,7 @@ fun <T> BrandTabs(
         Box(
             semanticsModifier
                 .fillMaxWidth()
-                .then(if (withLine) Modifier.drawBehind { drawRect(lineColor, Offset(0f, size.height - border.toPx()), Size(size.width, border.toPx())) } else Modifier),
+                .then(if (withLine) Modifier.drawBehind { drawRect(lineColor, Offset(0f, this.size.height - border.toPx()), Size(this.size.width, border.toPx())) } else Modifier),
         ) {
             Row(
                 Modifier.horizontalScroll(rememberScrollState()).padding(listPadding).focusGroup().then(keys),
@@ -215,7 +225,7 @@ fun <T> BrandTabs(
         Box(
             semanticsModifier
                 .width(IntrinsicSize.Max)
-                .then(if (withLine) Modifier.drawBehind { drawRect(lineColor, Offset(size.width - border.toPx(), 0f), Size(border.toPx(), size.height)) } else Modifier),
+                .then(if (withLine) Modifier.drawBehind { drawRect(lineColor, Offset(this.size.width - border.toPx(), 0f), Size(border.toPx(), this.size.height)) } else Modifier),
         ) {
             Column(Modifier.padding(listPadding).width(IntrinsicSize.Max).focusGroup().then(keys), verticalArrangement = Arrangement.spacedBy(T.listGap)) { items() }
         }
@@ -229,6 +239,7 @@ internal fun <V> BrandTabSurface(
     selected: Boolean,
     variant: TabsVariant,
     orientation: TabsOrientation,
+    tabsSize: TabsSize = TabsSize.Md,
     focusRequester: FocusRequester?,
     onSelect: () -> Unit,
     stateOverride: com.studiolxd.brand.support.BrandInteractionState? = null,
@@ -239,6 +250,7 @@ internal fun <V> BrandTabSurface(
     val enabled = tab.enabled
     val pill = variant == TabsVariant.Pill
     val vertical = orientation == TabsOrientation.Vertical
+    val lg = tabsSize == TabsSize.Lg
 
     val inkTarget = when {
         selected && pill -> T.triggerPillActiveColor
@@ -273,13 +285,16 @@ internal fun <V> BrandTabSurface(
             )
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .selectable(selected = selected, interactionSource = source, indication = null, enabled = enabled, role = Role.Tab, onClick = onSelect)
-            .padding(horizontal = T.triggerPaddingInline, vertical = T.triggerPaddingBlock),
+            .padding(
+                horizontal = if (lg) T.triggerPaddingInlineLg else T.triggerPaddingInline,
+                vertical = if (lg) T.triggerPaddingBlockLg else T.triggerPaddingBlock,
+            ),
         contentAlignment = Alignment.Center,
     ) {
         // La caja de línea de CSS la pone `BrandBasicText`, con el interlineado del disparador de la web ([TriggerLineHeight]).
         BrandBasicText(
             tab.label,
-            style = brandBaseTextStyle(T.triggerFontSize, weight, TriggerLineHeight, color = ink)
+            style = brandBaseTextStyle(if (lg) T.triggerFontSizeLg else T.triggerFontSize, weight, TriggerLineHeight, color = ink)
                 .copy(textAlign = if (vertical) TextAlign.Center else TextAlign.Unspecified),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

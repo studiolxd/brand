@@ -89,6 +89,16 @@
   outline-offset: var(--tabs-focus-ring-offset);
 }
 
+/* ─── Talla lg (superficie pública) ─────────────────────────
+   Solo cambian la letra y el relleno: indicador, radio, foco y colores son los
+   de `md`. El trigger relee sus propias variables, así que la talla vale igual
+   en `underline`, en `pill` y en vertical. */
+.tabs__list--lg {
+  --tabs-trigger-font-size: var(--tabs-trigger-font-size-lg);
+  --tabs-trigger-padding-block: var(--tabs-trigger-padding-block-lg);
+  --tabs-trigger-padding-inline: var(--tabs-trigger-padding-inline-lg);
+}
+
 /* ─── Variante vertical: indicador lateral ───────────────── */
 .tabs[data-orientation="vertical"] > .tabs__list > .tabs__trigger::after {
   inset-block: 0;

@@ -1930,6 +1930,12 @@ public enum BrandTabsTokens {
     public static let triggerPaddingInline: CGFloat = 16
     /// Token `tabs.trigger-font-size` — Tamaño de fuente del trigger
     public static let triggerFontSize: CGFloat = 16
+    /// Token `tabs.trigger-padding-block-lg` — 16px — padding vertical del trigger en talla `lg` (superficie pública). Alto resultante: 20 × 1,15 + 2 × 16 = 55px, frente a 16 × 1,15 + 2 × 12 = 42,4px en `md`. La proporción texto/caja de `md` (16 / 42,4 = 0,38) pediría 53px y 15px de relleno, que la escala no tiene: entre `spacing.3` (47px, 0,43: el texto aprieta la caja) y `spacing.4` (55px, 0,36) gana el segundo, el más cercano y el que no la estrecha
+    public static let triggerPaddingBlockLg: CGFloat = 16
+    /// Token `tabs.trigger-padding-inline-lg` — 24px — padding horizontal del trigger en talla `lg`. En `md` el relleno lateral es 4/3 del vertical (16 / 12); en `lg` (16 de vertical) eso son 21px, entre `spacing.4` (16) y `spacing.5` (24): sube al de arriba para que la caja crezca en los dos ejes, como crece el texto (×1,25)
+    public static let triggerPaddingInlineLg: CGFloat = 24
+    /// Token `tabs.trigger-font-size-lg` — 20px — texto del trigger en talla `lg`: el cuerpo de la superficie pública (`site-shell.text-font-size`), así que la pestaña lee al tamaño del texto que la rodea
+    public static let triggerFontSizeLg: CGFloat = 20
     /// Token `tabs.trigger-line-height` — Interlineado del trigger (1,15). Es el que el `<button>` heredaba de `normalize.css` sin declararlo; el token lo fija para que no dependa de la hoja de terceros. No hay primitivo de 1,15 en `line-height.*`: es medida propia del componente
     public static let triggerLineHeight: CGFloat = 1.15
     /// Token `tabs.trigger-font-weight` — Peso de fuente por defecto

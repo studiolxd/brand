@@ -30,6 +30,27 @@ el puntero **no** se rellena: sube de tinta, igual que en la variante línea.
 
 <Canvas of={TabsStories.Pill} />
 
+## Tallas
+
+`md` (por defecto) y `lg`, para la superficie pública: portadas con texto de 20 px. La talla va en
+`TabsList`, junto a `variant`, porque la lista es la que da forma a todas sus pestañas a la vez:
+
+```tsx
+<TabsList size="lg">…</TabsList>
+```
+
+En `lg` el trigger lleva el texto a 20 px (`trigger-font-size-lg`, el cuerpo de la superficie
+pública) y el relleno a 16 × 24 px (`trigger-padding-block-lg`, `trigger-padding-inline-lg`): mide
+55 px de alto frente a los 42,4 de `md`, con la misma proporción entre texto y caja. El grosor del
+indicador, el radio, el anillo de foco, el aire entre pestañas y los colores no cambian, así que la
+talla vale igual en `underline`, en `pill`, en vertical y en superficie oscura.
+
+Dentro de `SiteShell` la talla no sube sola: se pide con `size="lg"`.
+
+<Canvas of={TabsStories.TallaLg} />
+
+<Canvas of={TabsStories.TallaLgPill} />
+
 ## Orientación vertical
 
 <Canvas of={TabsStories.Vertical} />

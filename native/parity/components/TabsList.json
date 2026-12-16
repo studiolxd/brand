@@ -17,6 +17,14 @@
         "pill"
       ],
       "default": "underline"
+    },
+    "size": {
+      "type": "union",
+      "values": [
+        "md",
+        "lg"
+      ],
+      "default": "md"
     }
   },
   "excluded": [
@@ -31,6 +39,7 @@
   ],
   "differences": [
     "La `variant` es la de `BrandTabs(variant:)`: `underline` (línea bajo la activa) o `pill` (relleno en la activa).",
-    "El `aria-label` de la lista es `.accessibilityLabel(_:)` (SwiftUI) o `contentDescription` (Compose)."
+    "El `aria-label` de la lista es `.accessibilityLabel(_:)` (SwiftUI) o `contentDescription` (Compose).",
+    "La `size` es la de `BrandTabs(size:)`: `md` (por defecto) o `lg` (superficie pública: texto de 20 y relleno 16 × 24, tokens `tabs.trigger-*-lg`). En nativo va en la barra, igual que `variant`."
   ]
 }

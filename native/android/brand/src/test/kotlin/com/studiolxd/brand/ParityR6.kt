@@ -5,6 +5,7 @@ import com.studiolxd.brand.components.datepickerfield.DatePickerFieldSize
 import com.studiolxd.brand.components.menu.ContextMenuTriggerOrientation
 import com.studiolxd.brand.components.menu.ContextMenuTriggerSize
 import com.studiolxd.brand.components.tabs.TabsOrientation
+import com.studiolxd.brand.components.tabs.TabsSize
 import com.studiolxd.brand.components.tabs.TabsVariant
 import com.studiolxd.brand.components.text.HeadingLevel
 import com.studiolxd.brand.components.text.HeadingSize
@@ -27,6 +28,7 @@ internal val parityR6: Map<String, Map<String, List<String>>> = mapOf(
     ),
     "TabsList" to mapOf(
         "variant" to TabsVariant.entries.map { it.value },
+        "size" to TabsSize.entries.map { it.value },
     ),
     "TabsTrigger" to emptyMap(),
     "DatePickerField" to mapOf(
