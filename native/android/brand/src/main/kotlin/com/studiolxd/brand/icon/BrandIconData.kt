@@ -74,6 +74,7 @@ enum class BrandIconName(val value: String) {
     Package("package"),
     Archive("archive"),
     Database("database"),
+    Bank("bank"),
     Building("building"),
     Send("send"),
     ExternalLink("external-link"),
@@ -446,6 +447,11 @@ internal val BrandIconName.shapes: List<BrandIconShape>
             BrandIconShape.Path("M3 6a9 3 0 1 0 18 0a9 3 0 1 0 -18 0", round = true, roundJoin = true),
             BrandIconShape.Path("M3 6l0 6a9 3 0 0 0 18 0l0 -6", round = true, roundJoin = true),
             BrandIconShape.Path("M3 12l0 6a9 3 0 0 0 18 0l0 -6", round = true, roundJoin = true),
+        )
+        BrandIconName.Bank -> listOf(
+            BrandIconShape.Path("M4 9l8 -5l8 5z", round = true, roundJoin = true),
+            BrandIconShape.Path("M6 9l0 9M10 9l0 9M14 9l0 9M18 9l0 9", round = true),
+            BrandIconShape.Path("M4 18l16 0M3 21l18 0", round = true),
         )
         BrandIconName.Building -> listOf(
             BrandIconShape.Path("M5 21l0 -16a2 2 0 0 1 2 -2l10 0a2 2 0 0 1 2 2l0 16", round = true, roundJoin = true),

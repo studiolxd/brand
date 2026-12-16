@@ -72,6 +72,7 @@ public enum BrandIconName: String, CaseIterable, Sendable {
     case package
     case archive
     case database
+    case bank
     case building
     case send
     case externalLink = "external-link"
@@ -515,6 +516,12 @@ extension BrandIconName {
                 .path("M3 6a9 3 0 1 0 18 0a9 3 0 1 0 -18 0", round: true, roundJoin: true),
                 .path("M3 6l0 6a9 3 0 0 0 18 0l0 -6", round: true, roundJoin: true),
                 .path("M3 12l0 6a9 3 0 0 0 18 0l0 -6", round: true, roundJoin: true),
+            ]
+        case .bank:
+            [
+                .path("M4 9l8 -5l8 5z", round: true, roundJoin: true),
+                .path("M6 9l0 9M10 9l0 9M14 9l0 9M18 9l0 9", round: true),
+                .path("M4 18l16 0M3 21l18 0", round: true),
             ]
         case .building:
             [

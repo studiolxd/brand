@@ -7,6 +7,14 @@ El paquete sigue [semver](https://semver.org/lang/es/): **patch** para bug fixes
 regeneración de `dist`, **minor** para componentes/props/variantes/tokens nuevos, **major**
 para breaking changes.
 
+## [56.13.0] — 2026-12-16
+
+### Añadido
+
+- **`Icon` — glifo `bank`.** Banco: frontón sobre cuatro columnas, con zócalo y suelo, en la retícula de 24 y con el
+  trazo del catálogo. Sale también como SVG suelto (`@studiolxd/brand/assets/icons/glyphs/bank.svg`) y en las tablas
+  de iconos de Swift y Kotlin.
+
 ## [56.12.1] — 2026-12-15
 
 ### Corregido

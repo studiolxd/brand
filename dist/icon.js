@@ -1534,6 +1534,30 @@ var r = (() => {
 			})
 		] })
 	},
+	bank: {
+		viewBox: "0 0 24 24",
+		render: () => /* @__PURE__ */ n(e, { children: [
+			/* @__PURE__ */ t("path", {
+				vectorEffect: "non-scaling-stroke",
+				strokeWidth: "1",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				d: "M4 9l8 -5l8 5z"
+			}),
+			/* @__PURE__ */ t("path", {
+				vectorEffect: "non-scaling-stroke",
+				strokeWidth: "1",
+				strokeLinecap: "round",
+				d: "M6 9l0 9M10 9l0 9M14 9l0 9M18 9l0 9"
+			}),
+			/* @__PURE__ */ t("path", {
+				vectorEffect: "non-scaling-stroke",
+				strokeWidth: "1",
+				strokeLinecap: "round",
+				d: "M4 18l16 0M3 21l18 0"
+			})
+		] })
+	},
 	building: {
 		viewBox: "0 0 24 24",
 		render: () => /* @__PURE__ */ n(e, { children: [
