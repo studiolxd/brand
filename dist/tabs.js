@@ -12,16 +12,17 @@ function n({ orientation: n = "horizontal", className: r, children: i, onValueCh
 		children: i
 	});
 }
-function r({ variant: n = "underline", className: r, children: i, ...a }) {
+function r({ variant: n = "underline", size: r = "md", className: i, children: a, ...o }) {
 	return /* @__PURE__ */ e(t.List, {
 		activateOnFocus: !0,
 		className: [
 			"tabs__list",
 			n === "pill" && "tabs__list--pill",
-			r
+			r === "lg" && "tabs__list--lg",
+			i
 		].filter(Boolean).join(" "),
-		...a,
-		children: i
+		...o,
+		children: a
 	});
 }
 function i({ value: n, disabled: r, className: i, children: a }) {
