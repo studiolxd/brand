@@ -9,13 +9,41 @@
   align-items: flex-start;
 }
 
+/* ─── Scroller ───────────────────────────────────────────────
+   La barra horizontal que no cabe se desplaza (como en nativo) en vez de
+   salirse de su línea y desbordar la página. El desplazamiento va en un
+   contenedor propio y no en la lista: un `overflow` recorta en los dos ejes,
+   y en la lista se comería el indicador (que pisa el filete) y el anillo de
+   foco. El contenedor deja alrededor el aire que ocupa el anillo y lo
+   devuelve con margen negativo, así que nada se mueve de sitio. */
+.tabs__scroller {
+  --tabs-scroller-bleed: calc(var(--tabs-focus-ring-width) + var(--tabs-focus-ring-offset));
+  flex-shrink: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-block: var(--tabs-scroller-bleed);
+  padding-inline: var(--tabs-scroller-bleed);
+  margin-block: calc(-1 * var(--tabs-scroller-bleed));
+  margin-inline: calc(-1 * var(--tabs-scroller-bleed));
+  /* Al traer a la vista la pestaña enfocada, deja sitio para su anillo. */
+  scroll-padding-inline: var(--tabs-scroller-bleed);
+}
+
+/* En vertical la lista no se desplaza: el contenedor desaparece de la maqueta. */
+.tabs[data-orientation="vertical"] > .tabs__scroller {
+  display: contents;
+}
+
 /* ─── List ───────────────────────────────────────────────── */
+/* Tan ancha como sus pestañas y nunca menos que el contenedor: el filete
+   corre bajo todas, también las que quedan fuera hasta desplazarse. */
 .tabs__list {
   display: flex;
   flex-direction: row;
   gap: var(--tabs-list-gap);
   border-block-end: var(--tabs-list-border-width) solid var(--tabs-list-border-color);
-  flex-shrink: 0;
+  inline-size: max-content;
+  min-inline-size: 100%;
 }
 
 .tabs__list--pill {
@@ -25,7 +53,10 @@
   gap: var(--tabs-list-gap);
 }
 
-.tabs[data-orientation="vertical"] > .tabs__list {
+.tabs[data-orientation="vertical"] > .tabs__scroller > .tabs__list {
+  flex-shrink: 0;
+  inline-size: auto;
+  min-inline-size: 0;
   flex-direction: column;
   border-block-end: none;
   border-inline-end: var(--tabs-list-border-width) solid var(--tabs-list-border-color);
@@ -100,7 +131,7 @@
 }
 
 /* ─── Variante vertical: indicador lateral ───────────────── */
-.tabs[data-orientation="vertical"] > .tabs__list > .tabs__trigger::after {
+.tabs[data-orientation="vertical"] > .tabs__scroller > .tabs__list > .tabs__trigger::after {
   inset-block: 0;
   inset-inline-end: calc(-1 * var(--tabs-list-border-width));
   inset-inline-start: auto;

@@ -51,6 +51,17 @@ Dentro de `SiteShell` la talla no sube sola: se pide con `size="lg"`.
 
 <Canvas of={TabsStories.TallaLgPill} />
 
+## Barra que no cabe
+
+La barra horizontal que no cabe en su sitio se desplaza dentro de él, como en nativo: no se sale de
+su línea ni ensancha la página. El filete corre bajo todas las pestañas, también las que quedan
+fuera de la vista, y las flechas del teclado traen a la vista la pestaña que enfocan. El
+desplazamiento lo hace un contenedor (`.tabs__scroller`) alrededor de la lista, que deja el aire del
+anillo de foco para no recortarlo y lo devuelve con margen negativo: con pestañas que caben, nada se
+mueve de sitio. Pasa sobre todo en móvil con la talla `lg`.
+
+<Canvas of={TabsStories.Desborda} />
+
 ## Orientación vertical
 
 <Canvas of={TabsStories.Vertical} />

@@ -22,6 +22,17 @@ para breaking changes.
 - **Nativo**: `BrandTabs(size:)` en SwiftUI y `BrandTabs(size = …)` en Compose, con el enum `TabsSize` (`md`, `lg`) y
   los mismos tokens; ficha de paridad de `TabsList`, capturas y parejas `lg` y `lg-pill` con Storybook.
 
+### Corregido
+
+- **`Tabs` — la barra horizontal que no cabe se desplaza**, como en nativo, en vez de salirse de su línea y ensanchar
+  la página (pasaba ya en `md`, y en móvil con `lg` a partir de tres pestañas). `TabsList` va dentro de un contenedor
+  nuevo, `.tabs__scroller`, con `overflow-x: auto`; el filete corre bajo todas las pestañas, también las que quedan
+  fuera de la vista. El contenedor deja alrededor el aire del anillo de foco y lo devuelve con margen negativo, así que
+  ni el indicador ni el anillo se recortan y, con pestañas que caben, nada se mueve de sitio (capturas idénticas al
+  píxel). Al enfocar una pestaña con el teclado, la barra la trae entera a la vista, anillo incluido. La vertical no
+  cambia. `className` y el resto de props siguen yendo al `role="tablist"`; quien seleccionara
+  `.tabs > .tabs__list` tiene ahora `.tabs > .tabs__scroller > .tabs__list`.
+
 ## [56.13.0] — 2026-12-16
 
 ### Añadido

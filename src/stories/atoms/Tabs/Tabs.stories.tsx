@@ -196,6 +196,89 @@ export const ContratoTallaLg: Story = {
   },
 };
 
+const SECCIONES = ['Resumen', 'Itinerarios', 'Certificaciones', 'Comunidad', 'Facturación', 'Integraciones'];
+
+/**
+ * La barra horizontal que no cabe se desplaza dentro de su sitio: el filete
+ * corre bajo todas las pestañas y la página no se ensancha. Las flechas del
+ * teclado llevan la pestaña enfocada a la vista.
+ */
+export const Desborda: Story = {
+  name: 'Barra que no cabe',
+  render: () => (
+    <div style={{ maxInlineSize: '22rem' }}>
+      <Tabs defaultValue="Resumen">
+        <TabsList size="lg" aria-label="Secciones del curso">
+          {SECCIONES.map((s) => (
+            <TabsTrigger key={s} value={s}>
+              {s}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {SECCIONES.map((s) => (
+          <TabsContent key={s} value={s}>
+            <Paragraph>Contenido de {s.toLowerCase()}.</Paragraph>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
+  ),
+};
+
+export const ContratoDesborda: Story = {
+  name: 'Test — la barra que no cabe se desplaza sin desbordar la página',
+  tags: ['!dev'],
+  render: () => (
+    <div data-testid="marco" style={{ inlineSize: '18rem' }}>
+      {(['underline', 'pill'] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="Resumen">
+          <TabsList variant={variant} size="lg" aria-label={variant}>
+            {SECCIONES.map((s) => (
+              <TabsTrigger key={s} value={s}>
+                {s}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const marco = canvas.getByTestId('marco').getBoundingClientRect();
+    for (const variant of ['underline', 'pill']) {
+      const lista = canvas.getByRole('tablist', { name: variant });
+      const scroller = lista.parentElement!;
+      await expect(scroller).toHaveClass('tabs__scroller');
+      // Desplaza dentro de su sitio: más contenido que caja, y la caja no pasa
+      // del marco más que el aire del anillo de foco.
+      await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+      const caja = scroller.getBoundingClientRect();
+      const aire = parseFloat(getComputedStyle(scroller).paddingInlineStart);
+      await expect(caja.left).toBeCloseTo(marco.left - aire, 1);
+      await expect(caja.right).toBeCloseTo(marco.right + aire, 1);
+      // La lista (y su filete) mide lo que todas sus pestañas.
+      // `scrollWidth` es entero: hasta 1px de redondeo.
+      const sobra = Math.abs(lista.getBoundingClientRect().width - (scroller.scrollWidth - 2 * aire));
+      await expect(sobra).toBeLessThanOrEqual(1);
+    }
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+
+    // Con el teclado, la última pestaña entra en la vista.
+    const lista = canvas.getByRole('tablist', { name: 'underline' });
+    const scroller = lista.parentElement!;
+    canvas.getAllByRole('tab', { name: 'Resumen' })[0].focus();
+    await userEvent.keyboard('{End}');
+    const ultima = within(lista).getByRole('tab', { name: 'Integraciones' });
+    await waitFor(() => {
+      expect(ultima).toHaveAttribute('aria-selected', 'true');
+      expect(scroller.scrollLeft).toBeGreaterThan(0);
+      // Entra entera, con el aire de su anillo de foco: la barra llega al final.
+      expect(scroller.scrollLeft).toBeGreaterThanOrEqual(scroller.scrollWidth - scroller.clientWidth - 1);
+    });
+  },
+};
+
 export const Controlled: Story = {
   name: 'Controlado',
   render: () => {

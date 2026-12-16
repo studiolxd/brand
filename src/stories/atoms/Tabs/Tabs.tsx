@@ -1,5 +1,5 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import type { ReactNode } from 'react';
+import type { FocusEvent, ReactNode } from 'react';
 import './Tabs.css';
 
 /* ─── Root ───────────────────────────────────────────────── */
@@ -49,9 +49,26 @@ export interface TabsListProps extends React.ComponentPropsWithoutRef<'div'> {
 }
 
 /**
- * La barra de pestañas. `{...rest}` (`aria-label`, `aria-labelledby`, `id`,
- * `data-*`…) se reenvía al `role="tablist"`: es la forma de darle nombre
- * accesible cuando hay más de un juego de pestañas en la página.
+ * Trae a la vista la pestaña que recibe el foco, con el aire de su anillo.
+ * El desplazamiento que hace el navegador al enfocar se para en el borde de la
+ * pestaña e ignora el `scroll-padding` del contenedor, así que el anillo de la
+ * primera o la última quedaba recortado; `scrollIntoView` sí lo respeta.
+ */
+function revealFocusedTab(event: FocusEvent<HTMLDivElement>) {
+  const target = event.target;
+  if (target instanceof HTMLElement && target.classList.contains('tabs__trigger')) {
+    // Al siguiente fotograma: enfocar la activa (`activateOnFocus`) la pasa a
+    // `trigger-active-weight`, y la negrita la ensancha después del foco.
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  }
+}
+
+/**
+ * La barra de pestañas. Va dentro de un contenedor `.tabs__scroller` que la
+ * desplaza en horizontal cuando no cabe. `{...rest}` (`aria-label`,
+ * `aria-labelledby`, `id`, `data-*`…) se reenvía al `role="tablist"`: es la
+ * forma de darle nombre accesible cuando hay más de un juego de pestañas en
+ * la página.
  */
 export function TabsList({
   variant = 'underline',
@@ -61,22 +78,24 @@ export function TabsList({
   ...rest
 }: TabsListProps) {
   return (
-    <BaseTabs.List
-      // Base UI activa el tab solo con Enter/Espacio por defecto; el DS mantiene
-      // la activación automática al mover el foco con las flechas.
-      activateOnFocus
-      className={[
-        'tabs__list',
-        variant === 'pill' && 'tabs__list--pill',
-        size === 'lg' && 'tabs__list--lg',
-        className,
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      {...rest}
-    >
-      {children}
-    </BaseTabs.List>
+    <div className="tabs__scroller" onFocus={revealFocusedTab}>
+      <BaseTabs.List
+        // Base UI activa el tab solo con Enter/Espacio por defecto; el DS mantiene
+        // la activación automática al mover el foco con las flechas.
+        activateOnFocus
+        className={[
+          'tabs__list',
+          variant === 'pill' && 'tabs__list--pill',
+          size === 'lg' && 'tabs__list--lg',
+          className,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        {...rest}
+      >
+        {children}
+      </BaseTabs.List>
+    </div>
   );
 }
 
